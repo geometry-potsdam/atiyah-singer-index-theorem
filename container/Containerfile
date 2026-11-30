@@ -21,13 +21,20 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # System packages: Git and basic tools, LaTeX (XeLaTeX is used by blueprint/src/latexmkrc),
 # Graphviz with headers for pygraphviz, Python, and Ruby for Jekyll.
+#
+# Native extensions in home_page/Gemfile.lock and the headers they need:
+#   openssl, eventmachine                  -> libssl-dev
+#   ffi (compiled from source on arm64)    -> libffi-dev
+#   nokogiri, prism (source builds only)   -> zlib1g-dev (libxml2/libxslt are vendored)
+#   bigdecimal, commonmarker, http_parser.rb, json, racc -> compiler only (build-essential)
+#   ethon/typhoeus load libcurl at run time, which the curl package provides.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       bash-completion build-essential ca-certificates curl git less nano \
       openssh-client procps unzip vim-tiny xz-utils zstd \
       graphviz libgraphviz-dev pkg-config \
       python3 python3-dev python3-venv \
-      ruby ruby-dev ruby-bundler zlib1g-dev \
+      ruby ruby-dev ruby-bundler libffi-dev libssl-dev zlib1g-dev \
       latexmk fonts-lmodern texlive-xetex texlive-latex-recommended \
       texlive-latex-extra texlive-fonts-recommended texlive-science \
       texlive-pictures texlive-bibtex-extra biber \
