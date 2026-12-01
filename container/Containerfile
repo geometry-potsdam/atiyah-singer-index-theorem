@@ -1,0 +1,110 @@
+# Development environment for the Atiyah–Singer index theorem project.
+#
+# Build it with ./setup.sh (or setup.ps1 on Windows) from the repository root,
+# which uses the repository root as build context (see .containerignore).
+#
+# Versions follow the repository's own configuration:
+#   - Lean: lean-toolchain (installed with elan)
+#   - Mathlib: lakefile.toml / lake-manifest.json (fetched by setup into a volume)
+#   - Blueprint, LaTeX, Graphviz: .github/workflows/blueprint.yml (docgen-action)
+#   - Jekyll: home_page/Gemfile and home_page/Gemfile.lock
+
+FROM docker.io/library/ubuntu:26.04
+
+ARG OPENCODE_VERSION=2.0.16
+ARG LEANBLUEPRINT_VERSION=0.0.20
+ARG TARGETARCH
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+# System packages: Git and basic tools, LaTeX (XeLaTeX is used by blueprint/src/latexmkrc),
+# Graphviz with headers for pygraphviz, Python, and Ruby for Jekyll.
+#
+# Native extensions in home_page/Gemfile.lock and the headers they need:
+#   openssl, eventmachine                  -> libssl-dev
+#   ffi (compiled from source on arm64)    -> libffi-dev
+#   nokogiri, prism (source builds only)   -> zlib1g-dev (libxml2/libxslt are vendored)
+#   bigdecimal, commonmarker, http_parser.rb, json, racc -> compiler only (build-essential)
+#   ethon/typhoeus load libcurl at run time, which the curl package provides.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bash-completion build-essential ca-certificates curl git less nano \
+      openssh-client procps unzip vim-tiny xz-utils zstd \
+      graphviz libgraphviz-dev pkg-config \
+      python3 python3-dev python3-venv \
+      ruby ruby-dev ruby-bundler libffi-dev libssl-dev zlib1g-dev \
+      latexmk fonts-lmodern texlive-xetex texlive-latex-recommended \
+      texlive-latex-extra texlive-fonts-recommended texlive-science \
+      texlive-pictures texlive-bibtex-extra biber \
+ && rm -rf /var/lib/apt/lists/*
+
+# Unprivileged user. The host user is mapped onto UID/GID 1000 at run time
+# (podman run --userns=keep-id:uid=1000,gid=1000), so files in the bind-mounted
+# repository keep their normal ownership on the host.
+RUN if getent passwd 1000 >/dev/null; then userdel --remove "$(getent passwd 1000 | cut -d: -f1)"; fi \
+ && if getent group 1000 >/dev/null; then groupdel "$(getent group 1000 | cut -d: -f1)"; fi \
+ && groupadd --gid 1000 lean \
+ && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash lean \
+ && mkdir -p /workspace/.lake \
+ && chown -R lean:lean /workspace
+
+# Python tools: Lean Blueprint (which pulls in plasTeX and plastexdepgraph) and pygraphviz.
+ENV VIRTUAL_ENV=/opt/venv
+RUN python3 -m venv /opt/venv \
+ && /opt/venv/bin/pip install --no-cache-dir --upgrade pip wheel \
+ && /opt/venv/bin/pip install --no-cache-dir pygraphviz "leanblueprint==${LEANBLUEPRINT_VERSION}"
+
+# Ruby gems for the Jekyll home page, installed system-wide from a copy of the Gemfile
+# so that the repository's Gemfile.lock is never modified inside the container.
+COPY home_page/Gemfile home_page/Gemfile.lock /opt/devenv/home_page/
+RUN cd /opt/devenv/home_page \
+ && bundle install --jobs 4 \
+ && chmod -R a+rX /opt/devenv
+ENV BUNDLE_GEMFILE=/opt/devenv/home_page/Gemfile
+
+# OpenCode (pinned), installed from the official platform-specific npm package
+# so that Node.js is not needed in the image.
+RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
+      amd64) oc_arch=x64 ;; \
+      arm64) oc_arch=arm64 ;; \
+      *) echo "Unsupported architecture" >&2; exit 1 ;; \
+    esac \
+ && mkdir -p /tmp/opencode \
+ && curl -fsSL "https://registry.npmjs.org/@opencode/cli-linux-${oc_arch}/-/cli-linux-${oc_arch}-${OPENCODE_VERSION}.tgz" \
+    | tar -xz -C /tmp/opencode \
+ && install -m 0755 /tmp/opencode/package/bin/opencode /usr/local/bin/opencode \
+ && rm -rf /tmp/opencode \
+ && opencode --version
+
+# Container-specific configuration, owned by root so that agents cannot change it.
+COPY container/opencode.json /opt/devenv/opencode.json
+COPY container/entrypoint.sh container/bin/ /opt/devenv/bin/
+COPY container/profile.sh /etc/profile.d/zz-devenv.sh
+RUN chmod 0755 /opt/devenv/bin/* \
+ && chmod 0644 /opt/devenv/opencode.json /etc/profile.d/zz-devenv.sh \
+ && git config --system --add safe.directory /workspace \
+ && git config --system init.defaultBranch main
+
+ENV ELAN_HOME=/opt/elan \
+    PATH=/opt/devenv/bin:/opt/elan/bin:/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    OPENCODE_CONFIG=/opt/devenv/opencode.json \
+    OPENCODE_DISABLE_PROJECT_CONFIG=1 \
+    OPENCODE_DISABLE_AUTOUPDATE=1 \
+    EDITOR=nano
+
+# Elan and the Lean toolchain named in lean-toolchain. Elan is owned by the
+# unprivileged user so that it can install other toolchains on demand.
+COPY lean-toolchain /opt/devenv/lean-toolchain
+RUN mkdir -p /opt/elan && chown lean:lean /opt/elan
+USER lean
+RUN curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+    | sh -s -- -y --no-modify-path --default-toolchain none \
+ && elan toolchain install "$(cat /opt/devenv/lean-toolchain)" \
+ && elan default "$(cat /opt/devenv/lean-toolchain)" \
+ && lean --version
+
+WORKDIR /workspace
+EXPOSE 4096 8000 4000
+ENTRYPOINT ["/opt/devenv/bin/entrypoint.sh"]

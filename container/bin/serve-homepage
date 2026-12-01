@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Build and serve the Jekyll project home page on port 4000.
+# The generated site is written outside the repository.
+set -euo pipefail
+cd /workspace/home_page
+
+echo "Home page: http://localhost:4000 (press Ctrl+C to stop)"
+exec bundle exec jekyll serve --host 0.0.0.0 --port 4000 \
+  --source /workspace/home_page --destination "$HOME/.cache/homepage-site"
