@@ -3,12 +3,9 @@
 ## Lake
 .lake/*
 .cache/*
-## Blueprint
-/blueprint/print/print.log
-/blueprint/web/
-/blueprint/src/web.paux
-/blueprint/src/web.bbl
-/blueprint/print/
+## Verso Blueprint output (lake exe vbp build)
+/_out/
+/home_page/blueprint/
 ## TeX
 *.aux
 *.lof

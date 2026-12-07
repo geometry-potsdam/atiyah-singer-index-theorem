@@ -39,17 +39,17 @@ orientable.
 
 ## The Blueprint
 
-The [Blueprint]({{ site.url }}/blueprint/) is the mathematical plan of the project. Every
-definition, statement and proof is written out, labelled and linked to its prerequisites; the
-[dependency graph]({{ site.url }}/blueprint/dep_graph_document.html) shows how they fit together
-and, as the formalisation progresses, what has been formalised. A
-[PDF version]({{ site.url }}/blueprint.pdf) is also available.
+The [Blueprint]({{ site.url }}/blueprint/) is the mathematical plan of the project, written with
+[Verso Blueprint](https://github.com/leanprover/verso-blueprint). Every definition, statement and
+proof is written out, labelled and linked to its prerequisites; the
+[dependency graph]({{ site.url }}/blueprint/Dependency-Graph/) shows how they fit together, and
+the [progress summary]({{ site.url }}/blueprint/Blueprint-Summary/) shows what has been
+formalised. The formalisation status of each item is computed from the Lean code it is linked to.
 
-The Blueprint contains 99 definitions and 221 statements, organised into chapters on
-operator-algebraic foundations, spectral K-theory and its long exact sequence, products and
-asymptotic morphisms, the harmonic oscillator, Bott periodicity, the joint index theorem
-(quantisation, elliptic operators, the distinguished class), and the cohomological formula.
-Its last chapters contain the roadmap of the formalisation and the sources.
+The Blueprint is generated from Rudolf Zeidler's notes and contains 99 definitions and 221
+statements, organised into chapters on operator-algebraic foundations and spectral K-theory, the
+harmonic oscillator, the joint index theorem (quantisation, elliptic operators, the distinguished
+class), Bott periodicity, the cohomological formula and long exact sequences.
 
 ## Current state
 
@@ -60,13 +60,13 @@ Its last chapters contain the roadmap of the formalisation and the sources.
   (about 73,000 lines, free of `sorry`), which formalises graded Hilbert C\*-modules, spectral
   K-theory and its long exact sequence, the K-theory maps induced by asymptotic morphisms, the
   harmonic oscillator, and complex and Real Bott periodicity. Of the 320 Blueprint items, 94 are
-  formalised completely and 63 partially; the dependency graph shows which.
+  formalised completely and 63 partially; the progress summary shows which.
 - **Not yet formalised:** the index-theoretic part (quantisation, the analytic index map and its
   four properties, elliptic operators) and the cohomological formula.
 - **Remaining work:** completing the partially formalised items, the K-theoretic foundations of
   the index map, quantisation, the analytic index map and its four properties, elliptic regularity
   on closed manifolds, compactly supported de Rham cohomology and the Chern character, and the
-  cohomological formula. See the roadmap chapter of the Blueprint.
+  cohomological formula.
 
 ## Acknowledgements
 

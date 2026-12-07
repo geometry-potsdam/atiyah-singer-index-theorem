@@ -11,10 +11,11 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.36.0"
 
-
 [[require]]
-name = "checkdecls"
-git = "https://github.com/PatrickMassot/checkdecls.git"
+name = "VersoBlueprint"
+git = "https://github.com/leanprover/verso-blueprint"
+rev = "v4.36.0"
+
 [[lean_lib]]
 name = "AtiyahSingerIndexTheorem"
 
@@ -23,3 +24,10 @@ name = "AtiyahSingerIndexTheorem"
 [[lean_lib]]
 name = "IndexTheory"
 leanOptions = { weak.linter.mathlibStandardSet = true, weak.linter.style.header = false, maxSynthPendingDepth = 3 }
+
+# The Verso Blueprint of the project (chapters in Blueprint/Chapters/, generated from Rudolf
+# Zeidler's Higson index theory vault by scripts/vault_to_verso/). BlueprintMain.lean renders it:
+# `lake exe vbp build`.
+[[lean_lib]]
+name = "Blueprint"
+leanOptions = { experimental.module = true, weak.verso.blueprint.project = "AtiyahSingerIndexTheorem" }

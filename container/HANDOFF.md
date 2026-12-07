@@ -269,7 +269,8 @@ lake exe cache get                               # (re)download prebuilt Mathlib
   `/opt/elan`. Lake options from `lakefile.toml`: `autoImplicit = false`,
   `relaxedAutoImplicit = false`, `pp.unicode.fun = true`.
 - Dependencies (from `lakefile.toml` / `lake-manifest.json`): `mathlib` at tag `v4.36.0`
-  (commit `fc4f59e5…`), `checkdecls` (commit `3d425859…`), and Mathlib's own dependencies.
+  (commit `fc4f59e5…`), `VersoBlueprint` at `v4.36.0` (commit `17844f7c…`, with Verso, SubVerso
+  and Verso Slides), and their own dependencies.
 - New Lean files must be imported in `AtiyahSingerIndexTheorem.lean`; `lake exe mk_all` does this.
 - A proof is complete only if `lake build` succeeds without `declaration uses 'sorry'` warnings.
   `#print axioms TheoremName` should show only `propext`, `Classical.choice`, `Quot.sound`.
@@ -298,29 +299,24 @@ shells, use `opencode --server http://127.0.0.1:4096` with `OPENCODE_PASSWORD` s
 
 ### 4.4 Blueprint
 
-Sources: `blueprint/src/` (`content.tex` is the content shared by both versions, `web.tex` and
-`print.tex` the two preambles, `macros/` the macros, `plastex.cfg` and `latexmkrc` the build
-configuration; the PDF is built with XeLaTeX via `latexmk`).
+The Blueprint is a [Verso Blueprint](https://github.com/leanprover/verso-blueprint): the Lean
+library `Blueprint` (`Blueprint/Document.lean`, `Blueprint/Chapters/`), generated from Rudolf
+Zeidler's vault by `scripts/vault_to_verso/convert.py`. Verso Blueprint is a Lake dependency, so no
+tools beyond Lean are needed; LaTeX, Graphviz and Lean Blueprint (leanblueprint) in the image are
+no longer used by it.
 
 ```bash
-leanblueprint pdf          # → blueprint/print/print.pdf
-leanblueprint web          # → blueprint/web/
-lake build && leanblueprint checkdecls   # checks every \lean{…} name (runs lake exe checkdecls)
-leanblueprint all          # pdf + web + checkdecls
-serve-blueprint            # http://localhost:8000 (builds the web version first if missing)
+lake exe vbp build         # → _out/site/html-multi/ (first run compiles Verso: several minutes)
+lake exe vbp check         # unresolved references, missing declarations, warnings (JSON)
+serve-blueprint            # http://localhost:8000 (builds the website first if missing)
 ```
 
-`serve-blueprint` runs `python3 -m http.server 8000 --bind 0.0.0.0 --directory blueprint/web`
-inside the container; the host port is bound to 127.0.0.1 only. Stop it with Ctrl+C.
+`serve-blueprint` runs `python3 -m http.server 8000 --bind 0.0.0.0 --directory
+_out/site/html-multi` inside the container; the host port is bound to 127.0.0.1 only. Stop it with
+Ctrl+C.
 
-Status: `leanblueprint pdf`, `web` and `checkdecls` **succeeded in the container** with the current
-placeholder Blueprint. A larger Blueprint may need more LaTeX packages.
-
-**Missing packages observed:** during the Blueprint build, `ghostscript` and `dvisvgm` were reported
-as missing. Neither is in the Containerfile's APT list. The placeholder Blueprint still built
-successfully. plasTeX normally uses these programs to turn LaTeX-drawn pictures (for example TikZ)
-into images for the web version. Blueprints containing such pictures are therefore expected to fail
-or to render without those pictures until both Ubuntu packages are added (Section 12.3).
+Status: `lake exe vbp build` and `lake exe vbp check` succeeded on 7 December 2026 outside the
+container, with the same toolchain; **not yet tested inside the container (unverified)**.
 
 ### 4.5 Jekyll home page
 
@@ -590,10 +586,10 @@ Environment variables read by all host scripts (must be set consistently for eve
 | Base OS | Ubuntu 26.04 | `container/Containerfile` |
 | Lean | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | Mathlib | `v4.36.0` (rev `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) | `lakefile.toml`, `lake-manifest.json` |
-| checkdecls | rev `3d425859e73fcfbef85b9638c2a91708ef4a22d4` | `lake-manifest.json` |
+| Verso Blueprint | `v4.36.0` (rev `17844f7c0cc57c454a495a83af6988fe0c30c421`) | `lakefile.toml`, `lake-manifest.json` |
 | elan | latest at image build time (unpinned installer) | `container/Containerfile` |
 | OpenCode | 2.0.16 | `ARG OPENCODE_VERSION` |
-| Lean Blueprint | 0.0.20 (plasTeX, plastexdepgraph as resolved by pip) | `ARG LEANBLUEPRINT_VERSION` |
+| Lean Blueprint | 0.0.20 (plasTeX, plastexdepgraph as resolved by pip); no longer used by the project | `ARG LEANBLUEPRINT_VERSION` |
 | pygraphviz | latest at build time | `container/Containerfile` |
 | Python | Ubuntu 26.04 package (3.14 at the time of writing) | APT |
 | TeX Live | Ubuntu 26.04 packages (TeX Live 2025), selected collections only | APT |
@@ -601,9 +597,9 @@ Environment variables read by all host scripts (must be set consistently for eve
 | Ruby / Bundler | Ubuntu 26.04 packages (Ruby 3.3; Bundler 2.6.7 as in `Gemfile.lock`) | APT |
 | Jekyll | 3.10.0 via `github-pages` 233 | `home_page/Gemfile.lock` |
 
-Differences from CI (`.github/workflows/blueprint.yml`, docgen-action): CI builds the Blueprint
-in a full TeX Live 2025 image with an unpinned `leanblueprint`, and the home page with Ruby 3.4.
-The container uses a TeX Live subset, Lean Blueprint 0.0.20 and Ruby 3.3.
+Differences from CI (`.github/workflows/blueprint.yml`, docgen-action): CI builds the Verso
+Blueprint with `lake exe vbp build` as in the container, and the home page with Ruby 3.4; the
+container uses Ruby 3.3.
 
 ### 7.7 Ports
 
@@ -643,8 +639,8 @@ Notes:
   changes to `/home/lean` do not reach an existing volume; therefore the shell configuration lives in
   `/etc/profile.d`, not in the home directory.
 - On the host, `.lake/` in the repository is only the (empty) mount point; it is git-ignored.
-- Generated Blueprint files (`blueprint/web/`, `blueprint/print/`) are written to the repository
-  folder and are git-ignored.
+- The generated Blueprint website (`_out/`) is written to the repository folder and is
+  git-ignored.
 
 ### 7.9 Ruby gems with native extensions
 
@@ -687,7 +683,7 @@ the `.git` directory; a concurrent operation fails with an `index.lock` error).
 git switch main && git pull               # pull on the host if the container cannot
 git switch -c short-topic-name
 # … work, with or without OpenCode …
-lake build && leanblueprint all           # container
+lake build && lake exe vbp build          # container
 git status && git diff                    # review everything, including agent changes
 git add -A && git commit -m "Describe the change"
 # host
@@ -726,7 +722,7 @@ data (volumes, secret) is kept automatically.
 | --- | --- |
 | **Lean + Mathlib** | Set `lean-toolchain` and the `rev` of `mathlib` in `lakefile.toml` to the new matching release tag (e.g. `v4.37.0`), run `lake update` in the container, then `lake exe cache get && lake build`; fix breakages; commit `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`; contributors run `./setup.sh` (new toolchain in image, new cache). Note: `scripts/update.sh` from the template follows Mathlib's `master` toolchain, not a release tag. The `update.yml` workflow can also open update pull requests. |
 | **OpenCode** | Change `ARG OPENCODE_VERSION` in `container/Containerfile`. Check the configuration against the schema `https://opencode.ai/config.json` and the release notes (V1 → V2 changed field names: `providers`, `permissions`, `shell`). Rebuild and test the API connection and a tool call. |
-| **Lean Blueprint** | Change `ARG LEANBLUEPRINT_VERSION`; rebuild; run `leanblueprint all`. |
+| **Verso Blueprint** | Change the `rev` of `VersoBlueprint` in `lakefile.toml` to the branch matching the new Lean release (e.g. `v4.37.0`, together with the Lean + Mathlib update), run `lake update VersoBlueprint`, then `lake exe vbp build` and `lake exe vbp check`. |
 | **Jekyll gems** | In the container: `cd /workspace/home_page && BUNDLE_GEMFILE=/workspace/home_page/Gemfile bundle lock --update` (or `--update github-pages`); review native extensions of new/changed gems (Section 7.9) and add `-dev` packages to the Containerfile; rebuild. |
 | **TeX packages** | Add the Ubuntu package that contains the missing `.sty` file to the APT list (search on <https://packages.ubuntu.com>, “search the contents of packages”); rebuild. |
 | **Base image / security updates** | `./setup.sh` (uses `--pull=newer`). For a clean rebuild: `podman build --no-cache --pull=always --tag localhost/asi-dev:latest --file container/Containerfile .` then `./setup.sh`. |
@@ -763,7 +759,7 @@ Container (`./start.sh`, or `podman exec -it asi-dev bash --login`):
 
 ```bash
 id                                      # expect uid=1000(lean) gid=1000(lean)
-command -v lean lake leanblueprint opencode xelatex dot bundle
+command -v lean lake opencode bundle
 lean --version && elan show
 ls -ld /workspace /workspace/.lake      # both owned by lean
 df -h /workspace /workspace/.lake /home/lean
@@ -801,8 +797,7 @@ To capture a complete setup log: `./setup.sh 2>&1 | tee setup.log`.
 | `Please tell me who you are` on commit | No Git identity passed | Section 8.3. |
 | `/usr/bin/env: 'bash\r': No such file or directory` | Scripts checked out with CRLF line endings (Windows) | Ensure `.gitattributes` is present; `git rm --cached -r . && git reset --hard` (only with no uncommitted changes) or re-clone. |
 | LaTeX: `File 'xyz.sty' not found` | Package not in the TeX Live subset | Add the Ubuntu package (Section 9), rebuild. |
-| `leanblueprint web` reports `ghostscript`/`gs` or `dvisvgm` missing, or pictures are missing from the web Blueprint | The packages `ghostscript` and `dvisvgm` are not in the image (observed; Section 4.4) | Known issue. The placeholder Blueprint builds despite the message. To fix it, add `ghostscript dvisvgm` to the APT list in `container/Containerfile` and rebuild (maintainers; Section 12.3). |
-| `leanblueprint checkdecls` reports missing declarations | `\lean{…}` name wrong, or project not built | `lake build`, then check the names. |
+| `lake exe vbp build` reports an unknown Lean declaration | A name in `scripts/vault_to_verso/data/zeidler_lean_status.json` is wrong or was renamed | Correct the name, regenerate the chapters (`scripts/vault_to_verso/README.md`). |
 | `serve-homepage` fails offline or with GitHub API errors | Remote theme and GitHub metadata need internet | Connect to the internet; warnings about GitHub authentication can be ignored. |
 | Build or `lake build` killed, out of memory (macOS/Windows) | Podman machine has too little RAM | `podman machine stop; podman machine set --memory 8192; podman machine start`. |
 | `no space left on device` | Disk or Podman machine disk full | `podman system df`, `podman image prune`; increase the machine disk (`podman machine set --disk-size …`). |
@@ -872,7 +867,7 @@ Unless a test is listed in Section 11.1, treat it as unverified, in particular:
   `stop.sh`/`start.sh` is also not explicitly recorded.
 - **Jekyll serving:** `serve-homepage` at `localhost:4000`.
 - **Blueprint web server:** `serve-blueprint` at `localhost:8000`.
-- **Blueprint with pictures:** a Blueprint that needs `ghostscript`/`dvisvgm` (Section 4.4).
+- **Verso Blueprint in the container:** `lake exe vbp build` and `serve-blueprint` (Section 4.4).
 - **OpenCode details:** browser access through the published port and its password protection
   inside the container; whether the permission prompts behave as configured; the three models other
   than Claude Sonnet 5.5.
@@ -921,9 +916,10 @@ container recreation, Jekyll serving, Windows, macOS and VS Code.
 ### 12.2 Known limitations
 
 - **Not yet on `main`**, and the feature branch has not been pushed (availability note at the top).
-- **`ghostscript` and `dvisvgm` are missing** from the image. Their absence was reported during the
-  Blueprint build. The placeholder Blueprint still builds, but pictures in a future Blueprint
-  probably will not (Section 4.4).
+- **Unused Blueprint tooling in the image:** Lean Blueprint (leanblueprint), pygraphviz and the
+  TeX Live subset were installed for the former LaTeX Blueprint; the Verso Blueprint does not need
+  them (Section 4.4). `ghostscript` and `dvisvgm`, reported missing by leanblueprint, are no longer
+  needed either.
 - **Git worktrees are not supported** (the `.git` file references a host path). Use a normal clone.
 - **No Git credentials in the container**: push on the host; pull on the host if the remote uses SSH.
 - **Safeguards are not guarantees.** The agent can modify everything in `/workspace`, including
@@ -952,8 +948,8 @@ container recreation, Jekyll serving, Windows, macOS and VS Code.
 
 ### 12.3 Outstanding tasks
 
-1. Add `ghostscript` and `dvisvgm` to the APT list in `container/Containerfile`, rebuild, and confirm
-   that the messages disappear (implementation change; not done here).
+1. Decide whether to remove Lean Blueprint, pygraphviz and the TeX Live subset from
+   `container/Containerfile` (no longer used by the Blueprint), rebuild and test the image.
 2. Run the remaining acceptance checks (Section 11.4). They cover persistence across `setup.sh`,
    `serve-blueprint`, `serve-homepage`, browser access and `setup.sh --api-key`.
 3. Update the platform table and troubleshooting row in `CONTRIBUTING.md` (Section 12.2).
@@ -1005,8 +1001,8 @@ The repository folder on the host is not affected by any of these commands.
 - **Podman machine**: the Linux virtual machine Podman uses on macOS and Windows.
 - **elan / Lake**: Lean's toolchain manager and build tool.
 - **Mathlib cache**: prebuilt Mathlib files downloaded by `lake exe cache get`.
-- **Blueprint**: LaTeX document linking informal mathematics to Lean declarations
-  (`leanblueprint`).
+- **Blueprint**: document linking informal mathematics to Lean declarations; here a Verso
+  Blueprint (`lake exe vbp build`).
 - **OpenCode**: open-source AI coding agent with terminal and browser interfaces.
 
 ---
@@ -1062,8 +1058,8 @@ each does.
    secret; mount and SELinux problems.
 4. **Lean layer** – `lean --version`, `elan show`, ownership of `/workspace/.lake`,
    `lake exe cache get`, then `lake build`.
-5. **Blueprint/Jekyll layer** – `leanblueprint` error output, missing TeX packages, `checkdecls`
-   names, internet access for Jekyll.
+5. **Blueprint/Jekyll layer** – `lake exe vbp build` / `lake exe vbp check` output, Lean
+   declaration names, internet access for Jekyll.
 6. **OpenCode layer** – server log, key presence, API reachability (`000` → network/VPN, `401` →
    key, `200` → fine), password, login shell vs. non-login shell.
 

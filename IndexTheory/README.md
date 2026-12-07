@@ -44,10 +44,11 @@ added. `scripts/CheckAxioms.lean` checks that every declaration of the library d
 
 ## Connection with the Blueprint
 
-The module docstrings and many declaration docstrings cite the vault notes they formalise.
-`scripts/vault_to_blueprint/` turns these citations into `\lean{…}` links of the Blueprint; the
+The module docstrings and many declaration docstrings cite the vault notes they formalise. The
 status of every Blueprint item (formalised, partially formalised, related) is recorded, with what
-is missing, in `scripts/vault_to_blueprint/data/zeidler_lean_status.json`.
+is missing, in `scripts/vault_to_verso/data/zeidler_lean_status.json`; the Blueprint generator
+`scripts/vault_to_verso/` links completely formalised items to their declarations, so that Verso
+Blueprint computes their status from the Lean code.
 
 ## Original documentation
 

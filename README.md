@@ -7,17 +7,18 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-lightblue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Blueprint](https://img.shields.io/badge/Blueprint-web-blue.svg)](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/)
-[![Dependency graph](https://img.shields.io/badge/Blueprint-dependency_graph-blue.svg)](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/dep_graph_document.html)
+[![Dependency graph](https://img.shields.io/badge/Blueprint-dependency_graph-blue.svg)](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Dependency-Graph/)
 
 This project aims to formalise the **Atiyah–Singer index theorem** in [Lean 4](https://lean-lang.org/),
 building on [Mathlib](https://github.com/leanprover-community/mathlib4). The work is organised
-around a [Lean Blueprint](https://github.com/PatrickMassot/leanblueprint): a mathematical text in
-which every definition, statement and proof is labelled and linked to its prerequisites and,
-eventually, to its Lean formalisation.
+around a Blueprint written with [Verso Blueprint](https://github.com/leanprover/verso-blueprint):
+a mathematical text, itself a Lean document, in which every definition, statement and proof is
+labelled and linked to its prerequisites and, where it exists, to its Lean formalisation, whose
+status is computed from the Lean code.
 
 - **Blueprint (web):** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/>
-- **Blueprint (PDF):** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint.pdf>
-- **Dependency graph:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/dep_graph_document.html>
+- **Dependency graph:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Dependency-Graph/>
+- **Progress summary:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Blueprint-Summary/>
 - **Lean API documentation:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/docs/>
 - **Project page:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/>
 
@@ -70,44 +71,43 @@ does not contain copies of any of these publications.
 
 ## The Blueprint
 
-The Blueprint (`blueprint/src`) contains the complete mathematical development:
+The Blueprint (the Lean library `Blueprint`, chapters in [`Blueprint/Chapters/`](Blueprint/Chapters))
+contains the complete mathematical development. It is generated from Rudolf Zeidler's vault, and
+its chapters follow the topic guides of the vault:
 
-| Part | Content |
+| Chapter | Content |
 | --- | --- |
-| Introduction | aim, approach, overview of the proof, how to read the Blueprint |
-| Foundations | conventions, quoted background on C\*-algebras and Hilbert C\*-modules, graded operator theory |
-| K-theory | spectral K-theory, standard form theorem, $K(\mathbb C)\cong\mathbb Z$, half-exactness and the long exact sequence |
-| Products | graded tensor products, comultiplication, balanced products, Cayley classes, asymptotic morphisms |
-| Analysis | the harmonic oscillator and the family oscillator theorem |
+| Introduction | the two principal theorems, the model, how the proofs fit together |
+| Conventions and foundations | conventions, quoted background on C\*-algebras and Hilbert C\*-modules, graded operator theory, spectral K-theory, $K(\mathbb C)\cong\mathbb Z$, products and asymptotic morphisms |
+| The harmonic oscillator | exterior algebras, Fourier analysis, Hermite functions, the family oscillator theorem |
+| The joint index theorem | quantisation and the analytic index map, elliptic operators, the distinguished class |
 | Bott periodicity | Clifford coefficient algebras, Bott and Dirac maps, complex and Real periodicity |
-| Index theorem | quantisation and the index map, elliptic operators, the distinguished class |
-| Cohomological formula | bundle K-theory, the compactly supported Chern character, the Todd correction |
-| Roadmap | formalisation status, gaps, starting points |
+| Bundle interface and cohomological formula | bundle K-theory, the compactly supported de Rham character, the Todd correction |
+| Long exact sequences | suspensions, half-exactness, mapping cones, the long exact sequence |
+| Sources | what became of the source results, the quoted external inputs, the scope |
 
 It has 99 definitions and 221 statements: 195 statements of the development (194 of them with
 proofs; the exception is the planned Real index theorem) and 26 quoted external inputs (one of
-which also receives a proof). The
-dependency graph shows the genuine mathematical dependencies: dashed edges for dependencies of a
-statement, solid edges for dependencies used only in a proof.
+which also receives a proof). The dependency graph shows the dependencies declared in the vault,
+separately for statements and proofs, and the progress summary shows what is formalised and what
+is ready to be formalised.
 
 ## Current state
 
 - **Mathematics.** Every definition and statement of the Blueprint has a complete written
   argument relative to the quoted external inputs, except the planned Real version of the index
   theorem. The arguments have been checked by automated reviews only; human verification is
-  outstanding (see the roadmap chapter of the Blueprint).
+  outstanding. Items whose latest recorded review is not positive carry a tag in the Blueprint.
 - **Formalisation.** The Lean library [`IndexTheory/`](IndexTheory) is Rudolf Zeidler's
   formalisation (about 73,000 lines in 157 modules, free of `sorry`, using only the standard
   axioms), incorporated from his IndexTheory project with his permission and ported to Mathlib
   `v4.36.0`. It formalises graded Hilbert C\*-modules and Kasparov stabilisation, spectral
   K-theory, half-exactness and the long exact sequence, the K-homomorphisms induced by asymptotic
   morphisms, the harmonic oscillator, and complex, Real and eightfold Real Bott periodicity. Of the
-  320 Blueprint items, 94 are formalised completely (marked `\leanok`), 63 partially (linked with
-  `\lean`, with a note on what is missing) and 8 have related declarations only. The library
+  320 Blueprint items, 94 are formalised completely (linked to their declarations, whose status
+  Verso Blueprint checks), 63 partially (tagged `lean-partial`, with the declarations and a note on
+  what is missing) and 8 have related declarations only (tagged `lean-related`). The library
   `AtiyahSingerIndexTheorem/` is still a placeholder.
-- **Mathlib.** Related Mathlib declarations (continuous functional calculus, `CStarModule`, Fourier
-  inversion, Gaussian integrals, exterior and Clifford algebras, …) are recorded per item; none
-  matches a Blueprint item exactly.
 
 ## Remaining work
 
@@ -123,7 +123,7 @@ statement, solid edges for dependencies used only in a proof.
    cohomological formula.
 6. Verify the written arguments by human review, starting with the index-theoretic chapters.
 
-The roadmap chapter of the Blueprint gives the details and generated lists of starting points.
+The progress summary of the Blueprint lists the items that are ready to be formalised.
 
 ## Acknowledgements
 
@@ -132,8 +132,8 @@ vault*, a collection of Obsidian notes developing Higson's proof and Bott period
 spectral model, which is kept in a separate workspace repository of the Potsdam geometry group and
 is not copied into this repository. The Lean library `IndexTheory/` is **Rudolf Zeidler's** work,
 incorporated from his IndexTheory project with his permission; its provenance and the changes made
-in porting it are recorded in [`IndexTheory/README.md`](IndexTheory/README.md). The notes were converted with the script in
-[`scripts/vault_to_blueprint`](scripts/vault_to_blueprint). The mathematical sources of the vault
+in porting it are recorded in [`IndexTheory/README.md`](IndexTheory/README.md). The Blueprint is generated from the notes by
+[`scripts/vault_to_verso`](scripts/vault_to_verso). The mathematical sources of the vault
 are, above all, Higson's paper and Datta's spectral model of K-theory; all sources are cited in the
 Blueprint.
 
@@ -144,14 +144,11 @@ Blueprint.
 - [`AtiyahSingerIndexTheorem/`](AtiyahSingerIndexTheorem) — further Lean sources (currently a placeholder);
   [`AtiyahSingerIndexTheorem/Mathlib`](AtiyahSingerIndexTheorem/Mathlib) is reserved for material
   intended for Mathlib.
-- [`blueprint/src/`](blueprint/src) — the Blueprint:
-  - `content.tex` — the order of the chapters;
-  - `chapters/` — hand-written chapters (introduction, roadmap, sources, bibliography);
-  - `prose/` — hand-written introductions to the chapters and sections taken from the vault;
-  - `generated/` — chapters generated from the vault (do not edit by hand; see below);
-  - `macros/` — LaTeX macros, including the project's annotation macros.
-- [`scripts/vault_to_blueprint/`](scripts/vault_to_blueprint) — the conversion from the vault,
-  the chapter plan, the formalisation status of the items and the Mathlib mappings.
+- [`Blueprint/`](Blueprint) — the Verso Blueprint (`Document.lean`, the top-level document, and
+  `Chapters/`), generated from the vault (do not edit by hand; see below);
+  [`BlueprintMain.lean`](BlueprintMain.lean) renders it.
+- [`scripts/vault_to_verso/`](scripts/vault_to_verso) — the generator and the formalisation status
+  of the items.
 - [`scripts/CheckAxioms.lean`](scripts/CheckAxioms.lean) — checks the axioms of every declaration
   of `IndexTheory`.
 - [`home_page/`](home_page) — the Jekyll project page.
@@ -168,21 +165,19 @@ lake build
 lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean   # axioms of IndexTheory
 ```
 
-The Blueprint (requires [leanblueprint](https://github.com/PatrickMassot/leanblueprint), a TeX
-installation with XeLaTeX and Graphviz):
+The Blueprint (no further tools needed; the first build compiles Verso):
 
 ```bash
-leanblueprint pdf        # blueprint/print/print.pdf
-leanblueprint web        # blueprint/web/
-leanblueprint checkdecls # checks that every \lean{...} declaration exists
-leanblueprint serve      # serves the web version locally
+lake exe vbp build          # writes the website to _out/site/html-multi/
+lake exe vbp build --serve  # the same, and serves it locally
+lake exe vbp check          # reports unresolved references and missing declarations
 ```
 
-Regenerating the vault chapters (requires a checkout of the vault; see
-[`scripts/vault_to_blueprint/README.md`](scripts/vault_to_blueprint/README.md)):
+Regenerating the Blueprint chapters (requires a checkout of the vault; see
+[`scripts/vault_to_verso/README.md`](scripts/vault_to_verso/README.md)):
 
 ```bash
-python3 scripts/vault_to_blueprint/convert.py PATH/TO/Higson-Index-Theory-Vault
+python3 scripts/vault_to_verso/convert.py PATH/TO/Higson-Index-Theory-Vault
 ```
 
 ## Contributing

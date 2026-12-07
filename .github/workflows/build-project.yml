@@ -61,5 +61,8 @@ jobs:
       - name: Build project
         run: ~/.elan/bin/lake build AtiyahSingerIndexTheorem IndexTheory
 
+      - name: Build the Verso Blueprint (all Lean declarations it links to must exist)
+        run: ~/.elan/bin/lake exe vbp build
+
       - name: Check the axioms of the IndexTheory library
         run: ~/.elan/bin/lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean
