@@ -194,3 +194,51 @@ when `lean-toolchain` changes.
   `home_page/Gemfile.lock`.
 - The OpenCode configuration (`container/opencode.json`) is baked into the image, read-only
   for agents, and project-level OpenCode configuration files are disabled on purpose.
+
+## 13. Where to start
+
+Please write all text in British English.
+
+The [Blueprint](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/) is the
+plan of the project. Its roadmap chapter describes the current state, the mathematical gaps and the
+recommended starting points; the
+[dependency graph](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/dep_graph_document.html)
+shows which items are ready to be formalised (blue border: all prerequisites are formalised).
+
+Before starting larger work, please open an issue or get in touch, so that work is not duplicated.
+In particular, Rudolf Zeidler's Lean library `IndexTheory/` already formalises much of the
+K-theoretic part (see the roadmap chapter); build on it rather than re-formalising these results.
+
+## 14. Conventions for Lean code
+
+- Put new Lean files under `AtiyahSingerIndexTheorem/` and import every new file in
+  `AtiyahSingerIndexTheorem.lean`. The library `IndexTheory/` is Rudolf Zeidler's imported
+  formalisation; changes to it (for instance completing a partially formalised item) are welcome,
+  but keep its module structure, its declaration names and the attribution in its file headers,
+  and record them in `IndexTheory/README.md`.
+- Follow the Mathlib style and naming conventions. Material that belongs in Mathlib goes under
+  `AtiyahSingerIndexTheorem/Mathlib/`.
+- Give each main declaration a docstring naming the Blueprint label it formalises.
+- When a Blueprint item is formalised, add `\lean{Declaration.name}` and `\leanok` to it (and to its
+  proof when the proof is complete), and check with `leanblueprint checkdecls`. For the items
+  generated from the vault, record the status in
+  `scripts/vault_to_blueprint/data/zeidler_lean_status.json` (`complete`, `partial` or `related`,
+  with the declarations and a comment) and regenerate the Blueprint; do not edit
+  `blueprint/src/generated/` by hand.
+- `lake build` must succeed without `sorry` in finished declarations, and
+  `lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean` must report no declaration
+  of `IndexTheory` with further axioms.
+
+## 15. Conventions for the Blueprint
+
+- Hand-written chapters are in `blueprint/src/chapters/`, chapter and section introductions in
+  `blueprint/src/prose/`.
+- The files in `blueprint/src/generated/` are produced from Rudolf Zeidler's vault by
+  `scripts/vault_to_blueprint/convert.py` and must not be edited by hand while the vault is the
+  primary source; mathematical corrections to them should be made in the vault (or reported), and
+  the files regenerated. See [`scripts/vault_to_blueprint/README.md`](scripts/vault_to_blueprint/README.md).
+- Use `\uses{...}` only for genuine mathematical dependencies; use `\ref` or `\blink` for other
+  cross-references.
+- Do not add copies of publications (PDFs, scans, source files) to the repository; cite them in
+  `blueprint/src/chapters/bibliography.tex` with a DOI, arXiv or publisher link.
+- Check that `leanblueprint pdf`, `leanblueprint web` and `leanblueprint checkdecls` succeed.

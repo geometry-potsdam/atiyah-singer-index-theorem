@@ -47,7 +47,7 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
 
-      - name: "Check that AtiyahSingerIndexTheorem.lean is up to date"
+      - name: "Check that AtiyahSingerIndexTheorem.lean and IndexTheory.lean are up to date"
         run: |
           ~/.elan/bin/lake exe mk_all --check || echo "ERROR: please ensure that AtiyahSingerIndexTheorem.lean is up to date, for instance by running lake exe mk_all"
 
@@ -59,4 +59,7 @@ jobs:
           restore-keys: LakeBuild-
 
       - name: Build project
-        run: ~/.elan/bin/lake build AtiyahSingerIndexTheorem
+        run: ~/.elan/bin/lake build AtiyahSingerIndexTheorem IndexTheory
+
+      - name: Check the axioms of the IndexTheory library
+        run: ~/.elan/bin/lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean

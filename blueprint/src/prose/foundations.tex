@@ -1,0 +1,22 @@
+This chapter fixes the conventions used throughout and collects the background
+results quoted from the literature.  Every reusable notion has a plain
+(complex) and a Real version (Definition~\ref{def:real_decorator_convention});
+the plain theorems never depend on Real-only facts.  C*-algebras are complex,
+possibly non-unital, and *-homomorphisms are not required to be unital
+(Definition~\ref{def:c_star_algebra_conventions}).
+
+The external inputs of the development are the quoted statements of
+Sections~\ref{sec:foundations--murphy} and~\ref{sec:foundations--lance}
+(Murphy~\cite{Murphy1990} and Lance~\cite{Lance1995}), together with a few
+quoted statements on Fourier analysis, Sobolev spaces and elliptic regularity
+from Taylor~\cite{TaylorPDE1} and on ordinary characteristic classes from
+Bott--Tu~\cite{BottTu1982}, which appear in the chapters where they are used.
+No K-theoretic statement, and no result of Higson or Datta, is imported as an
+external input.  The quoted identification $\mathcal K_B(B)\cong B$
+(Remark~\ref{rem:lance_compacts_on_the_algebra}) also has an explicit proof,
+covering non-unital algebras.
+
+For the formalisation these quotations are natural first targets: several of
+them are (partially) available in Mathlib, as recorded in the annotations, and
+Zeidler's Lean library \texttt{IndexTheory} provides the Hilbert module theory of Lance in
+the encoding \texttt{CStarModule~A\textsuperscript{op}~E}.

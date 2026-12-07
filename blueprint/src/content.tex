@@ -1,7 +1,13 @@
-% In this file you should put the actual content of the blueprint.
-% It will be used both by the web and the print version.
-% It should *not* include the \begin{document}
+% Content of the Blueprint, shared by the web and the print version.
 %
-% If you want to split the blueprint content into several files then
-% the current file can be a simple sequence of \input. Otherwise It
-% can start with a \section or \chapter for instance.
+% chapters/  hand-written chapters (introduction, roadmap, sources)
+% prose/     hand-written introductions to the generated chapters and sections
+% generated/ chapters generated from Rudolf Zeidler's Higson index theory vault
+%            by scripts/vault_to_blueprint/convert.py; do not edit by hand
+%            while the vault is the primary source (see scripts/vault_to_blueprint/README.md)
+
+\input{chapters/introduction}
+\input{generated/chapters}
+\input{chapters/roadmap}
+\input{chapters/sources}
+\input{chapters/bibliography}

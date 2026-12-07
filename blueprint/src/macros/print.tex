@@ -27,3 +27,5 @@
  {\clist_map_inline:nn{#1}{\vphantom{\ref{##1}}}%
   \ignorespaces}
 \ExplSyntaxOff
+% \blink{label}{chapter id}{text}: link to a labelled item (see macros/web.tex).
+\newcommand{\blink}[3]{\hyperref[#1]{#3}}

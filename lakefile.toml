@@ -1,5 +1,5 @@
 name = "AtiyahSingerIndexTheorem"
-defaultTargets = ["AtiyahSingerIndexTheorem"]
+defaultTargets = ["AtiyahSingerIndexTheorem", "IndexTheory"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -17,3 +17,9 @@ name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"
 [[lean_lib]]
 name = "AtiyahSingerIndexTheorem"
+
+# Rudolf Zeidler's IndexTheory library (imported from his IndexTheory project; see
+# IndexTheory/README.md). It keeps the options it was developed with.
+[[lean_lib]]
+name = "IndexTheory"
+leanOptions = { weak.linter.mathlibStandardSet = true, weak.linter.style.header = false, maxSynthPendingDepth = 3 }

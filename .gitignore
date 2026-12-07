@@ -34,3 +34,9 @@
 *.synctex.gz
 *.synctex.gz(busy)
 *.pdfsync
+## Python
+__pycache__/
+## Jekyll
+/home_page/_site/
+/home_page/.jekyll-cache/
+/home_page/.jekyll-metadata

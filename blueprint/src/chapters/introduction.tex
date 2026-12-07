@@ -1,0 +1,245 @@
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Aim of the project}
+\label{sec:introduction--aim}
+
+The aim of this project is a formalisation of the Atiyah--Singer index theorem
+\cite{AtiyahSingerI} in Lean~4, building on Mathlib.  In its most classical
+form the theorem concerns an elliptic differential operator
+\[
+  D\colon C^\infty(M,E)\longrightarrow C^\infty(M,F)
+\]
+between smooth complex vector bundles over a closed smooth manifold $M$.
+Such an operator is Fredholm on the appropriate Sobolev spaces, and its
+\emph{analytic index} $\operatorname{Index}(D)=\dim\ker D-\dim\operatorname{coker}D$
+is an integer which is invariant under deformations of $D$ through elliptic
+operators.  The index theorem asserts that $\operatorname{Index}(D)$ depends only
+on the class of the principal symbol of $D$ in the compactly supported K-theory
+of the cotangent bundle $T^*M$, and computes it topologically.  In
+cohomological form, for $M$ of dimension~$n$,
+\[
+  \operatorname{Index}(D)
+  =(-1)^n\int_{T^*M}\operatorname{ch}_c(\sigma_D)\smile
+  \pi^*\operatorname{Todd}(TM\otimes_{\mathbb R}\mathbb C),
+\]
+where $\operatorname{ch}_c$ is the compactly supported Chern character and $\pi\colon
+T^*M\to M$ is the projection; the precise statement proved in this Blueprint,
+with all orientation and sign conventions, is
+Theorem~\ref{thm:cohomological_index_formula}.
+
+The project is a formalisation of the index theorem as such.  The route
+currently pursued follows Higson's K-theoretic proof (described below), because
+it reduces the analysis to a small number of explicit estimates and isolates
+the topology in a few formal properties of K-theory.  It is our current
+approach, not a restriction of the scope of the project: other proofs (for
+instance the original embedding proof of Atiyah and Singer, or heat-kernel
+proofs), families, equivariant and Real versions, and more general operators
+are within the scope of the project and may be added to this Blueprint as
+alternative or complementary routes.
+
+\section{The approach: Higson's K-theory proof}
+\label{sec:introduction--approach}
+
+Higson's paper \emph{On the K-theory proof of the index theorem}
+\cite{Higson1993} presents the K-theoretic proof of Atiyah and Singer in the
+language of C*-algebras and asymptotic morphisms.  Its central result is a
+\emph{joint index theorem} (Theorem~\ref{thm:joint_index_theorem}): for a closed
+manifold $M$ there are homomorphisms
+\[
+  \operatorname{Ind}_X\colon K(X\times T^*M)\longrightarrow K(X),
+\]
+one for each compact Hausdorff space $X$, which
+\begin{enumerate}
+\item are $K(X)$-module homomorphisms,
+\item are natural in $X$,
+\item map the symbol class of an elliptic operator to its analytic index when
+  $X$ is a point, and
+\item map the \emph{distinguished class} $\lambda_M\in K(M\times T^*M)$ to the unit
+  $1_M\in K(M)$.
+\end{enumerate}
+The maps $\operatorname{Ind}_X$ are constructed analytically, by quantising
+symbols to families of operators (an asymptotic morphism in the sense of
+Connes and Higson).  Properties (1) and (2) are formal; property (3) is a
+comparison between quantisation and the functional calculus of the operator;
+and property (4) is reduced to an explicit computation with the harmonic
+oscillator.  Higson then deduces the cohomological index formula from the
+four properties together with Bott periodicity, by computing the Chern
+character of the distinguished class.
+
+The development recorded in this Blueprint follows Higson's outline, with the
+following decisions (all of which are explained in detail in the relevant
+chapters and in Chapter~\ref{chap:sources}).
+\begin{itemize}
+\item K-theory is the \emph{spectral} K-theory of graded C*-algebras, following
+  Datta \cite{Datta2024}: a cycle over $A$ is a graded Hilbert $A$-module $E$ with
+  a graded *-homomorphism from $\mathcal S=C_0(\mathbb R)$ into the compact
+  operators $\mathcal K_A(E)$ (Definition~\ref{def:spectral_cycle}).  This model
+  makes products, asymptotic morphisms and Bott periodicity accessible by
+  functional calculus.
+\item Bott periodicity (Theorem~\ref{thm:bott_periodicity}) is proved inside
+  the spectral model, by the Dirac and harmonic-oscillator argument of
+  Datta, \S9, with Clifford coefficient algebras realised concretely.
+\item Higson's index theorem is generalised from first-order operators to
+  elliptic differential operators of arbitrary order.
+\item The cohomological formula is derived through an explicit comparison of
+  spectral K-theory with bundle K-theory and an intrinsic compactly supported
+  de Rham Chern character, on manifolds which need not be orientable.
+\item Every reusable notion is developed in a plain (complex) and a Real
+  version (Definition~\ref{def:real_decorator_convention}); the plain theorems never
+  depend on Real-only facts.
+\end{itemize}
+
+\section{How the proofs fit together}
+\label{sec:introduction--overview}
+
+The two principal results are the joint index theorem,
+Theorem~\ref{thm:joint_index_theorem}, and Bott periodicity,
+Theorem~\ref{thm:bott_periodicity}.  The cohomological index formula,
+Theorem~\ref{thm:cohomological_index_formula}, is derived from both.
+
+\paragraph{The model.}
+K-groups are spectral K-groups (Definition~\ref{def:spectral_k_group}).
+Cycles are identified by isomorphism and concordance
+(Definition~\ref{def:cycle_equivalence}); adding a zero summand preserves the
+class by the cone trick (Lemma~\ref{lem:zero_summand_equivalence}).  Every
+class has a representative on the standard module
+(Theorem~\ref{thm:standard_form_theorem}), and $K(\mathbb C)\cong\mathbb Z$ by a
+dimension count normalised so that the even evaluation-at-zero cycle is $+1$
+(Theorem~\ref{thm:k_theory_of_the_complex_numbers}).  Products use the maximal
+graded tensor product of C*-algebras
+(Definition~\ref{def:maximal_graded_tensor_product}) and the comultiplication of
+the spectral algebra (Definition~\ref{def:spectral_comultiplication}).  A
+\emph{graded sum} of homomorphisms with graded-commuting images is their
+convolution with this comultiplication
+(Definition~\ref{def:graded_sum_of_homomorphisms}); asymptotic morphisms are
+homomorphisms into the asymptotic algebra (Definition~\ref{def:asymptotic_algebra}).
+Vector bundles enter only as data producing spectral classes: the symbol
+class of an elliptic operator (Definition~\ref{def:symbol_class_of_elliptic_operator}),
+the phase-space class (Definition~\ref{def:phase_space_class}) and the
+distinguished class (Definition~\ref{def:distinguished_class_of_manifold}).
+
+\paragraph{The route.}
+\begin{itemize}
+\item An asymptotic morphism into compact operators on a Hilbert module induces
+  a homomorphism of K-groups
+  (Theorem~\ref{thm:asymptotic_morphism_induces_k_homomorphism}).  The
+  construction uses compact-operator amplification, the comultiplication and
+  Cayley lifts (Theorem~\ref{thm:cayley_lift_theorem},
+  Definition~\ref{def:cayley_class}), including the non-unital identification
+  $\mathcal K_B(B)\cong B$ (Remark~\ref{rem:lance_compacts_on_the_algebra}).  An
+  unsuspended morphism is included by the spectral counit, so that
+  quantisation and the Dirac morphism use the same construction.
+\item The analytic index map $\operatorname{Ind}_X$ is the homomorphism induced
+  by scalar quantisation.  Amplification identifies it with quantisation of
+  compact-operator-valued families followed by their Cayley classes
+  (Proposition~\ref{prop:analytic_index_well_defined},
+  Theorem~\ref{thm:analytic_index_map}); the module property is
+  Theorem~\ref{thm:index_module_property}.
+\item Property (3) compares the quantised symbol of an elliptic operator of
+  order $m$ with the functional calculus $f(t^{-m}\mathcal D)$ of its doubled
+  operator, via a semiclassical resolvent parametrix
+  (Theorem~\ref{thm:elliptic_quantization_comparison}).
+\item Property (4) compares the quantised distinguished class with rescaled
+  harmonic oscillators in exponential charts
+  (Theorem~\ref{thm:phase_space_quantization}) and concludes with the family
+  oscillator theorem (Theorem~\ref{thm:family_oscillator_theorem}).
+\item Bott periodicity is proved with Clifford coefficient algebras realised as
+  continuous functions with values in a Clifford commutant, the Bott map, the
+  homomorphism induced by the Dirac asymptotic morphism
+  (Proposition~\ref{prop:dirac_asymptotic_morphism}), a harmonic-oscillator
+  computation of $\alpha\circ\beta$ and a rotation argument.
+\item Half-exactness and the long exact sequence of spectral K-theory
+  (Chapter~\ref{chap:long-exact-sequence}) are proved by a path-lifting
+  argument and mapping cones.  They are not needed for the joint index theorem
+  or for Bott periodicity, but they are part of the foundations and are fully
+  formalised in the Lean library \texttt{IndexTheory}.
+\item The cohomological formula (Chapters~\ref{chap:bundles},
+  \ref{chap:chern} and~\ref{chap:cohomological-formula}) compares spectral
+  K-theory with bundle K-theory, constructs the compactly supported Chern
+  character and its isomorphism theorem, computes the Chern character of the
+  phase-space class (the Todd correction), and evaluates the joint index
+  theorem on circle products of parameter manifolds.
+\end{itemize}
+
+\section{Origin of the material and acknowledgements}
+\label{sec:introduction--origin}
+
+The mathematical content of Chapters~\ref{chap:foundations}--\ref{chap:cohomological-formula}
+is taken from Rudolf Zeidler's \emph{Higson index theory vault}
+\cite{ZeidlerVault}, a collection of Obsidian notes which develops Higson's
+proof and Bott periodicity in the spectral model from first principles and a
+small set of quoted textbook results.  Each definition, statement and proof of
+the vault appears here with its text, its hypotheses and its declared
+dependencies; it is identified by the name of its vault note.  The notes were
+converted to the Blueprint format by the script
+\texttt{scripts/vault\_to\_blueprint}, which only changes the typesetting,
+replaces Obsidian links by cross-references and adapts the spelling to British
+English; quotations from the literature are reproduced unchanged.  The
+introductions to the chapters and sections are adapted from the reading guides
+of the vault.
+
+Zeidler has also formalised a substantial part of the vault in Lean~4: the
+spectral K-group, its functoriality, half-exactness and long exact sequence,
+the K-homomorphisms induced by asymptotic morphisms, the harmonic oscillator,
+and complex and Real Bott periodicity (including eightfold Real periodicity).
+His library \texttt{IndexTheory}, developed in a separate project, has been
+incorporated into this repository with his permission and is the starting
+point of its formalisation.  The items of this Blueprint are linked to its
+declarations; Chapter~\ref{chap:roadmap} summarises the state of the
+formalisation.
+
+The co-primary mathematical sources of the vault are Higson \cite{Higson1993}
+and Datta \cite{Datta2024}; the technical supplements and the quoted textbook
+results are listed in Chapter~\ref{chap:sources}.
+
+\section{Reading this Blueprint}
+\label{sec:introduction--reading}
+
+\paragraph{Intended reader.}
+The text is written for a reader who knows measure theory, general topology,
+basic differential geometry, and Banach and Hilbert spaces with bounded and
+compact operators.  C*-algebras, K-theory and the necessary partial
+differential equations are either developed or quoted with precise references.
+
+\paragraph{Plain and Real versions.}
+Most items carry a marker \textbf{(plain version)}, \textbf{(Real version)} or
+\textbf{(both versions)}; see Definition~\ref{def:real_decorator_convention}.
+
+\paragraph{Annotations.}
+Each item ends with some of the following annotations.
+\begin{itemize}
+\item \textsf{Vault note}: the vault note the item was taken from, and the
+  source the note adapts, with its location in that source.
+\item \textsf{Lean (IndexTheory)}: the main declarations of the Lean library
+  \texttt{IndexTheory} (Zeidler's formalisation, part of this repository) that
+  treat this item, with its status: \emph{formalised} (all assertions of the
+  item, including its Real version where it asserts one; the item is marked
+  with \verb|\leanok| and appears as formalised in the dependency graph),
+  \emph{partially formalised} (linked with \verb|\lean|, but not marked as
+  formalised), or \emph{related declarations} (not linked), followed by a
+  comment on what is missing.  See Section~\ref{sec:roadmap--zeidler}.
+\item \textsf{Related Mathlib declarations}: the closest Mathlib declarations,
+  with a comment on what they do not cover.
+\item \emph{External input}: a statement quoted from the literature and
+  accepted without proof.
+\item \textbf{Open issue}: a gap recorded for the item; see
+  Section~\ref{sec:roadmap--gaps}.
+\end{itemize}
+Remarks in small type introduced by \textbf{Source} record provenance:
+source locations, deviations from a source and comparisons with a source's
+conventions.  They are commentary and not part of the mathematical text.
+
+\paragraph{The dependency graph.}
+The dependency graph shows every definition and statement of
+Chapters~\ref{chap:foundations}--\ref{chap:cohomological-formula}.  An edge
+records a genuine mathematical dependency declared in the vault: a dashed edge
+means that the statement of the target uses the source, a solid edge that only
+its proof does.  The graph is drawn transitively reduced: an edge implied by a
+path of other edges is omitted, but every declared dependency is listed in the
+\emph{uses} pop-up of the item.  Obsidian links that the vault does not declare as
+dependencies (cross-references, comparisons, motivation) are rendered as
+hyperlinks in the text but are not edges of the graph.  The colours follow the
+usual Blueprint conventions: items formalised completely in IndexTheory are
+marked as stated and proved in Lean; partially formalised items are not.
+Statements without a proof in the Blueprint are marked as \emph{not ready}.

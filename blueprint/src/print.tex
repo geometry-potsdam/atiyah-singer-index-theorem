@@ -20,6 +20,24 @@
 \usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta, citecolor=blue]{hyperref}
 
 \usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+% Lean declaration names contain Unicode symbols; use a monospaced font that
+% covers them when it is available.
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}{}
+% Symbols in Lean names and comments that neither the monospaced nor the text
+% font covers are typeset with the mathematics font.
+\usepackage{newunicodechar}
+\newunicodechar{⋆}{\ensuremath{\star}}
+\newunicodechar{ℓ}{\ensuremath{\ell}}
+\newunicodechar{χ}{\ensuremath{\chi}}
+\newunicodechar{𝒞}{\ensuremath{\mathcal{C}}}
+\newunicodechar{𝒦}{\ensuremath{\mathcal{K}}}
+\newunicodechar{𝒮}{\ensuremath{\mathcal{S}}}
+\newunicodechar{𝓛}{\ensuremath{\mathcal{L}}}
+\newunicodechar{𝓢}{\ensuremath{\mathcal{S}}}
+\newunicodechar{ℋ}{\ensuremath{\mathcal{H}}}
+\newunicodechar{𝔄}{\ensuremath{\mathfrak{A}}}
+\newunicodechar{𝖺}{\ensuremath{\mathsf{a}}}
+\newunicodechar{𝗏}{\ensuremath{\mathsf{v}}}
 
 \input{macros/common}
 \input{macros/print}

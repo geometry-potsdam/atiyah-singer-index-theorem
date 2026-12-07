@@ -1,0 +1,24 @@
+This chapter proves Bott periodicity in the spectral model
+(Theorem~\ref{thm:bott_periodicity}): for a finite-dimensional Euclidean space
+$V$ and a graded C*-algebra $A$, the Bott map
+$\beta_A\colon K(A)\to K(\mathcal C(V)\hat\otimes A)$ and the Dirac map
+$\alpha_A$ are mutually inverse.  The argument follows Datta~\cite{Datta2024},
+\S9, with the following changes: the Clifford coefficient algebra
+$\mathcal C(V)\hat\otimes A$ is realised concretely as $C_0(V,D_{V,A})$, with
+$D_{V,A}$ the graded commutant of the Clifford operators
+(Definition~\ref{def:clifford_coefficient_algebra}); cycles over it correspond
+to Clifford families, whose classes are described in
+Definition~\ref{def:clifford_family_class}; and the inverse map is induced by
+the Dirac asymptotic morphism through the same descent theorem as
+quantisation.  The proof consists of a harmonic-oscillator computation of
+$\alpha\circ\beta$ (Theorem~\ref{thm:bott_dirac_left_inverse}) and a rotation
+argument for $\beta\circ\alpha$ (Proposition~\ref{prop:dirac_bott_commutation},
+Theorem~\ref{thm:bott_periodicity_for_coordinate_spaces}).
+
+The theorem has both a plain and a Real version.  In
+Section~\ref{sec:bott--eightfold} the Real version is used to derive eightfold
+Real periodicity of the ordinary suspension.  Complex and Real Bott
+periodicity, two-periodicity and eightfold Real periodicity are formalised
+in Zeidler's Lean library \texttt{IndexTheory}; the annotations of the
+individual items say where the formalisation is only partial (for instance, the
+naturality of the Real Bott map is not formalised).
