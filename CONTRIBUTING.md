@@ -123,16 +123,17 @@ attach to the running `asi-dev` container (folder `/workspace`). This is optiona
 
 ## 8. Building and viewing the Blueprint
 
-Inside the container:
+The Blueprint is a [Verso Blueprint](https://github.com/leanprover/verso-blueprint): its chapters
+are Lean files in `Blueprint/Chapters/`. Inside the container:
 
 ```bash
-leanblueprint all        # build PDF and web version, and check all \lean{...} names
+lake exe vbp build       # build the website (_out/site/html-multi/); checks every Lean link
 serve-blueprint          # show the website at http://localhost:8000 (Ctrl+C to stop)
+lake exe vbp check       # report unresolved references and missing declarations
 ```
 
-The PDF is written to `blueprint/print/print.pdf`. `serve-homepage` shows the project home page
-at http://localhost:4000. The individual steps are `leanblueprint pdf`, `leanblueprint web` and
-`leanblueprint checkdecls`. Run `lake build` before `checkdecls`.
+The first build compiles Verso and takes a few minutes. `serve-homepage` shows the project home
+page at http://localhost:4000.
 
 ## 9. Branches and pull requests
 
@@ -141,7 +142,7 @@ Never work directly on `main`. Inside the container:
 ```bash
 git switch main && git pull           # start from the latest version
 git switch -c my-topic                # create a feature branch, e.g. "dirac-operator-basics"
-# ... work, then check: lake build && leanblueprint all
+# ... work, then check: lake build && lake exe vbp build
 git add -A && git commit -m "Formalise the definition of a Dirac bundle"
 ```
 
@@ -194,3 +195,50 @@ when `lean-toolchain` changes.
   `home_page/Gemfile.lock`.
 - The OpenCode configuration (`container/opencode.json`) is baked into the image, read-only
   for agents, and project-level OpenCode configuration files are disabled on purpose.
+
+## 13. Where to start
+
+Please write all text in British English.
+
+The [Blueprint](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/) is the
+plan of the project. Its
+[dependency graph](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Dependency-Graph/)
+and the [progress summary](https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Blueprint-Summary/)
+show what is formalised and which items are ready to be formalised.
+
+Before starting larger work, please open an issue or get in touch, so that work is not duplicated.
+In particular, Rudolf Zeidler's Lean library `IndexTheory/` already formalises much of the
+K-theoretic part (see the progress summary); build on it rather than re-formalising these results.
+
+## 14. Conventions for Lean code
+
+- Put new Lean files under `AtiyahSingerIndexTheorem/` and import every new file in
+  `AtiyahSingerIndexTheorem.lean`. The library `IndexTheory/` is Rudolf Zeidler's imported
+  formalisation; changes to it (for instance completing a partially formalised item) are welcome,
+  but keep its module structure, its declaration names and the attribution in its file headers,
+  and record them in `IndexTheory/README.md`.
+- Follow the Mathlib style and naming conventions. Material that belongs in Mathlib goes under
+  `AtiyahSingerIndexTheorem/Mathlib/`.
+- Give each main declaration a docstring naming the Blueprint label it formalises.
+- When a Blueprint item is formalised, record it in
+  `scripts/vault_to_verso/data/zeidler_lean_status.json` (`complete`, `partial` or `related`, with
+  the declarations and a comment), regenerate the Blueprint and run `lake exe vbp build`. A
+  `complete` item is linked to its declarations with `(lean := "…")`; Verso Blueprint then computes
+  its status from the Lean code (a `sorry` shows it as incomplete) and fails if a declaration does
+  not exist.
+- `lake build` must succeed without `sorry` in finished declarations, and
+  `lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean` must report no declaration
+  of `IndexTheory` with further axioms.
+
+## 15. Conventions for the Blueprint
+
+- The chapters in `Blueprint/Chapters/` and the top-level document `Blueprint/Document.lean` are
+  generated from Rudolf Zeidler's vault by `scripts/vault_to_verso/convert.py` and must not be
+  edited by hand while the vault is the primary source; mathematical corrections should be made
+  in the vault (or reported), and the files regenerated. See
+  [`scripts/vault_to_verso/README.md`](scripts/vault_to_verso/README.md).
+- Each Blueprint item is labelled by its vault note name. Dependencies (`uses`) are exactly the
+  `depends_on` lists of the vault; other cross-references are links only (`bpref`).
+- Do not add copies of publications (PDFs, scans, source files) to the repository; the
+  bibliography (in the generator) gives a DOI, arXiv or publisher link.
+- Check that `lake exe vbp build` succeeds and `lake exe vbp check` reports no errors.

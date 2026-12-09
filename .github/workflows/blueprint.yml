@@ -47,9 +47,19 @@ jobs:
           lint: false
           mk_all-check: true
 
-      - name: Compile blueprint and documentation
+      - name: Check the axioms of the IndexTheory library
+        run: lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean
+
+      - name: Build the Verso Blueprint
+        run: |
+          lake exe vbp build
+          test -f _out/site/html-multi/index.html
+          mkdir -p home_page/blueprint
+          cp -r _out/site/html-multi/. home_page/blueprint/
+
+      - name: Compile documentation and home page
         uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2025-10-26
         with:
-          blueprint: true
+          blueprint: false
           homepage: home_page
-          api-docs: false
+          api-docs: true

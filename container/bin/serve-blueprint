@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Serve the locally built Blueprint website on port 8000.
+# Serve the locally built Verso Blueprint website on port 8000.
 set -euo pipefail
 cd /workspace
 
-if [ ! -f blueprint/web/index.html ]; then
-  echo "The Blueprint website has not been built yet; running 'leanblueprint web' first."
-  leanblueprint web
+if [ ! -f _out/site/html-multi/index.html ]; then
+  echo "The Blueprint website has not been built yet; running 'lake exe vbp build' first."
+  lake exe vbp build
 fi
 
 echo "Blueprint: http://localhost:8000 (press Ctrl+C to stop)"
-exec python3 -m http.server 8000 --bind 0.0.0.0 --directory blueprint/web
+exec python3 -m http.server 8000 --bind 0.0.0.0 --directory _out/site/html-multi
