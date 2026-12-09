@@ -62,4 +62,4 @@ jobs:
         with:
           blueprint: false
           homepage: home_page
-          api-docs: true
+          api-docs: false
