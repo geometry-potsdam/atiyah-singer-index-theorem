@@ -19,7 +19,6 @@ status is computed from the Lean code.
 - **Blueprint (web):** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/>
 - **Dependency graph:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Dependency-Graph/>
 - **Progress summary:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Blueprint-Summary/>
-- **Lean API documentation:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/docs/>
 - **Project page:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/>
 
 ## The theorem
