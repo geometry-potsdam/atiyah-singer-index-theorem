@@ -4,7 +4,7 @@ Thank you for contributing! This guide is written for mathematicians who may nev
 Lean, containers or AI coding agents before. You need only a terminal and a few commands.
 
 The project ships a ready-made **development environment**: a Podman container with Lean,
-Mathlib, Lean Blueprint, LaTeX, Graphviz, Jekyll and the AI coding agent OpenCode. You do not
+Mathlib, Lean Blueprint, LaTeX, Graphviz and the AI coding agent OpenCode. You do not
 have to install any of these yourself, and they do not interfere with the rest of your computer.
 
 ## 1. Supported platforms
@@ -127,13 +127,12 @@ The Blueprint is a [Verso Blueprint](https://github.com/leanprover/verso-bluepri
 are Lean files in `Blueprint/Chapters/`. Inside the container:
 
 ```bash
-lake exe vbp build       # build the website (_out/site/html-multi/); checks every Lean link
+./scripts/build-site.sh  # build the homepage and Blueprint in _out/www/
 serve-blueprint          # show the website at http://localhost:8000 (Ctrl+C to stop)
 lake exe vbp check       # report unresolved references and missing declarations
 ```
 
-The first build compiles Verso and takes a few minutes. `serve-homepage` shows the project home
-page at http://localhost:4000.
+The first build compiles Verso and takes a few minutes.
 
 ## 9. Branches and pull requests
 
@@ -175,7 +174,7 @@ when `lean-toolchain` changes.
 | --- | --- |
 | `Podman is installed but not working` | macOS/Windows: start the machine with `podman machine start` or in Podman Desktop. |
 | `Podman must run rootless` | Do not use `sudo`. On macOS/Windows: `podman machine set --rootful=false`, then restart the machine. |
-| A port (4096, 8000, 4000) is already in use | Choose others, e.g. `DEVENV_OPENCODE_PORT=4097 ./setup.sh` (also set the variable for `./start.sh`). |
+| A port (4096, 8000) is already in use | Choose others, e.g. `DEVENV_OPENCODE_PORT=4097 ./setup.sh` (also set the variable for `./start.sh`). |
 | OpenCode reports errors or does not answer | Check network/VPN (section 3); renew the key with `./setup.sh --api-key`. Server log: `~/.local/state/devenv/opencode-server.log` inside the container. |
 | Web interface asks for a password | User name `opencode`; `./start.sh` prints the password. |
 | `lake build` recompiles all of Mathlib | Interrupt it with Ctrl+C, run `lake exe cache get`, then `lake build` again. |
@@ -191,8 +190,7 @@ when `lean-toolchain` changes.
 - Environment files: `container/` (Containerfile, OpenCode configuration, entrypoint,
   helper commands) and `setup.sh`/`start.sh`/`stop.sh` with their PowerShell counterparts.
 - Versions: Lean comes from `lean-toolchain`; Mathlib from `lake-manifest.json`; OpenCode and
-  Lean Blueprint are pinned via `ARG`s in `container/Containerfile`; Jekyll gems come from
-  `home_page/Gemfile.lock`.
+  Lean Blueprint are pinned via `ARG`s in `container/Containerfile`.
 - The OpenCode configuration (`container/opencode.json`) is baked into the image, read-only
   for agents, and project-level OpenCode configuration files are disabled on purpose.
 

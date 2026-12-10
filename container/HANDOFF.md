@@ -52,7 +52,7 @@ The short beginner guide for contributors is `CONTRIBUTING.md`; the rules for co
 The project's contributors are mathematicians, many without experience of Lean, containers or
 AI agents. The environment gives every contributor the same, complete toolchain with three
 commands (`./setup.sh`, `./start.sh`, `./stop.sh`; PowerShell equivalents on Windows), without
-installing Lean, LaTeX, Python or Ruby on their own computer.
+installing Lean, LaTeX or Python on their own computer.
 
 It is independent of any particular host or institution-internal infrastructure. It needs only
 rootless Podman, Git, internet access, and (for the AI agent) a personal University of Potsdam
@@ -64,7 +64,7 @@ API key.
 | --- | --- |
 | **Host scripts** `setup.sh`, `start.sh`, `stop.sh` (+ `.ps1`) | Build the image, store the API key, create/start/stop the container, open shells. |
 | **Shared script libraries** `container/lib.sh`, `container/lib.ps1` | Names, ports, `podman create` arguments, helper functions. The two files must be kept in sync. |
-| **Container image** `localhost/asi-dev:latest` (from `container/Containerfile`) | Ubuntu 26.04 with Git, elan/Lean, Python + Lean Blueprint, TeX Live subset, Graphviz, Ruby + Jekyll gems, OpenCode. |
+| **Container image** `localhost/asi-dev:latest` (from `container/Containerfile`) | Ubuntu 26.04 with Git, elan/Lean, Python + Lean Blueprint, TeX Live subset, Graphviz, OpenCode. |
 | **Container** `asi-dev` | Long-running, unprivileged container. Main process: `entrypoint.sh`, which supervises the OpenCode server. |
 | **Bind mount** host repository → `/workspace` | The project files. They live on the host, so removing the container or volumes does not delete them (processes inside the container, including the agent, can still change them). |
 | **Volume** `asi-dev-lake` → `/workspace/.lake` | Mathlib and other Lake dependencies and all build outputs (≈ 7.4 GB). |
@@ -72,22 +72,21 @@ API key.
 | **Podman secret** `uni-potsdam-api-key` → `/run/secrets/uni-potsdam-api-key` | The contributor's personal API key, read only by OpenCode. |
 | **OpenCode server** (port 4096) | AI coding agent; serves both the browser interface and terminal clients. |
 | **University of Potsdam API** `https://llm.ki.k8s.rz.uni-potsdam.de/v1` | OpenAI-compatible endpoint used by OpenCode. |
-| **Helper commands** `serve-blueprint`, `serve-homepage` | Serve the Blueprint website (port 8000) and Jekyll home page (port 4000). |
+| **Helper command** `serve-blueprint` | Serve the Blueprint website (port 8000). |
 
 ### 1.3 How the components interact
 
 ```
  Host computer (rootless Podman)                     Container "asi-dev" (user lean, UID 1000)
  ─────────────────────────────────                   ─────────────────────────────────────────────
- repository folder  ───────── bind mount ─────────▶  /workspace            (Lean, Blueprint, home page)
+ repository folder  ───────── bind mount ─────────▶  /workspace            (Lean, Blueprint)
  volume asi-dev-lake ─────────────────────────────▶  /workspace/.lake      (Mathlib + build outputs)
  volume asi-dev-home ─────────────────────────────▶  /home/lean            (caches, OpenCode data)
  secret uni-potsdam-api-key ──────────────────────▶  /run/secrets/uni-potsdam-api-key (read-only)
 
  browser ─ http://localhost:4096 ─┐                  entrypoint.sh
- browser ─ http://localhost:8000 ─┼─ 127.0.0.1 only ─▶  └─ opencode serve :4096 ──HTTPS──▶ University API
- browser ─ http://localhost:4000 ─┘                  serve-blueprint :8000   (started by hand)
-                                                     serve-homepage  :4000   (started by hand)
+ browser ─ http://localhost:8000 ─┘─ 127.0.0.1 only ─▶  └─ opencode serve :4096 ──HTTPS──▶ University API
+                                                     serve-blueprint :8000   (started by hand)
  ./start.sh ── podman exec -it … bash --login ─────▶ interactive shell; `opencode` = client of :4096
 ```
 
@@ -119,7 +118,7 @@ Key design decisions:
 | **Git** | Any recent version, on the host. Needed to clone, and to push (Section 8). |
 | **Disk space** | About 20 GB free: image (several GB, mainly TeX Live), `asi-dev-lake` (≈ 7.4 GB measured), caches. |
 | **Memory** | 8 GB RAM or more recommended. On macOS/Windows give the Podman machine at least 8 GB. |
-| **Internet** | Needed during setup (Ubuntu packages, PyPI, RubyGems, npm registry, GitHub, Mathlib cache) and for the AI agent. Day-to-day Lean work works offline. |
+| **Internet** | Needed during setup (Ubuntu packages, PyPI, npm registry, GitHub, Mathlib cache) and for the AI agent. Day-to-day Lean work works offline. |
 | **University API key** | Personal key for the University of Potsdam AI service (Section 6.4). Required by `setup.sh`. How to apply for one is **not yet documented** (Section 12). |
 | **University network / VPN** | Whether the API is reachable from outside the university network has **not been verified**. If it is not, connect to the university VPN. Check with the command in Section 6.5. |
 | **VS Code** | Optional. Needed only for interactive Lean editing with the InfoView (Section 5). |
@@ -164,7 +163,7 @@ reuse the Podman build cache and the volumes.
 
 Tested status: **tested on one Linux x86-64 host with rootless Podman** (image build, setup, start,
 stop, Lean, Blueprint, OpenCode, complete removal; Section 11). Persistence across container
-recreation, Jekyll serving and VS Code have not been verified. Fedora/SELinux and other
+recreation, VS Code have not been verified. Fedora/SELinux and other
 distributions have not been tested specifically.
 
 1. Install Podman and Git:
@@ -203,8 +202,7 @@ Tested status: **not tested (unverified)**.
 4. Clone the repository below your home folder (`/Users/<name>/…`, which the Podman machine shares
    by default), then run `./setup.sh` and `./start.sh`.
 
-Apple silicon Macs build an `arm64` image. OpenCode is downloaded in its `arm64` variant; some Ruby
-gems that are precompiled for x86-64 in `Gemfile.lock` are compiled from source (Section 7.9).
+Apple silicon Macs build an `arm64` image. OpenCode is downloaded in its `arm64` variant.
 
 ### 3.3 Windows 10/11 (from a fresh machine)
 
@@ -306,34 +304,18 @@ tools beyond Lean are needed; LaTeX, Graphviz and Lean Blueprint (leanblueprint)
 no longer used by it.
 
 ```bash
-lake exe vbp build         # → _out/site/html-multi/ (first run compiles Verso: several minutes)
+./scripts/build-site.sh    # → _out/www/ (first run compiles Verso: several minutes)
 lake exe vbp check         # unresolved references, missing declarations, warnings (JSON)
 serve-blueprint            # http://localhost:8000 (builds the website first if missing)
 ```
 
 `serve-blueprint` runs `python3 -m http.server 8000 --bind 0.0.0.0 --directory
-_out/site/html-multi` inside the container; the host port is bound to 127.0.0.1 only. Stop it with
+_out/www` inside the container; the host port is bound to 127.0.0.1 only. Stop it with
 Ctrl+C.
 
 Status: `lake exe vbp build` and `lake exe vbp check` succeeded on 7 December 2026 outside the
 container, with the same toolchain; **not yet tested inside the container (unverified)**.
 
-### 4.5 Jekyll home page
-
-Status: **not tested (unverified)**. The gems were installed during the successful image build, but
-`serve-homepage` has not been run.
-
-```bash
-serve-homepage             # http://localhost:4000
-```
-
-This runs `bundle exec jekyll serve --host 0.0.0.0 --port 4000 --source /workspace/home_page
---destination ~/.cache/homepage-site`, using the gems installed in the image
-(`BUNDLE_GEMFILE=/opt/devenv/home_page/Gemfile`). The generated site is written outside the
-repository. The theme is loaded with `jekyll-remote-theme`, so serving needs internet access;
-`jekyll-github-metadata` may print warnings about missing GitHub authentication. Links to the
-Blueprint and API documentation are only populated in CI (the docgen action copies them into the
-site), so they do not work locally.
 
 ---
 
@@ -497,14 +479,12 @@ container/
   entrypoint.sh                      container main process (→ /opt/devenv/bin/)
   profile.sh                         login-shell settings (→ /etc/profile.d/zz-devenv.sh)
   bin/serve-blueprint                helper (→ /opt/devenv/bin/)
-  bin/serve-homepage                 helper (→ /opt/devenv/bin/)
   lib.sh, lib.ps1                    shared host-script logic (not copied into the image)
   HANDOFF.md                         this document
 ```
 
 Project files used by the environment: `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`,
-`AtiyahSingerIndexTheorem/`, `AtiyahSingerIndexTheorem.lean`, `blueprint/`, `home_page/`
-(`Gemfile`, `Gemfile.lock`, `_config.yml`), `.github/workflows/` (CI, the reference for versions).
+`AtiyahSingerIndexTheorem/`, `AtiyahSingerIndexTheorem.lean`, `Blueprint/`, `.github/workflows/` (CI, the reference for versions).
 
 ### 7.2 Containerfile summary
 
@@ -512,18 +492,17 @@ Project files used by the environment: `lean-toolchain`, `lakefile.toml`, `lake-
 | --- | --- |
 | Base | `docker.io/library/ubuntu:26.04` (tag, not digest; `--pull=newer` fetches updates) |
 | Build args | `OPENCODE_VERSION=2.0.16`, `LEANBLUEPRINT_VERSION=0.0.20`, `TARGETARCH` |
-| APT packages | `bash-completion build-essential ca-certificates curl git less nano openssh-client procps unzip vim-tiny xz-utils zstd graphviz libgraphviz-dev pkg-config python3 python3-dev python3-venv ruby ruby-dev ruby-bundler libffi-dev libssl-dev zlib1g-dev latexmk fonts-lmodern texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-science texlive-pictures texlive-bibtex-extra biber` |
+| APT packages | `bash-completion build-essential ca-certificates curl git less nano openssh-client procps unzip vim-tiny xz-utils zstd graphviz libgraphviz-dev pkg-config python3 python3-dev python3-venv latexmk fonts-lmodern texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-science texlive-pictures texlive-bibtex-extra biber` |
 | User | Removes any existing UID/GID 1000 entry, creates `lean` (1000:1000), creates `/workspace/.lake` owned by `lean` |
 | Python | venv `/opt/venv`; `pip install pygraphviz leanblueprint==0.0.20` |
-| Ruby | copies `home_page/Gemfile` and `Gemfile.lock` to `/opt/devenv/home_page/`, `bundle install --jobs 4` (system-wide gems); `BUNDLE_GEMFILE=/opt/devenv/home_page/Gemfile` |
 | OpenCode | downloads `@opencode/cli-linux-{x64,arm64}` 2.0.16 tarball from `registry.npmjs.org`, installs `/usr/local/bin/opencode` (no Node.js needed) |
 | Config | copies `opencode.json`, `entrypoint.sh`, `bin/*`, `profile.sh`; system Git config `safe.directory=/workspace`, `init.defaultBranch=main` |
 | Environment | `ELAN_HOME=/opt/elan`, `PATH=/opt/devenv/bin:/opt/elan/bin:/opt/venv/bin:…`, `OPENCODE_CONFIG`, `OPENCODE_DISABLE_PROJECT_CONFIG=1`, `OPENCODE_DISABLE_AUTOUPDATE=1`, `EDITOR=nano`, `LANG=LC_ALL=C.UTF-8`, `VIRTUAL_ENV=/opt/venv` |
 | Lean | as user `lean`: `elan-init.sh` (from elan's `master` branch) with `--default-toolchain none`, then `elan toolchain install` and `elan default` with the content of `lean-toolchain` |
-| Runtime | `USER lean`, `WORKDIR /workspace`, `EXPOSE 4096 8000 4000`, `ENTRYPOINT /opt/devenv/bin/entrypoint.sh` |
+| Runtime | `USER lean`, `WORKDIR /workspace`, `EXPOSE 4096 8000`, `ENTRYPOINT /opt/devenv/bin/entrypoint.sh` |
 
-The build context is the repository root, but `.containerignore` admits only `container/`,
-`home_page/Gemfile`, `home_page/Gemfile.lock` and `lean-toolchain`. Consequently, changes to
+The build context is the repository root, but `.containerignore` admits only `container/`
+and `lean-toolchain`. Consequently, changes to
 anything else (Lean files, Blueprint) never trigger an image rebuild.
 
 ### 7.3 Container creation (`create_container` in `container/lib.sh`)
@@ -531,7 +510,7 @@ anything else (Lean files, Blueprint) never trigger an image rebuild.
 ```bash
 podman create --name asi-dev --hostname asi-dev --init \
   --userns keep-id:uid=1000,gid=1000 \
-  --publish 127.0.0.1:4096:4096 --publish 127.0.0.1:8000:8000 --publish 127.0.0.1:4000:4000 \
+  --publish 127.0.0.1:4096:4096 --publish 127.0.0.1:8000:8000 \
   --volume <repo>:/workspace:Z \            # ":Z" only on Linux hosts; none in lib.ps1
   --volume asi-dev-lake:/workspace/.lake \
   --volume asi-dev-home:/home/lean \
@@ -577,7 +556,6 @@ Environment variables read by all host scripts (must be set consistently for eve
 | `DEVENV_API_KEY_SECRET` | `uni-potsdam-api-key` | Podman secret name. |
 | `DEVENV_OPENCODE_PORT` | `4096` | Host port for OpenCode (applied at container creation, i.e. by `setup`). |
 | `DEVENV_BLUEPRINT_PORT` | `8000` | Host port for the Blueprint server. |
-| `DEVENV_HOMEPAGE_PORT` | `4000` | Host port for the Jekyll server. |
 
 ### 7.6 Versions
 
@@ -594,12 +572,8 @@ Environment variables read by all host scripts (must be set consistently for eve
 | Python | Ubuntu 26.04 package (3.14 at the time of writing) | APT |
 | TeX Live | Ubuntu 26.04 packages (TeX Live 2025), selected collections only | APT |
 | Graphviz | Ubuntu 26.04 package | APT |
-| Ruby / Bundler | Ubuntu 26.04 packages (Ruby 3.3; Bundler 2.6.7 as in `Gemfile.lock`) | APT |
-| Jekyll | 3.10.0 via `github-pages` 233 | `home_page/Gemfile.lock` |
 
-Differences from CI (`.github/workflows/blueprint.yml`, docgen-action): CI builds the Verso
-Blueprint with `lake exe vbp build` as in the container, and the home page with Ruby 3.4; the
-container uses Ruby 3.3.
+CI runs `./scripts/build-site.sh` and publishes `_out/www/`, with the Blueprint under `blueprint/`.
 
 ### 7.7 Ports
 
@@ -607,7 +581,6 @@ container uses Ruby 3.3.
 | --- | --- | --- | --- | --- |
 | 4096 | `127.0.0.1:4096` | OpenCode server + web UI | HTTP basic auth, user `opencode` | entrypoint (always) |
 | 8000 | `127.0.0.1:8000` | Blueprint website (`python3 -m http.server`) | none | `serve-blueprint` |
-| 4000 | `127.0.0.1:4000` | Jekyll home page | none | `serve-homepage` |
 
 ### 7.8 Mount points, volumes and persistence
 
@@ -620,7 +593,6 @@ container uses Ruby 3.3.
 | OpenCode web password | `/home/lean/.config/devenv/opencode-web-password` | volume `asi-dev-home` | yes | yes |
 | OpenCode server log | `/home/lean/.local/state/devenv/opencode-server.log` | volume `asi-dev-home` | yes | yes |
 | Shell history, `~/.gitconfig`, VS Code server | `/home/lean/…` | volume `asi-dev-home` | yes | yes |
-| Generated home page | `/home/lean/.cache/homepage-site` | volume `asi-dev-home` | yes | yes |
 | API key | `/run/secrets/uni-potsdam-api-key` | Podman secret on host | yes | yes |
 | Lean toolchain from `lean-toolchain` | `/opt/elan` | image | yes | reinstalled from the image |
 | Additional toolchains elan downloads at run time | `/opt/elan` | container layer | yes | **no** (downloaded again on demand) |
@@ -642,22 +614,6 @@ Notes:
 - The generated Blueprint website (`_out/`) is written to the repository folder and is
   git-ignored.
 
-### 7.9 Ruby gems with native extensions
-
-From `home_page/Gemfile.lock` (`PLATFORMS: x86_64-linux`, `BUNDLED WITH 2.6.7`):
-
-| Gem | Native requirement |
-| --- | --- |
-| `openssl` 4.0.2 | `libssl-dev` |
-| `eventmachine` 1.2.7 | C++ compiler (`build-essential`), `libssl-dev` |
-| `ffi` 1.17.4 | precompiled for x86-64; compiled from source on arm64 → `libffi-dev` |
-| `nokogiri` 1.19.7, `prism` 2.1.0 | precompiled for x86-64; source builds use vendored libraries and `zlib1g-dev` |
-| `bigdecimal`, `commonmarker`, `http_parser.rb`, `json`, `racc` | compiler only |
-| `ethon`/`typhoeus` | load `libcurl` at run time (installed with `curl`) |
-
-Because the lock file lists only `x86_64-linux`, Bundler resolves the arm64 platform during the image
-build. This happens on the copy in `/opt/devenv/home_page/`, so the repository's lock file is never
-modified.
 
 ---
 
@@ -714,7 +670,7 @@ git push -u origin short-topic-name       # then open the pull request on GitHub
 
 ## 9. Maintenance
 
-General rule: **any change to `container/`, `lean-toolchain` or `home_page/Gemfile*` requires
+General rule: **any change to `container/` or `lean-toolchain` requires
 `./setup.sh`** on every contributor's machine, because these are baked into the image. Persistent
 data (volumes, secret) is kept automatically.
 
@@ -723,7 +679,6 @@ data (volumes, secret) is kept automatically.
 | **Lean + Mathlib** | Set `lean-toolchain` and the `rev` of `mathlib` in `lakefile.toml` to the new matching release tag (e.g. `v4.37.0`), run `lake update` in the container, then `lake exe cache get && lake build`; fix breakages; commit `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`; contributors run `./setup.sh` (new toolchain in image, new cache). Note: `scripts/update.sh` from the template follows Mathlib's `master` toolchain, not a release tag. The `update.yml` workflow can also open update pull requests. |
 | **OpenCode** | Change `ARG OPENCODE_VERSION` in `container/Containerfile`. Check the configuration against the schema `https://opencode.ai/config.json` and the release notes (V1 → V2 changed field names: `providers`, `permissions`, `shell`). Rebuild and test the API connection and a tool call. |
 | **Verso Blueprint** | Change the `rev` of `VersoBlueprint` in `lakefile.toml` to the branch matching the new Lean release (e.g. `v4.37.0`, together with the Lean + Mathlib update), run `lake update VersoBlueprint`, then `lake exe vbp build` and `lake exe vbp check`. |
-| **Jekyll gems** | In the container: `cd /workspace/home_page && BUNDLE_GEMFILE=/workspace/home_page/Gemfile bundle lock --update` (or `--update github-pages`); review native extensions of new/changed gems (Section 7.9) and add `-dev` packages to the Containerfile; rebuild. |
 | **TeX packages** | Add the Ubuntu package that contains the missing `.sty` file to the APT list (search on <https://packages.ubuntu.com>, “search the contents of packages”); rebuild. |
 | **Base image / security updates** | `./setup.sh` (uses `--pull=newer`). For a clean rebuild: `podman build --no-cache --pull=always --tag localhost/asi-dev:latest --file container/Containerfile .` then `./setup.sh`. |
 | **Models** | Edit `providers.uni-potsdam.models` / `model` in `container/opencode.json`; rebuild. |
@@ -781,7 +736,7 @@ To capture a complete setup log: `./setup.sh 2>&1 | tee setup.log`.
 | `Podman must run rootless` | Rootful Podman or Podman machine | Linux: do not use `sudo`. macOS/Windows: `podman machine stop; podman machine set --rootful=false; podman machine start`. |
 | `Podman is installed but not working` | Podman machine not running (macOS/Windows) | `podman machine start` or start it in Podman Desktop. |
 | Error about `keep-id:uid=1000,gid=1000` or `--pull=newer` | Podman too old | Upgrade to Podman ≥ 4.4. |
-| `address already in use` when starting | Port 4096/8000/4000 used by another program | `DEVENV_OPENCODE_PORT=4097 ./setup.sh` (etc.); use the same variables for later `start.sh` calls so the printed URLs are correct. |
+| `address already in use` when starting | Port 4096/8000 used by another program | `DEVENV_OPENCODE_PORT=4097 ./setup.sh` (etc.); use the same variables for later `start.sh` calls so the printed URLs are correct. |
 | `no such secret` on `podman start` | Secret deleted after container creation | `./setup.sh --api-key`. |
 | OpenCode shows `UnexpectedStatus: 500` or errors on every request | API key file missing/empty, API unreachable, or model not available | Check `test -s /run/secrets/…`, the two `curl` checks in 10.1, `podman logs asi-dev`, the server log. Missing key file was verified to produce HTTP 500. |
 | `setup.sh`: “The university API rejected this key” (401/403) | Wrong or expired key | Obtain a valid key; `./setup.sh --api-key`. |
@@ -798,7 +753,6 @@ To capture a complete setup log: `./setup.sh 2>&1 | tee setup.log`.
 | `/usr/bin/env: 'bash\r': No such file or directory` | Scripts checked out with CRLF line endings (Windows) | Ensure `.gitattributes` is present; `git rm --cached -r . && git reset --hard` (only with no uncommitted changes) or re-clone. |
 | LaTeX: `File 'xyz.sty' not found` | Package not in the TeX Live subset | Add the Ubuntu package (Section 9), rebuild. |
 | `lake exe vbp build` reports an unknown Lean declaration | A name in `scripts/vault_to_verso/data/zeidler_lean_status.json` is wrong or was renamed | Correct the name, regenerate the chapters (`scripts/vault_to_verso/README.md`). |
-| `serve-homepage` fails offline or with GitHub API errors | Remote theme and GitHub metadata need internet | Connect to the internet; warnings about GitHub authentication can be ignored. |
 | Build or `lake build` killed, out of memory (macOS/Windows) | Podman machine has too little RAM | `podman machine stop; podman machine set --memory 8192; podman machine start`. |
 | `no space left on device` | Disk or Podman machine disk full | `podman system df`, `podman image prune`; increase the machine disk (`podman machine set --disk-size …`). |
 
@@ -865,7 +819,6 @@ Unless a test is listed in Section 11.1, treat it as unverified, in particular:
 - **Persistence across container recreation:** files, `.lake`, caches and OpenCode history survive
   `setup.sh`, and a repeated `setup.sh` does not download Mathlib again. Persistence across
   `stop.sh`/`start.sh` is also not explicitly recorded.
-- **Jekyll serving:** `serve-homepage` at `localhost:4000`.
 - **Blueprint web server:** `serve-blueprint` at `localhost:8000`.
 - **Verso Blueprint in the container:** `lake exe vbp build` and `serve-blueprint` (Section 4.4).
 - **OpenCode details:** browser access through the published port and its password protection
@@ -893,7 +846,6 @@ Remaining acceptance checks on a Linux host (normal clone, not a worktree):
 podman exec asi-dev ls /home/lean/.local/share/opencode   # OpenCode data still present
 ./start.sh
 #   inside: serve-blueprint     (open http://localhost:8000; Ctrl+C)
-#   inside: serve-homepage      (open http://localhost:4000; Ctrl+C)
 exit
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4096/api/info   # expect 401
 ./setup.sh --api-key                # replace the key, then check OpenCode still answers
@@ -911,7 +863,7 @@ and declaration checks (placeholder Blueprint), interactive OpenCode with the un
 including a small Lean task, and complete removal.
 
 Implemented but **not yet verified**: everything in Section 11.3. This includes persistence across
-container recreation, Jekyll serving, Windows, macOS and VS Code.
+container recreation, Windows, macOS and VS Code.
 
 ### 12.2 Known limitations
 
@@ -932,8 +884,6 @@ container recreation, Jekyll serving, Windows, macOS and VS Code.
   maintainers (official link, whether VPN is needed off-campus).
 - **Reproducibility gaps**: base image by tag (not digest); elan installer from `master`; pygraphviz
   and Lean Blueprint's dependencies unpinned; APT packages follow Ubuntu 26.04 updates.
-- **Differences from CI**: TeX Live subset instead of `texlive-full`; Ruby 3.3 instead of 3.4;
-  Lean Blueprint pinned at 0.0.20 while CI installs the latest.
 - **Only Claude Sonnet 5.5 was tested** for agentic use; the other three models are only listed.
 - **Permission rules are not a sandbox** (Section 6.3). `git branch *` also asks for harmless
   listing commands such as `git branch`.
@@ -944,14 +894,13 @@ container recreation, Jekyll serving, Windows, macOS and VS Code.
 - **Extra elan toolchains** downloaded at run time are lost on container recreation.
 - **Container and volume names are global** per Podman user (`asi-dev`); use `DEVENV_NAME` for a
   second clone.
-- Locally served home page lacks the Blueprint/API documentation that CI copies into it.
 
 ### 12.3 Outstanding tasks
 
 1. Decide whether to remove Lean Blueprint, pygraphviz and the TeX Live subset from
    `container/Containerfile` (no longer used by the Blueprint), rebuild and test the image.
 2. Run the remaining acceptance checks (Section 11.4). They cover persistence across `setup.sh`,
-   `serve-blueprint`, `serve-homepage`, browser access and `setup.sh --api-key`.
+   `serve-blueprint`, browser access and `setup.sh --api-key`.
 3. Update the platform table and troubleshooting row in `CONTRIBUTING.md` (Section 12.2).
 4. Push `feature/development-environment`, open a pull request and merge it into `main`. Then update
    the availability note at the top of this document.
@@ -1031,9 +980,9 @@ each does.
   `git status`, `git diff` and `git log` before every push.
 - The environment is not yet on `main` (availability note at the top). If the colleague cannot find
   `setup.sh`, check which branch they have checked out.
-- Changes in `container/` or `lean-toolchain`/`home_page/Gemfile*` take effect only after
+- Changes in `container/` or `lean-toolchain` take effect only after
   `./setup.sh` (image rebuild). Changes to Lean or Blueprint files do not need a rebuild.
-- Do not change pinned versions (Lean, Mathlib, OpenCode, Lean Blueprint, gems) to work around an
+- Do not change pinned versions (Lean, Mathlib, OpenCode, Lean Blueprint) to work around an
   environment problem; fix the environment instead, or escalate to the maintainers.
 - Distinguish verified facts from assumptions; Section 11 lists what has actually been tested.
 
@@ -1052,14 +1001,14 @@ each does.
 
 1. **Podman layer** – installed, running (machine on macOS/Windows), rootless, sub-UIDs, version.
 2. **Image build** – first failing `STEP`; missing APT package (Section 10.3); network to
-   `archive.ubuntu.com`, `pypi.org`, `rubygems.org`, `registry.npmjs.org`, `github.com`,
+   `archive.ubuntu.com`, `pypi.org`, `registry.npmjs.org`, `github.com`,
    `raw.githubusercontent.com`.
 3. **Container creation/start** – `podman ps -a`, `podman logs asi-dev`; port conflicts; missing
    secret; mount and SELinux problems.
 4. **Lean layer** – `lean --version`, `elan show`, ownership of `/workspace/.lake`,
    `lake exe cache get`, then `lake build`.
-5. **Blueprint/Jekyll layer** – `lake exe vbp build` / `lake exe vbp check` output, Lean
-   declaration names, internet access for Jekyll.
+5. **Blueprint layer** – `lake exe vbp build` / `lake exe vbp check` output, Lean
+   declaration names.
 6. **OpenCode layer** – server log, key presence, API reachability (`000` → network/VPN, `401` →
    key, `200` → fine), password, login shell vs. non-login shell.
 
@@ -1075,9 +1024,9 @@ each does.
 | OpenCode config | `/opt/devenv/opencode.json` (`OPENCODE_CONFIG`), project config disabled |
 | OpenCode server | `opencode serve --hostname 0.0.0.0 --port 4096`, started by `/opt/devenv/bin/entrypoint.sh` |
 | Logs | `podman logs asi-dev`; `/home/lean/.local/state/devenv/opencode-server.log` |
-| Ports (host, 127.0.0.1) | 4096 OpenCode, 8000 Blueprint, 4000 Jekyll |
+| Ports (host, 127.0.0.1) | 4096 OpenCode, 8000 Blueprint |
 | API | `https://llm.ki.k8s.rz.uni-potsdam.de/v1`, default model `microsoft/claude-sonnet-5-5` |
-| Versions | Ubuntu 26.04, Lean v4.36.0, Mathlib v4.36.0, OpenCode 2.0.16, Lean Blueprint 0.0.20, Jekyll 3.10.0 |
+| Versions | Ubuntu 26.04, Lean v4.36.0, Mathlib v4.36.0, OpenCode 2.0.16, Lean Blueprint 0.0.20 |
 
 ### 15.5 When to escalate
 

@@ -16,8 +16,6 @@ permissions:
   contents: read          # Read access to repository contents
   pages: write            # Write access to GitHub Pages
   id-token: write         # Write access to ID tokens
-  issues: write           # Write access to issues
-  pull-requests: write    # Write access to pull requests
 
 jobs:
   build_project:
@@ -50,16 +48,24 @@ jobs:
       - name: Check the axioms of the IndexTheory library
         run: lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean
 
-      - name: Build the Verso Blueprint
+      - name: Build the Verso website
         run: |
-          lake exe vbp build
-          test -f _out/site/html-multi/index.html
-          mkdir -p home_page/blueprint
-          cp -r _out/site/html-multi/. home_page/blueprint/
+          ./scripts/build-site.sh
+          test -f _out/www/index.html
+          test -f _out/www/blueprint/index.html
 
-      - name: Compile documentation and home page
-        uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2025-10-26
+      - name: Upload the project site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
-          blueprint: false
-          homepage: home_page
-          api-docs: false
+          path: _out/www
+
+  deploy:
+    needs: build_project
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

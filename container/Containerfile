@@ -6,8 +6,6 @@
 # Versions follow the repository's own configuration:
 #   - Lean: lean-toolchain (installed with elan)
 #   - Mathlib: lakefile.toml / lake-manifest.json (fetched by setup into a volume)
-#   - Blueprint, LaTeX, Graphviz: .github/workflows/blueprint.yml (docgen-action)
-#   - Jekyll: home_page/Gemfile and home_page/Gemfile.lock
 
 FROM docker.io/library/ubuntu:26.04
 
@@ -19,22 +17,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-# System packages: Git and basic tools, LaTeX (XeLaTeX is used by blueprint/src/latexmkrc),
-# Graphviz with headers for pygraphviz, Python, and Ruby for Jekyll.
-#
-# Native extensions in home_page/Gemfile.lock and the headers they need:
-#   openssl, eventmachine                  -> libssl-dev
-#   ffi (compiled from source on arm64)    -> libffi-dev
-#   nokogiri, prism (source builds only)   -> zlib1g-dev (libxml2/libxslt are vendored)
-#   bigdecimal, commonmarker, http_parser.rb, json, racc -> compiler only (build-essential)
-#   ethon/typhoeus load libcurl at run time, which the curl package provides.
+# System packages for the development tools and Blueprint tooling.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       bash-completion build-essential ca-certificates curl git less nano \
       openssh-client procps unzip vim-tiny xz-utils zstd \
       graphviz libgraphviz-dev pkg-config \
       python3 python3-dev python3-venv \
-      ruby ruby-dev ruby-bundler libffi-dev libssl-dev zlib1g-dev \
       latexmk fonts-lmodern texlive-xetex texlive-latex-recommended \
       texlive-latex-extra texlive-fonts-recommended texlive-science \
       texlive-pictures texlive-bibtex-extra biber \
@@ -55,14 +44,6 @@ ENV VIRTUAL_ENV=/opt/venv
 RUN python3 -m venv /opt/venv \
  && /opt/venv/bin/pip install --no-cache-dir --upgrade pip wheel \
  && /opt/venv/bin/pip install --no-cache-dir pygraphviz "leanblueprint==${LEANBLUEPRINT_VERSION}"
-
-# Ruby gems for the Jekyll home page, installed system-wide from a copy of the Gemfile
-# so that the repository's Gemfile.lock is never modified inside the container.
-COPY home_page/Gemfile home_page/Gemfile.lock /opt/devenv/home_page/
-RUN cd /opt/devenv/home_page \
- && bundle install --jobs 4 \
- && chmod -R a+rX /opt/devenv
-ENV BUNDLE_GEMFILE=/opt/devenv/home_page/Gemfile
 
 # OpenCode (pinned), installed from the official platform-specific npm package
 # so that Node.js is not needed in the image.
@@ -106,5 +87,5 @@ RUN curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-ini
  && lean --version
 
 WORKDIR /workspace
-EXPOSE 4096 8000 4000
+EXPOSE 4096 8000
 ENTRYPOINT ["/opt/devenv/bin/entrypoint.sh"]

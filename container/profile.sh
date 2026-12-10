@@ -26,8 +26,7 @@ case "$-" in
   lake build                   compile and check all Lean files
   lake env lean FILE.lean      check a single Lean file
   lake exe vbp build           build the Verso Blueprint website (_out/site/html-multi)
-  serve-blueprint              show the Blueprint at http://localhost:8000
-  serve-homepage               show the project home page at http://localhost:4000
+  serve-blueprint              show the project site at http://localhost:8000
   opencode                     start the AI coding agent
   exit                         leave this shell (the container keeps running)
 

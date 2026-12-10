@@ -14,7 +14,6 @@ API_URL="https://llm.ki.k8s.rz.uni-potsdam.de/v1"
 # Host ports; they are always bound to localhost only.
 OPENCODE_PORT="${DEVENV_OPENCODE_PORT:-4096}"
 BLUEPRINT_PORT="${DEVENV_BLUEPRINT_PORT:-8000}"
-HOMEPAGE_PORT="${DEVENV_HOMEPAGE_PORT:-4000}"
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mWarning:\033[0m %s\n' "$*" >&2; }
@@ -56,7 +55,6 @@ create_container() {
     --userns keep-id:uid=1000,gid=1000 \
     --publish "127.0.0.1:${OPENCODE_PORT}:4096" \
     --publish "127.0.0.1:${BLUEPRINT_PORT}:8000" \
-    --publish "127.0.0.1:${HOMEPAGE_PORT}:4000" \
     --volume "${REPO_DIR}:/workspace${label}" \
     --volume "${LAKE_VOLUME}:/workspace/.lake" \
     --volume "${HOME_VOLUME}:/home/lean" \
@@ -82,8 +80,7 @@ print_access_info() {
   OpenCode in the browser:  http://localhost:${OPENCODE_PORT}
       user name: opencode
       password:  ${password:-<not available yet; run ./start.sh again>}
-  Blueprint (after running serve-blueprint):  http://localhost:${BLUEPRINT_PORT}
-  Home page (after running serve-homepage):   http://localhost:${HOMEPAGE_PORT}
+  Project site (after running serve-blueprint): http://localhost:${BLUEPRINT_PORT}
 
 EOF
 }
