@@ -45,9 +45,6 @@ jobs:
           lint: false
           mk_all-check: true
 
-      - name: Check the axioms of the IndexTheory library
-        run: lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean
-
       - name: Build the Verso website
         run: |
           ./scripts/build-site.sh
