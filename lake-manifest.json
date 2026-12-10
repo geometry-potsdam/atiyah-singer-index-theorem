@@ -161,6 +161,6 @@
    "inputRev": "main",
    "inherited": true,
    "configFile": "lakefile.lean"}],
- "name": "AtiyahSingerIndexTheorem",
+ "name": "«atiyah-singer-index-theorem»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

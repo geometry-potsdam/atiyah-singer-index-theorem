@@ -108,9 +108,9 @@ the password. Both interfaces share the same sessions.
 Inside the container:
 
 ```bash
-lake build                                      # check the whole project
-lake env lean AtiyahSingerIndexTheorem/Foo.lean # check one file
-lake exe mk_all                                 # update AtiyahSingerIndexTheorem.lean after adding files
+lake build                    # check the whole project
+lake build IndexTheory.Foo    # check one file, IndexTheory/Foo.lean
+lake exe mk_all               # update IndexTheory.lean after adding files
 ```
 
 A proof is complete only if `lake build` reports no errors and no `declaration uses 'sorry'`
@@ -210,13 +210,12 @@ K-theoretic part (see the progress summary); build on it rather than re-formalis
 
 ## 14. Conventions for Lean code
 
-- Put new Lean files under `AtiyahSingerIndexTheorem/` and import every new file in
-  `AtiyahSingerIndexTheorem.lean`. The library `IndexTheory/` is Rudolf Zeidler's imported
-  formalisation; changes to it (for instance completing a partially formalised item) are welcome,
-  but keep its module structure, its declaration names and the attribution in its file headers,
-  and record them in `IndexTheory/README.md`.
-- Follow the Mathlib style and naming conventions. Material that belongs in Mathlib goes under
-  `AtiyahSingerIndexTheorem/Mathlib/`.
+- All Lean code lives in the library `IndexTheory/`, Rudolf Zeidler's imported formalisation.
+  Put new Lean files there and import every new file in `IndexTheory.lean` (`lake exe mk_all`
+  does this). Changes to existing files (for instance completing a partially formalised item) are
+  welcome, but keep its module structure, its declaration names and the attribution in its file
+  headers, and record them in `IndexTheory/README.md`.
+- Follow the Mathlib style and naming conventions.
 - Give each main declaration a docstring naming the Blueprint label it formalises.
 - When a Blueprint item is formalised, record it in
   `scripts/vault_to_verso/data/zeidler_lean_status.json` (`complete`, `partial` or `related`, with

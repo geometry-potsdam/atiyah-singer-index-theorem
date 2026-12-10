@@ -42,12 +42,12 @@ jobs:
       - name: Cache Lean build artifacts
         uses: ./.github/actions/cache-lean-build
 
-      - name: "Check that AtiyahSingerIndexTheorem.lean and IndexTheory.lean are up to date"
+      - name: "Check that IndexTheory.lean is up to date"
         run: |
-          ~/.elan/bin/lake exe mk_all --check || echo "ERROR: please ensure that AtiyahSingerIndexTheorem.lean is up to date, for instance by running lake exe mk_all"
+          ~/.elan/bin/lake exe mk_all --check || echo "ERROR: please ensure that IndexTheory.lean is up to date, for instance by running lake exe mk_all"
 
       - name: Build project
-        run: ~/.elan/bin/lake build AtiyahSingerIndexTheorem IndexTheory
+        run: ~/.elan/bin/lake build IndexTheory
 
       - name: Build the Verso Blueprint (all Lean declarations it links to must exist)
         run: ~/.elan/bin/lake exe vbp build

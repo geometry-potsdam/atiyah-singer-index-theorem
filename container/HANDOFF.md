@@ -256,11 +256,11 @@ The login shell prints a short command overview. The prompt is `[asi-dev] /works
 Inside the container (directory `/workspace`):
 
 ```bash
-lake build                                       # build and check the whole library
-lake env lean AtiyahSingerIndexTheorem/Foo.lean  # check a single file
-lake exe mk_all                                  # regenerate AtiyahSingerIndexTheorem.lean
-lake exe mk_all --check                          # what CI checks
-lake exe cache get                               # (re)download prebuilt Mathlib files
+lake build                    # build and check the whole library
+lake build IndexTheory.Foo    # check a single file, IndexTheory/Foo.lean
+lake exe mk_all               # regenerate IndexTheory.lean
+lake exe mk_all --check       # what CI checks
+lake exe cache get            # (re)download prebuilt Mathlib files
 ```
 
 - Toolchain: `leanprover/lean4:v4.36.0` (from `lean-toolchain`), installed in the image at
@@ -269,7 +269,8 @@ lake exe cache get                               # (re)download prebuilt Mathlib
 - Dependencies (from `lakefile.toml` / `lake-manifest.json`): `mathlib` at tag `v4.36.0`
   (commit `fc4f59e5…`), `VersoBlueprint` at `v4.36.0` (commit `17844f7c…`, with Verso, SubVerso
   and Verso Slides), and their own dependencies.
-- New Lean files must be imported in `AtiyahSingerIndexTheorem.lean`; `lake exe mk_all` does this.
+- New Lean files go under `IndexTheory/` and must be imported in `IndexTheory.lean`;
+  `lake exe mk_all` does this.
 - A proof is complete only if `lake build` succeeds without `declaration uses 'sorry'` warnings.
   `#print axioms TheoremName` should show only `propext`, `Classical.choice`, `Quot.sound`.
 - If `lake build` starts compiling thousands of Mathlib files, stop it (Ctrl+C) and run
@@ -484,7 +485,7 @@ container/
 ```
 
 Project files used by the environment: `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`,
-`AtiyahSingerIndexTheorem/`, `AtiyahSingerIndexTheorem.lean`, `Blueprint/`, `.github/workflows/` (CI, the reference for versions).
+`IndexTheory/`, `IndexTheory.lean`, `Blueprint/`, `.github/workflows/` (CI, the reference for versions).
 
 ### 7.2 Containerfile summary
 

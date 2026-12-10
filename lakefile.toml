@@ -1,5 +1,5 @@
-name = "AtiyahSingerIndexTheorem"
-defaultTargets = ["AtiyahSingerIndexTheorem", "IndexTheory"]
+name = "atiyah-singer-index-theorem"
+defaultTargets = ["IndexTheory"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -16,11 +16,8 @@ name = "VersoBlueprint"
 git = "https://github.com/leanprover/verso-blueprint"
 rev = "v4.36.0"
 
-[[lean_lib]]
-name = "AtiyahSingerIndexTheorem"
-
-# Rudolf Zeidler's IndexTheory library (imported from his IndexTheory project; see
-# IndexTheory/README.md). It keeps the options it was developed with.
+# The Lean library of the project: Rudolf Zeidler's IndexTheory library (imported from his
+# IndexTheory project; see IndexTheory/README.md). It keeps the options it was developed with.
 [[lean_lib]]
 name = "IndexTheory"
 leanOptions = { weak.linter.mathlibStandardSet = true, weak.linter.style.header = false, maxSynthPendingDepth = 3 }

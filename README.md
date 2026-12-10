@@ -105,8 +105,8 @@ is ready to be formalised.
   morphisms, the harmonic oscillator, and complex, Real and eightfold Real Bott periodicity. Of the
   320 Blueprint items, 94 are formalised completely (linked to their declarations, whose status
   Verso Blueprint checks), 63 partially (tagged `lean-partial`, with the declarations and a note on
-  what is missing) and 8 have related declarations only (tagged `lean-related`). The library
-  `AtiyahSingerIndexTheorem/` is still a placeholder.
+  what is missing) and 8 have related declarations only (tagged `lean-related`). Further Lean
+  development happens in this library.
 
 ## Remaining work
 
@@ -138,11 +138,8 @@ Blueprint.
 
 ## Repository layout
 
-- [`IndexTheory/`](IndexTheory) — Rudolf Zeidler's Lean library (spectral K-theory, Bott
-  periodicity, …); see its [README](IndexTheory/README.md).
-- [`AtiyahSingerIndexTheorem/`](AtiyahSingerIndexTheorem) — further Lean sources (currently a placeholder);
-  [`AtiyahSingerIndexTheorem/Mathlib`](AtiyahSingerIndexTheorem/Mathlib) is reserved for material
-  intended for Mathlib.
+- [`IndexTheory/`](IndexTheory) — the Lean library of the project, Rudolf Zeidler's
+  formalisation (spectral K-theory, Bott periodicity, …); see its [README](IndexTheory/README.md).
 - [`Blueprint/`](Blueprint) — the Verso Blueprint (`Document.lean`, the top-level document, and
   `Chapters/`), generated from the vault (do not edit by hand; see below);
   [`BlueprintMain.lean`](BlueprintMain.lean) renders it.
