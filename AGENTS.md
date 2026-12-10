@@ -6,11 +6,10 @@ precise, explain what you did, and never overstate what has been proved.
 
 ## Repository layout
 
-- `AtiyahSingerIndexTheorem/` – Lean sources. `AtiyahSingerIndexTheorem/Mathlib/` holds
-  results that are missing from Mathlib and could be upstreamed.
-- `AtiyahSingerIndexTheorem.lean` – imports every Lean file of the library. Regenerate it with
+- `IndexTheory/` – the Lean library of the project, Rudolf Zeidler's formalisation (see
+  `IndexTheory/README.md`). All Lean development happens here.
+- `IndexTheory.lean` – imports every Lean file of the library. Regenerate it with
   `lake exe mk_all` after adding or removing files (CI checks this with `lake exe mk_all --check`).
-- `IndexTheory/` – Rudolf Zeidler's Lean library (see `IndexTheory/README.md`).
 - `Blueprint/` – the Verso Blueprint (Lean files in Verso markup): `Blueprint/Document.lean` is the
   top-level document, `Blueprint/Chapters/` the chapters. They are generated from Rudolf Zeidler's
   vault by `scripts/vault_to_verso/convert.py`; do not edit them by hand. `BlueprintMain.lean`
@@ -21,8 +20,8 @@ precise, explain what you did, and never overstate what has been proved.
 ## Lean development and verification
 
 - Lean 4 with Mathlib; `autoImplicit` is disabled, so declare all variables explicitly.
-- Check a single file with `lake env lean AtiyahSingerIndexTheorem/Foo.lean`, and the whole
-  project with `lake build`. A task is only finished when `lake build` succeeds without errors.
+- Check a single file with `lake build IndexTheory.Foo` (for `IndexTheory/Foo.lean`; this uses the
+  library's options), and the whole project with `lake build`. A task is only finished when `lake build` succeeds without errors.
 - Read compiler output carefully. Warnings about `sorry` mean the proof is incomplete.
 - Search Mathlib before defining something new (`grep -rn` in `.lake/packages/mathlib/Mathlib`,
   or `exact?`, `apply?` and `#check` in a scratch file). Prefer existing
@@ -92,7 +91,7 @@ precise, explain what you did, and never overstate what has been proved.
 
 ## Working environment
 
-Inside the development container, everything is preinstalled: `lake`, `lean`, LaTeX and Graphviz.
+Inside the development container, everything is preinstalled: `lake`, `lean`, Git, Python and OpenCode.
 Verso Blueprint is a Lake dependency (`lake exe vbp build`). The Mathlib cache is already downloaded.
 If Mathlib is rebuilt from source after a dependency change, run `lake exe cache get` instead. The container has no access
 to the contributor's GitHub credentials, so pushing happens outside the container.

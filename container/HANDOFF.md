@@ -52,7 +52,7 @@ The short beginner guide for contributors is `CONTRIBUTING.md`; the rules for co
 The project's contributors are mathematicians, many without experience of Lean, containers or
 AI agents. The environment gives every contributor the same, complete toolchain with three
 commands (`./setup.sh`, `./start.sh`, `./stop.sh`; PowerShell equivalents on Windows), without
-installing Lean, LaTeX or Python on their own computer.
+installing Lean or Python on their own computer.
 
 It is independent of any particular host or institution-internal infrastructure. It needs only
 rootless Podman, Git, internet access, and (for the AI agent) a personal University of Potsdam
@@ -64,7 +64,7 @@ API key.
 | --- | --- |
 | **Host scripts** `setup.sh`, `start.sh`, `stop.sh` (+ `.ps1`) | Build the image, store the API key, create/start/stop the container, open shells. |
 | **Shared script libraries** `container/lib.sh`, `container/lib.ps1` | Names, ports, `podman create` arguments, helper functions. The two files must be kept in sync. |
-| **Container image** `localhost/asi-dev:latest` (from `container/Containerfile`) | Ubuntu 26.04 with Git, elan/Lean, Python + Lean Blueprint, TeX Live subset, Graphviz, OpenCode. |
+| **Container image** `localhost/asi-dev:latest` (from `container/Containerfile`) | Ubuntu 26.04 with Git, elan/Lean, Python, OpenCode. |
 | **Container** `asi-dev` | Long-running, unprivileged container. Main process: `entrypoint.sh`, which supervises the OpenCode server. |
 | **Bind mount** host repository → `/workspace` | The project files. They live on the host, so removing the container or volumes does not delete them (processes inside the container, including the agent, can still change them). |
 | **Volume** `asi-dev-lake` → `/workspace/.lake` | Mathlib and other Lake dependencies and all build outputs (≈ 7.4 GB). |
@@ -116,9 +116,9 @@ Key design decisions:
 | --- | --- |
 | **Podman** | Version 4.4 or later recommended (`--userns keep-id:uid=…,gid=…` needs ≥ 4.3; `podman build --pull=newer` and `podman secret` are used). Must run **rootless**. On macOS and Windows Podman runs in a virtual machine (“Podman machine”). |
 | **Git** | Any recent version, on the host. Needed to clone, and to push (Section 8). |
-| **Disk space** | About 20 GB free: image (several GB, mainly TeX Live), `asi-dev-lake` (≈ 7.4 GB measured), caches. |
+| **Disk space** | About 20 GB free: image, `asi-dev-lake` (≈ 7.4 GB measured), caches. |
 | **Memory** | 8 GB RAM or more recommended. On macOS/Windows give the Podman machine at least 8 GB. |
-| **Internet** | Needed during setup (Ubuntu packages, PyPI, npm registry, GitHub, Mathlib cache) and for the AI agent. Day-to-day Lean work works offline. |
+| **Internet** | Needed during setup (Ubuntu packages, npm registry, GitHub, Mathlib cache) and for the AI agent. Day-to-day Lean work works offline. |
 | **University API key** | Personal key for the University of Potsdam AI service (Section 6.4). Required by `setup.sh`. How to apply for one is **not yet documented** (Section 12). |
 | **University network / VPN** | Whether the API is reachable from outside the university network has **not been verified**. If it is not, connect to the university VPN. Check with the command in Section 6.5. |
 | **VS Code** | Optional. Needed only for interactive Lean editing with the InfoView (Section 5). |
@@ -256,11 +256,11 @@ The login shell prints a short command overview. The prompt is `[asi-dev] /works
 Inside the container (directory `/workspace`):
 
 ```bash
-lake build                                       # build and check the whole library
-lake env lean AtiyahSingerIndexTheorem/Foo.lean  # check a single file
-lake exe mk_all                                  # regenerate AtiyahSingerIndexTheorem.lean
-lake exe mk_all --check                          # what CI checks
-lake exe cache get                               # (re)download prebuilt Mathlib files
+lake build                    # build and check the whole library
+lake build IndexTheory.Foo    # check a single file, IndexTheory/Foo.lean
+lake exe mk_all               # regenerate IndexTheory.lean
+lake exe mk_all --check       # what CI checks
+lake exe cache get            # (re)download prebuilt Mathlib files
 ```
 
 - Toolchain: `leanprover/lean4:v4.36.0` (from `lean-toolchain`), installed in the image at
@@ -269,7 +269,8 @@ lake exe cache get                               # (re)download prebuilt Mathlib
 - Dependencies (from `lakefile.toml` / `lake-manifest.json`): `mathlib` at tag `v4.36.0`
   (commit `fc4f59e5…`), `VersoBlueprint` at `v4.36.0` (commit `17844f7c…`, with Verso, SubVerso
   and Verso Slides), and their own dependencies.
-- New Lean files must be imported in `AtiyahSingerIndexTheorem.lean`; `lake exe mk_all` does this.
+- New Lean files go under `IndexTheory/` and must be imported in `IndexTheory.lean`;
+  `lake exe mk_all` does this.
 - A proof is complete only if `lake build` succeeds without `declaration uses 'sorry'` warnings.
   `#print axioms TheoremName` should show only `propext`, `Classical.choice`, `Quot.sound`.
 - If `lake build` starts compiling thousands of Mathlib files, stop it (Ctrl+C) and run
@@ -300,8 +301,7 @@ shells, use `opencode --server http://127.0.0.1:4096` with `OPENCODE_PASSWORD` s
 The Blueprint is a [Verso Blueprint](https://github.com/leanprover/verso-blueprint): the Lean
 library `Blueprint` (`Blueprint/Document.lean`, `Blueprint/Chapters/`), generated from Rudolf
 Zeidler's vault by `scripts/vault_to_verso/convert.py`. Verso Blueprint is a Lake dependency, so no
-tools beyond Lean are needed; LaTeX, Graphviz and Lean Blueprint (leanblueprint) in the image are
-no longer used by it.
+tools beyond Lean are needed.
 
 ```bash
 ./scripts/build-site.sh    # → _out/www/ (first run compiles Verso: several minutes)
@@ -340,8 +340,8 @@ in the `asi-dev-home` volume.
    beside the editor; otherwise use the command **Lean 4: Infoview: Toggle Infoview**
    (default shortcut Ctrl+Shift+Enter). Place the cursor inside a proof to see the goals.
 
-The project's `.vscode/settings.json` sets 2-space indentation, a 100-character ruler, LF line
-endings and LaTeX Workshop build tools.
+The project's `.vscode/settings.json` sets 2-space indentation, a 100-character ruler, and LF
+line endings.
 
 Do not use a Lean installation on the host for this repository at the same time: on the host,
 `.lake` is only an empty mount-point folder, so a host `lake build` would download and build
@@ -484,20 +484,19 @@ container/
 ```
 
 Project files used by the environment: `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`,
-`AtiyahSingerIndexTheorem/`, `AtiyahSingerIndexTheorem.lean`, `Blueprint/`, `.github/workflows/` (CI, the reference for versions).
+`IndexTheory/`, `IndexTheory.lean`, `Blueprint/`, `.github/workflows/` (CI, the reference for versions).
 
 ### 7.2 Containerfile summary
 
 | Step | Content |
 | --- | --- |
 | Base | `docker.io/library/ubuntu:26.04` (tag, not digest; `--pull=newer` fetches updates) |
-| Build args | `OPENCODE_VERSION=2.0.16`, `LEANBLUEPRINT_VERSION=0.0.20`, `TARGETARCH` |
-| APT packages | `bash-completion build-essential ca-certificates curl git less nano openssh-client procps unzip vim-tiny xz-utils zstd graphviz libgraphviz-dev pkg-config python3 python3-dev python3-venv latexmk fonts-lmodern texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-science texlive-pictures texlive-bibtex-extra biber` |
+| Build args | `OPENCODE_VERSION=2.0.16`, `TARGETARCH` |
+| APT packages | `bash-completion build-essential ca-certificates curl git less nano openssh-client procps unzip vim-tiny xz-utils zstd python3` |
 | User | Removes any existing UID/GID 1000 entry, creates `lean` (1000:1000), creates `/workspace/.lake` owned by `lean` |
-| Python | venv `/opt/venv`; `pip install pygraphviz leanblueprint==0.0.20` |
 | OpenCode | downloads `@opencode/cli-linux-{x64,arm64}` 2.0.16 tarball from `registry.npmjs.org`, installs `/usr/local/bin/opencode` (no Node.js needed) |
 | Config | copies `opencode.json`, `entrypoint.sh`, `bin/*`, `profile.sh`; system Git config `safe.directory=/workspace`, `init.defaultBranch=main` |
-| Environment | `ELAN_HOME=/opt/elan`, `PATH=/opt/devenv/bin:/opt/elan/bin:/opt/venv/bin:…`, `OPENCODE_CONFIG`, `OPENCODE_DISABLE_PROJECT_CONFIG=1`, `OPENCODE_DISABLE_AUTOUPDATE=1`, `EDITOR=nano`, `LANG=LC_ALL=C.UTF-8`, `VIRTUAL_ENV=/opt/venv` |
+| Environment | `ELAN_HOME=/opt/elan`, `PATH=/opt/devenv/bin:/opt/elan/bin:…`, `OPENCODE_CONFIG`, `OPENCODE_DISABLE_PROJECT_CONFIG=1`, `OPENCODE_DISABLE_AUTOUPDATE=1`, `EDITOR=nano`, `LANG=LC_ALL=C.UTF-8` |
 | Lean | as user `lean`: `elan-init.sh` (from elan's `master` branch) with `--default-toolchain none`, then `elan toolchain install` and `elan default` with the content of `lean-toolchain` |
 | Runtime | `USER lean`, `WORKDIR /workspace`, `EXPOSE 4096 8000`, `ENTRYPOINT /opt/devenv/bin/entrypoint.sh` |
 
@@ -567,11 +566,7 @@ Environment variables read by all host scripts (must be set consistently for eve
 | Verso Blueprint | `v4.36.0` (rev `17844f7c0cc57c454a495a83af6988fe0c30c421`) | `lakefile.toml`, `lake-manifest.json` |
 | elan | latest at image build time (unpinned installer) | `container/Containerfile` |
 | OpenCode | 2.0.16 | `ARG OPENCODE_VERSION` |
-| Lean Blueprint | 0.0.20 (plasTeX, plastexdepgraph as resolved by pip); no longer used by the project | `ARG LEANBLUEPRINT_VERSION` |
-| pygraphviz | latest at build time | `container/Containerfile` |
 | Python | Ubuntu 26.04 package (3.14 at the time of writing) | APT |
-| TeX Live | Ubuntu 26.04 packages (TeX Live 2025), selected collections only | APT |
-| Graphviz | Ubuntu 26.04 package | APT |
 
 CI runs `./scripts/build-site.sh` and publishes `_out/www/`, with the Blueprint under `blueprint/`.
 
@@ -676,10 +671,9 @@ data (volumes, secret) is kept automatically.
 
 | Task | Procedure |
 | --- | --- |
-| **Lean + Mathlib** | Set `lean-toolchain` and the `rev` of `mathlib` in `lakefile.toml` to the new matching release tag (e.g. `v4.37.0`), run `lake update` in the container, then `lake exe cache get && lake build`; fix breakages; commit `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`; contributors run `./setup.sh` (new toolchain in image, new cache). Note: `scripts/update.sh` from the template follows Mathlib's `master` toolchain, not a release tag. The `update.yml` workflow can also open update pull requests. |
+| **Lean + Mathlib** | Set `lean-toolchain` and the `rev` of `mathlib` in `lakefile.toml` to the new matching release tag (e.g. `v4.37.0`), run `lake update` in the container, then `lake exe cache get && lake build`; fix breakages; commit `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`; contributors run `./setup.sh` (new toolchain in image, new cache). |
 | **OpenCode** | Change `ARG OPENCODE_VERSION` in `container/Containerfile`. Check the configuration against the schema `https://opencode.ai/config.json` and the release notes (V1 → V2 changed field names: `providers`, `permissions`, `shell`). Rebuild and test the API connection and a tool call. |
 | **Verso Blueprint** | Change the `rev` of `VersoBlueprint` in `lakefile.toml` to the branch matching the new Lean release (e.g. `v4.37.0`, together with the Lean + Mathlib update), run `lake update VersoBlueprint`, then `lake exe vbp build` and `lake exe vbp check`. |
-| **TeX packages** | Add the Ubuntu package that contains the missing `.sty` file to the APT list (search on <https://packages.ubuntu.com>, “search the contents of packages”); rebuild. |
 | **Base image / security updates** | `./setup.sh` (uses `--pull=newer`). For a clean rebuild: `podman build --no-cache --pull=always --tag localhost/asi-dev:latest --file container/Containerfile .` then `./setup.sh`. |
 | **Models** | Edit `providers.uni-potsdam.models` / `model` in `container/opencode.json`; rebuild. |
 | **Disk clean-up** | `podman system df` (usage), `podman image prune` (old image layers), `podman system prune` (does not delete named volumes unless `--volumes` is given). |
@@ -751,7 +745,6 @@ To capture a complete setup log: `./setup.sh 2>&1 | tee setup.log`.
 | `fatal: detected dubious ownership` | Unexpected UID mapping | `/workspace` is marked safe system-wide; check `id` and `ls -ln /workspace`. |
 | `Please tell me who you are` on commit | No Git identity passed | Section 8.3. |
 | `/usr/bin/env: 'bash\r': No such file or directory` | Scripts checked out with CRLF line endings (Windows) | Ensure `.gitattributes` is present; `git rm --cached -r . && git reset --hard` (only with no uncommitted changes) or re-clone. |
-| LaTeX: `File 'xyz.sty' not found` | Package not in the TeX Live subset | Add the Ubuntu package (Section 9), rebuild. |
 | `lake exe vbp build` reports an unknown Lean declaration | A name in `scripts/vault_to_verso/data/zeidler_lean_status.json` is wrong or was renamed | Correct the name, regenerate the chapters (`scripts/vault_to_verso/README.md`). |
 | Build or `lake build` killed, out of memory (macOS/Windows) | Podman machine has too little RAM | `podman machine stop; podman machine set --memory 8192; podman machine start`. |
 | `no space left on device` | Disk or Podman machine disk full | `podman system df`, `podman image prune`; increase the machine disk (`podman machine set --disk-size …`). |
@@ -792,7 +785,7 @@ Recorded on 1 December 2026. Two kinds of test were carried out:
 | `lake exe cache get` | container, Linux x86-64 | All 9,117 Mathlib cache files downloaded and decompressed |
 | `lake build` | container, Linux x86-64 | Successful (18,254 jobs) |
 | Lean and OpenCode versions | container, Linux x86-64 | Lean 4.36.0 and OpenCode 2.0.16 confirmed inside the container |
-| `leanblueprint pdf`, `web`, `checkdecls` | container, Linux x86-64 | Successful with the placeholder Blueprint. `ghostscript` and `dvisvgm` were reported missing (Section 4.4) |
+| `leanblueprint pdf`, `web`, `checkdecls` | container, Linux x86-64 | Successful with the placeholder Blueprint. `ghostscript` and `dvisvgm` were reported missing. (These LaTeX Blueprint tools have since been removed from the image.) |
 | Interactive OpenCode with the university API | container, Linux x86-64 | Successful, including a small Lean formalisation task |
 | Complete removal (container, image, volumes, secret; Section 13) | container, Linux x86-64 | Successful |
 | `lake exe cache get` + `lake build` with Lean v4.36.0 / Mathlib v4.36.0 | session | Build completed successfully (18,254 jobs); `.lake` ≈ 7.4 GB, Mathlib cache ≈ 0.9 GB |
@@ -858,8 +851,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:4096/api/info   # expe
 ### 12.1 Verified behaviour versus planned behaviour
 
 Verified in the real container on one Linux x86-64 host (Section 11.1): image build, setup, start and
-stop scripts, Mathlib cache download, `lake build`, Lean and OpenCode versions, Blueprint PDF, web
-and declaration checks (placeholder Blueprint), interactive OpenCode with the university API
+stop scripts, Mathlib cache download, `lake build`, Lean and OpenCode versions, the former LaTeX
+Blueprint's PDF, web and declaration checks (placeholder Blueprint), interactive OpenCode with the university API
 including a small Lean task, and complete removal.
 
 Implemented but **not yet verified**: everything in Section 11.3. This includes persistence across
@@ -868,10 +861,10 @@ container recreation, Windows, macOS and VS Code.
 ### 12.2 Known limitations
 
 - **Not yet on `main`**, and the feature branch has not been pushed (availability note at the top).
-- **Unused Blueprint tooling in the image:** Lean Blueprint (leanblueprint), pygraphviz and the
-  TeX Live subset were installed for the former LaTeX Blueprint; the Verso Blueprint does not need
-  them (Section 4.4). `ghostscript` and `dvisvgm`, reported missing by leanblueprint, are no longer
-  needed either.
+- **Image without the LaTeX Blueprint tools not yet tested:** Lean Blueprint (leanblueprint),
+  pygraphviz, Graphviz and the TeX Live subset were removed from `container/Containerfile`, since
+  the Verso Blueprint does not need them (Section 4.4). The tests in Section 11 were made with the
+  earlier image.
 - **Git worktrees are not supported** (the `.git` file references a host path). Use a normal clone.
 - **No Git credentials in the container**: push on the host; pull on the host if the remote uses SSH.
 - **Safeguards are not guarantees.** The agent can modify everything in `/workspace`, including
@@ -882,8 +875,7 @@ container recreation, Windows, macOS and VS Code.
   testing pending”. Both should be corrected when `CONTRIBUTING.md` is next edited.
 - **API key application process and VPN requirement are undocumented** – to be added by the
   maintainers (official link, whether VPN is needed off-campus).
-- **Reproducibility gaps**: base image by tag (not digest); elan installer from `master`; pygraphviz
-  and Lean Blueprint's dependencies unpinned; APT packages follow Ubuntu 26.04 updates.
+- **Reproducibility gaps**: base image by tag (not digest); elan installer from `master`; APT packages follow Ubuntu 26.04 updates.
 - **Only Claude Sonnet 5.5 was tested** for agentic use; the other three models are only listed.
 - **Permission rules are not a sandbox** (Section 6.3). `git branch *` also asks for harmless
   listing commands such as `git branch`.
@@ -897,8 +889,9 @@ container recreation, Windows, macOS and VS Code.
 
 ### 12.3 Outstanding tasks
 
-1. Decide whether to remove Lean Blueprint, pygraphviz and the TeX Live subset from
-   `container/Containerfile` (no longer used by the Blueprint), rebuild and test the image.
+1. Rebuild and test the image without the LaTeX Blueprint tools (removed from
+   `container/Containerfile`), including `lake build`, `./scripts/build-site.sh` and
+   `serve-blueprint`.
 2. Run the remaining acceptance checks (Section 11.4). They cover persistence across `setup.sh`,
    `serve-blueprint`, browser access and `setup.sh --api-key`.
 3. Update the platform table and troubleshooting row in `CONTRIBUTING.md` (Section 12.2).
@@ -982,7 +975,7 @@ each does.
   `setup.sh`, check which branch they have checked out.
 - Changes in `container/` or `lean-toolchain` take effect only after
   `./setup.sh` (image rebuild). Changes to Lean or Blueprint files do not need a rebuild.
-- Do not change pinned versions (Lean, Mathlib, OpenCode, Lean Blueprint) to work around an
+- Do not change pinned versions (Lean, Mathlib, Verso Blueprint, OpenCode) to work around an
   environment problem; fix the environment instead, or escalate to the maintainers.
 - Distinguish verified facts from assumptions; Section 11 lists what has actually been tested.
 
@@ -1020,13 +1013,13 @@ each does.
 | Secret / mount | `uni-potsdam-api-key` / `/run/secrets/uni-potsdam-api-key` |
 | Container user | `lean`, UID/GID 1000 (host user mapped via `keep-id`) |
 | Project path | `/workspace` (bind mount); build outputs in `/workspace/.lake` (volume) |
-| Tools | `/opt/elan/bin` (Lean), `/opt/venv/bin` (Blueprint), `/opt/devenv/bin` (helpers), `/usr/local/bin/opencode` |
+| Tools | `/opt/elan/bin` (Lean), `/opt/devenv/bin` (helpers), `/usr/local/bin/opencode` |
 | OpenCode config | `/opt/devenv/opencode.json` (`OPENCODE_CONFIG`), project config disabled |
 | OpenCode server | `opencode serve --hostname 0.0.0.0 --port 4096`, started by `/opt/devenv/bin/entrypoint.sh` |
 | Logs | `podman logs asi-dev`; `/home/lean/.local/state/devenv/opencode-server.log` |
 | Ports (host, 127.0.0.1) | 4096 OpenCode, 8000 Blueprint |
 | API | `https://llm.ki.k8s.rz.uni-potsdam.de/v1`, default model `microsoft/claude-sonnet-5-5` |
-| Versions | Ubuntu 26.04, Lean v4.36.0, Mathlib v4.36.0, OpenCode 2.0.16, Lean Blueprint 0.0.20 |
+| Versions | Ubuntu 26.04, Lean v4.36.0, Mathlib v4.36.0, OpenCode 2.0.16, Verso Blueprint v4.36.0 |
 
 ### 15.5 When to escalate
 
