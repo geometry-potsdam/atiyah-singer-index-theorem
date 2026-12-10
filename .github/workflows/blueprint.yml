@@ -38,12 +38,20 @@ jobs:
         with:
           fetch-depth: 0 # Fetch all history for all branches and tags
 
-      - name: Build and lint project
-        uses: leanprover/lean-action@434f25c2f80ded67bba02502ad3a86f25db50709 # 2025-07-02
+      - name: Install and configure Lean, and get mathlib cache
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
-          build: true
-          lint: false
-          mk_all-check: true
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+
+      - name: Cache Lean build artifacts
+        uses: ./.github/actions/cache-lean-build
+
+      - name: Check imports and build project
+        run: |
+          lake exe mk_all --check
+          lake build
 
       - name: Build the Verso website
         run: |
