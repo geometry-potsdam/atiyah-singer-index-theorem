@@ -64,7 +64,7 @@ regularity on closed manifolds, compactly supported de Rham cohomology and the C
 
 # Acknowledgements and participation
 
-Rudolf Zeidler and Christoph Stephan maintain the project.
+Christoph Stephan and Rudolf Zeidler maintain the project.
 
 The [project repository](https://github.com/geometry-potsdam/atiyah-singer-index-theorem)
 contains the Lean code and contributor instructions.
