@@ -1,4 +1,4 @@
-name: Build AtiyahSingerIndexTheorem
+name: Build and check project
 
 on:
   pull_request:

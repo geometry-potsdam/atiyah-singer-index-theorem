@@ -1,4 +1,4 @@
-name: Compile blueprint
+name: Build and deploy website
 
 on:
   push:
