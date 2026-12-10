@@ -16,10 +16,10 @@ a mathematical text, itself a Lean document, in which every definition, statemen
 labelled and linked to its prerequisites and, where it exists, to its Lean formalisation, whose
 status is computed from the Lean code.
 
+- **Project homepage:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/>
 - **Blueprint (web):** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/>
 - **Dependency graph:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Dependency-Graph/>
 - **Progress summary:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/blueprint/Blueprint-Summary/>
-- **Project page:** <https://geometry-potsdam.github.io/atiyah-singer-index-theorem/>
 
 ## The theorem
 
@@ -150,7 +150,6 @@ Blueprint.
   of the items.
 - [`scripts/CheckAxioms.lean`](scripts/CheckAxioms.lean) — checks the axioms of every declaration
   of `IndexTheory`.
-- [`home_page/`](home_page) — the Jekyll project page.
 - [`.github/workflows/`](.github/workflows) — CI: building the Lean project, the Blueprint and the
   website.
 
@@ -168,8 +167,15 @@ The Blueprint (no further tools needed; the first build compiles Verso):
 
 ```bash
 lake exe vbp build          # writes the website to _out/site/html-multi/
-lake exe vbp build --serve  # the same, and serves it locally
+lake exe vbp build --serve  # preview the Blueprint at the URL printed by Verso
 lake exe vbp check          # reports unresolved references and missing declarations
+```
+
+Preview the homepage and Blueprint together. Open the local URL printed by Verso.
+
+```bash
+./scripts/build-site.sh
+lake exe verso-serve _out/www
 ```
 
 Regenerating the Blueprint chapters (requires a checkout of the vault; see

@@ -5,7 +5,6 @@
 .cache/*
 ## Verso Blueprint output (lake exe vbp build)
 /_out/
-/home_page/blueprint/
 ## TeX
 *.aux
 *.lof
@@ -33,7 +32,3 @@
 *.pdfsync
 ## Python
 __pycache__/
-## Jekyll
-/home_page/_site/
-/home_page/.jekyll-cache/
-/home_page/.jekyll-metadata

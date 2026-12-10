@@ -15,7 +15,6 @@ precise, explain what you did, and never overstate what has been proved.
   top-level document, `Blueprint/Chapters/` the chapters. They are generated from Rudolf Zeidler's
   vault by `scripts/vault_to_verso/convert.py`; do not edit them by hand. `BlueprintMain.lean`
   renders the website.
-- `home_page/` – the Jekyll project home page.
 - `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` – pinned Lean and Mathlib versions.
   Do not change them unless explicitly asked; do not run `lake update` on your own initiative.
 
@@ -93,7 +92,7 @@ precise, explain what you did, and never overstate what has been proved.
 
 ## Working environment
 
-Inside the development container, everything is preinstalled: `lake`, `lean`, LaTeX, Graphviz
-and Jekyll; Verso Blueprint is a Lake dependency (`lake exe vbp build`). The Mathlib cache is already downloaded; if Mathlib is rebuilt from
-source after a dependency change, run `lake exe cache get` instead. The container has no access
+Inside the development container, everything is preinstalled: `lake`, `lean`, LaTeX and Graphviz.
+Verso Blueprint is a Lake dependency (`lake exe vbp build`). The Mathlib cache is already downloaded.
+If Mathlib is rebuilt from source after a dependency change, run `lake exe cache get` instead. The container has no access
 to the contributor's GitHub credentials, so pushing happens outside the container.

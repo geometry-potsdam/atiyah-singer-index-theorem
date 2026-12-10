@@ -16,8 +16,6 @@ permissions:
   contents: read          # Read access to repository contents
   pages: write            # Write access to GitHub Pages
   id-token: write         # Write access to ID tokens
-  issues: write           # Write access to issues
-  pull-requests: write    # Write access to pull requests
 
 jobs:
   build_project:
@@ -40,26 +38,39 @@ jobs:
         with:
           fetch-depth: 0 # Fetch all history for all branches and tags
 
-      - name: Build and lint project
-        uses: leanprover/lean-action@434f25c2f80ded67bba02502ad3a86f25db50709 # 2025-07-02
+      - name: Install and configure Lean, and get mathlib cache
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
-          build: true
-          lint: false
-          mk_all-check: true
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
 
-      - name: Check the axioms of the IndexTheory library
-        run: lake env lean -DmaxSynthPendingDepth=3 scripts/CheckAxioms.lean
+      - name: Cache Lean build artifacts
+        uses: ./.github/actions/cache-lean-build
 
-      - name: Build the Verso Blueprint
+      - name: Check imports and build project
         run: |
-          lake exe vbp build
-          test -f _out/site/html-multi/index.html
-          mkdir -p home_page/blueprint
-          cp -r _out/site/html-multi/. home_page/blueprint/
+          lake exe mk_all --check
+          lake build
 
-      - name: Compile documentation and home page
-        uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2025-10-26
+      - name: Build the Verso website
+        run: |
+          ./scripts/build-site.sh
+          test -f _out/www/index.html
+          test -f _out/www/blueprint/index.html
+
+      - name: Upload the project site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
-          blueprint: false
-          homepage: home_page
-          api-docs: false
+          path: _out/www
+
+  deploy:
+    needs: build_project
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

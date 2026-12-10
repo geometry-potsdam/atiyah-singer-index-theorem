@@ -1,14 +1,6 @@
 name: Build AtiyahSingerIndexTheorem
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - '**/*.lean'
-      - 'lean-toolchain'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
   pull_request:
     branches:
       - main
@@ -21,7 +13,7 @@ on:
 
 # Cancel previous runs if a new commit is pushed to the same PR or branch
 concurrency:
-  group: ${{ github.ref }}  # Group runs by the ref (branch or PR)
+  group: lean-ci-${{ github.ref }}
   cancel-in-progress: true  # Cancel any ongoing runs in the same group
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages and modify PR labels
@@ -47,16 +39,12 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
 
+      - name: Cache Lean build artifacts
+        uses: ./.github/actions/cache-lean-build
+
       - name: "Check that AtiyahSingerIndexTheorem.lean and IndexTheory.lean are up to date"
         run: |
           ~/.elan/bin/lake exe mk_all --check || echo "ERROR: please ensure that AtiyahSingerIndexTheorem.lean is up to date, for instance by running lake exe mk_all"
-
-      - name: Cache build artifacts
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .lake/build
-          key: LakeBuild-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}
-          restore-keys: LakeBuild-
 
       - name: Build project
         run: ~/.elan/bin/lake build AtiyahSingerIndexTheorem IndexTheory

@@ -16,7 +16,6 @@ $ApiUrl = 'https://llm.ki.k8s.rz.uni-potsdam.de/v1'
 # Host ports; they are always bound to localhost only.
 $OpencodePort = if ($env:DEVENV_OPENCODE_PORT) { $env:DEVENV_OPENCODE_PORT } else { '4096' }
 $BlueprintPort = if ($env:DEVENV_BLUEPRINT_PORT) { $env:DEVENV_BLUEPRINT_PORT } else { '8000' }
-$HomepagePort = if ($env:DEVENV_HOMEPAGE_PORT) { $env:DEVENV_HOMEPAGE_PORT } else { '4000' }
 
 function Write-Info([string]$Message) { Write-Host "==> $Message" -ForegroundColor Blue }
 function Write-Warn([string]$Message) { Write-Host "Warning: $Message" -ForegroundColor Yellow }
@@ -74,7 +73,6 @@ function New-DevContainer {
         --userns 'keep-id:uid=1000,gid=1000' `
         --publish "127.0.0.1:${OpencodePort}:4096" `
         --publish "127.0.0.1:${BlueprintPort}:8000" `
-        --publish "127.0.0.1:${HomepagePort}:4000" `
         --volume "${RepoDir}:/workspace" `
         --volume "${LakeVolume}:/workspace/.lake" `
         --volume "${HomeVolume}:/home/lean" `
@@ -99,7 +97,6 @@ function Show-AccessInfo {
     Write-Host "  OpenCode in the browser:  http://localhost:$OpencodePort"
     Write-Host '      user name: opencode'
     Write-Host "      password:  $password"
-    Write-Host "  Blueprint (after running serve-blueprint):  http://localhost:$BlueprintPort"
-    Write-Host "  Home page (after running serve-homepage):   http://localhost:$HomepagePort"
+    Write-Host "  Project site (after running serve-blueprint): http://localhost:$BlueprintPort"
     Write-Host ''
 }
