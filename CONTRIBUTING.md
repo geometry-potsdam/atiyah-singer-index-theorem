@@ -4,7 +4,7 @@ Thank you for contributing! This guide is written for mathematicians who may nev
 Lean, containers or AI coding agents before. You need only a terminal and a few commands.
 
 The project ships a ready-made **development environment**: a Podman container with Lean,
-Mathlib, Lean Blueprint, LaTeX, Graphviz and the AI coding agent OpenCode. You do not
+Mathlib, the Verso Blueprint tools and the AI coding agent OpenCode. You do not
 have to install any of these yourself, and they do not interfere with the rest of your computer.
 
 ## 1. Supported platforms
@@ -179,7 +179,6 @@ when `lean-toolchain` changes.
 | Web interface asks for a password | User name `opencode`; `./start.sh` prints the password. |
 | `lake build` recompiles all of Mathlib | Interrupt it with Ctrl+C, run `lake exe cache get`, then `lake build` again. |
 | `Permission denied` on files in `/workspace` | On Fedora and other SELinux systems, recreate the container with `./setup.sh`. |
-| LaTeX complains about a missing package | Tell the maintainers, who can add it to `container/Containerfile`. |
 | Something is badly broken | Delete only the cached build data and start fresh (your files are not affected): `./stop.sh`, then `podman rm asi-dev && podman volume rm asi-dev-lake asi-dev-home`, then `./setup.sh`. Removing `asi-dev-home` also deletes the OpenCode history. |
 
 **Complete removal:** `podman rm -f asi-dev`, `podman volume rm asi-dev-lake asi-dev-home`,
@@ -189,8 +188,8 @@ when `lean-toolchain` changes.
 
 - Environment files: `container/` (Containerfile, OpenCode configuration, entrypoint,
   helper commands) and `setup.sh`/`start.sh`/`stop.sh` with their PowerShell counterparts.
-- Versions: Lean comes from `lean-toolchain`; Mathlib from `lake-manifest.json`; OpenCode and
-  Lean Blueprint are pinned via `ARG`s in `container/Containerfile`.
+- Versions: Lean comes from `lean-toolchain`; Mathlib and Verso Blueprint from
+  `lake-manifest.json`; OpenCode is pinned via an `ARG` in `container/Containerfile`.
 - The OpenCode configuration (`container/opencode.json`) is baked into the image, read-only
   for agents, and project-level OpenCode configuration files are disabled on purpose.
 

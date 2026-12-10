@@ -91,7 +91,7 @@ precise, explain what you did, and never overstate what has been proved.
 
 ## Working environment
 
-Inside the development container, everything is preinstalled: `lake`, `lean`, LaTeX and Graphviz.
+Inside the development container, everything is preinstalled: `lake`, `lean`, Git, Python and OpenCode.
 Verso Blueprint is a Lake dependency (`lake exe vbp build`). The Mathlib cache is already downloaded.
 If Mathlib is rebuilt from source after a dependency change, run `lake exe cache get` instead. The container has no access
 to the contributor's GitHub credentials, so pushing happens outside the container.
