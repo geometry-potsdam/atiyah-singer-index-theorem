@@ -341,8 +341,8 @@ in the `asi-dev-home` volume.
    beside the editor; otherwise use the command **Lean 4: Infoview: Toggle Infoview**
    (default shortcut Ctrl+Shift+Enter). Place the cursor inside a proof to see the goals.
 
-The project's `.vscode/settings.json` sets 2-space indentation, a 100-character ruler, LF line
-endings and LaTeX Workshop build tools.
+The project's `.vscode/settings.json` sets 2-space indentation, a 100-character ruler, and LF
+line endings.
 
 Do not use a Lean installation on the host for this repository at the same time: on the host,
 `.lake` is only an empty mount-point folder, so a host `lake build` would download and build
@@ -677,7 +677,7 @@ data (volumes, secret) is kept automatically.
 
 | Task | Procedure |
 | --- | --- |
-| **Lean + Mathlib** | Set `lean-toolchain` and the `rev` of `mathlib` in `lakefile.toml` to the new matching release tag (e.g. `v4.37.0`), run `lake update` in the container, then `lake exe cache get && lake build`; fix breakages; commit `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`; contributors run `./setup.sh` (new toolchain in image, new cache). Note: `scripts/update.sh` from the template follows Mathlib's `master` toolchain, not a release tag. The `update.yml` workflow can also open update pull requests. |
+| **Lean + Mathlib** | Set `lean-toolchain` and the `rev` of `mathlib` in `lakefile.toml` to the new matching release tag (e.g. `v4.37.0`), run `lake update` in the container, then `lake exe cache get && lake build`; fix breakages; commit `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`; contributors run `./setup.sh` (new toolchain in image, new cache). |
 | **OpenCode** | Change `ARG OPENCODE_VERSION` in `container/Containerfile`. Check the configuration against the schema `https://opencode.ai/config.json` and the release notes (V1 → V2 changed field names: `providers`, `permissions`, `shell`). Rebuild and test the API connection and a tool call. |
 | **Verso Blueprint** | Change the `rev` of `VersoBlueprint` in `lakefile.toml` to the branch matching the new Lean release (e.g. `v4.37.0`, together with the Lean + Mathlib update), run `lake update VersoBlueprint`, then `lake exe vbp build` and `lake exe vbp check`. |
 | **TeX packages** | Add the Ubuntu package that contains the missing `.sty` file to the APT list (search on <https://packages.ubuntu.com>, “search the contents of packages”); rebuild. |
