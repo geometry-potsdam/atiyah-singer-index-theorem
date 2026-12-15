@@ -764,7 +764,7 @@
    "IndexTheory.Real.isReal_directSum"
   ],
   "real_asserted": true,
-  "comment": "The block-diagonal operator, its compactness and the direct sum `φ ⊕ φ'` of graded ⋆-homomorphisms into compacts are formalised (Real: `Real.isReal_directSum`). The statement that `(T, T') ↦ T ⊕ T'` is a graded (Real) ⋆-homomorphism `𝓛_A(E) × 𝓛_A(E') → 𝓛_A(E ⊕ E')` with `‖T ⊕ T'‖ ≤ max(‖T‖, ‖T'‖)` is not stated."
+  "comment": "The block-diagonal operator, its compactness and the direct sum `φ ⊕ φ'` of graded ⋆-homomorphisms into compacts are formalised (Real: `Real.isReal_directSum`). The map `(T, T') ↦ T ⊕ T'` is the graded ⋆-homomorphism `Bott.blockDiagHom : 𝓛_A(E) × 𝓛_A(E') → 𝓛_A(E ⊕ E')`, and `Real.realConj_blockDiag` gives `τ(T ⊕ T') = τT ⊕ τT'`. Missing: the norm bound `‖T ⊕ T'‖ ≤ max(‖T‖, ‖T'‖)` and `blockDiagHom` as a bundled Real homomorphism."
  },
  "eight_clifford_coefficient_matrix": {
   "status": "partial",
@@ -1691,7 +1691,7 @@
    "IndexTheory.Real.MaxGradedTensor.isReal_lift"
   ],
   "real_asserted": true,
-  "comment": "Binary forms of items 1, 2, 4 and 5 are formalised (`map`, `map_id`, `map_comp`, `comm`, `lid`, `rid`, `comp_lift`, `lift_mem`, `continuous_map_family`). Missing: `n`-fold maps, the insertion maps of item 3 into a simultaneous triple product (Lean has only `map` followed by `assoc` between nested products), and Realness of `map`, `comm`, `lid` and `rid` (only `isReal_lift` exists)."
+  "comment": "Binary forms of items 1, 2, 4 and 5 are formalised (`map`, `map_id`, `map_comp`, `comm`, `lid`, `rid`, `comp_lift`, `lift_mem`, `continuous_map_family`). Missing: `n`-fold maps, the insertion maps of item 3 into a simultaneous triple product (Lean has only `map` followed by `assoc` between nested products), and Realness of `comm`, `lid` and `rid`. Realness of `map` is `Real.MaxGradedTensor.isReal_map`, besides `isReal_lift`."
  },
  "mehler_formula": {
   "status": "partial",
@@ -1820,7 +1820,7 @@
    "IndexTheory.Real.standardPushforwardRIso"
   ],
   "real_asserted": true,
-  "comment": "Item 1 is complete. Item 2: `nullSubmodule` is defined as `{e | e ⊗ b = 0 ∀ b}`, with `map_hinner_eq_zero` giving one inclusion. Missing are the converse characterisation by `π⟨x,x⟩ = 0`, the lemma that `T ⊗ 1 = 0` implies `T(E) ⊆ N_π(E)`, and τ-invariance. Item 3 is proved only for the standard module `H = ℓ̂²`, not for every graded Hilbert space `H`."
+  "comment": "Item 1 is complete. Item 2: `nullSubmodule` is defined as `{e | e ⊗ b = 0 ∀ b}`, with `map_hinner_eq_zero` giving one inclusion. τ-invariance is `Real.realOp_mem_nullSubmodule`. Missing are the converse characterisation by `π⟨x,x⟩ = 0` and the lemma that `T ⊗ 1 = 0` implies `T(E) ⊆ N_π(E)`. Item 3 is proved only for the standard module `H = ℓ̂²`, not for every graded Hilbert space `H`."
  },
  "pushforward_lands_in_compacts": {
   "status": "complete",
