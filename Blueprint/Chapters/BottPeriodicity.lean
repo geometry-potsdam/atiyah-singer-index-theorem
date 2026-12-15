@@ -21,7 +21,7 @@ tag := "bott-periodicity-guide"
 Bott periodicity
 :::
 
-:::theorem "bott_periodicity" (uses := "spectral_k_group, bott_map, dirac_inverse_map, clifford_coefficient_algebra, clifford_coefficient_homomorphisms, functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms_properties") (parent := "bott_periodicity_guide__main") (tags := "lean-partial")
+:::theorem "bott_periodicity" (uses := "spectral_k_group, bott_map, dirac_inverse_map, clifford_coefficient_algebra, clifford_coefficient_homomorphisms, functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms_properties") (lean := "IndexTheory.Bott.bott_periodicity, IndexTheory.Bott.bottMap_natural, IndexTheory.Bott.bottEquivVOf, IndexTheory.Real.rbott_periodicity, IndexTheory.Real.rcliffCoeffAlgHomV, IndexTheory.Real.rbottMap_natural") (parent := "bott_periodicity_guide__main")
 *Bott periodicity.*
 
 *(both versions)* Let $`V` be a finite-dimensional Euclidean vector space and $`A` a graded C\*-algebra. The {bpref "bott_map"}[Bott map] $`\beta_A\colon K(A)\to K(\mathcal C(V)\hat\otimes A)` and the {bpref "dirac_inverse_map"}[Dirac map] $`\alpha_A\colon K(\mathcal C(V)\hat\otimes A)\to K(A)` are mutually inverse isomorphisms of abelian groups: $$`\alpha_A\circ\beta_A=\mathrm{id}_{K(A)},\qquad \beta_A\circ\alpha_A=\mathrm{id}_{K(\mathcal C(V)\hat\otimes A)}.` Moreover $`\beta` is natural in the coefficients: for every graded \*-homomorphism $`\psi\colon A\to A'`, $`(\mathrm{id}\otimes\psi)_*\circ\beta_A=\beta_{A'}\circ\psi_*`, where $`\mathrm{id}\otimes\psi\colon\mathcal C(V)\hat\otimes A\to\mathcal C(V)\hat\otimes A'` is the graded \*-homomorphism of {bpref "clifford_coefficient_homomorphisms"}[Homomorphisms between Clifford coefficient algebras] and $`(\cdot)_*` denotes induced maps.
@@ -34,7 +34,7 @@ In the Real version $`K` means the {bpref "spectral_k_group"}[Real spectral grou
 
 _Source:_ {ref "bibliography"}[Datta (2024)], Theorem 9.12, source lines 3005–3014; Theorems 9.15 and 9.16, source lines 3045–3112.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.Bott.bott_periodicity`, `IndexTheory.Bott.bottMap_natural`, `IndexTheory.Bott.bottEquivVOf`, `IndexTheory.Real.rbott_periodicity`. Plain periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and plain naturality `bottMap_natural` are proved, and so is Real periodicity `rbott_periodicity` on `KR`. Missing: naturality of the Real Bott map in Real coefficient homomorphisms.
+_Formalised in IndexTheory._ Periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and naturality in the coefficients: `bott_periodicity`, `bottMap_natural` (plain), `rbott_periodicity`, `rbottMap_natural` on `KR` with `id ⊗ ψ` the Real homomorphism `rcliffCoeffAlgHomV ψ W` (Real).
 :::
 
 :::proof "bott_periodicity" (uses := "bott_map, dirac_inverse_map, bott_map_independent_of_coordinates, bott_periodicity_for_coordinate_spaces, clifford_coefficient_homomorphisms, clifford_coefficient_homomorphisms_properties, clifford_bott_family_properties, clifford_family_class_properties, functoriality_and_homotopy_invariance, lance_compacts_on_the_algebra, isometric_embeddings_of_compacts, clifford_dirac_map, dirac_asymptotic_morphism, asymptotic_morphism_induces_k_homomorphism, isometric_embedding_compact_map, murphy_quotients_and_approximate_units")

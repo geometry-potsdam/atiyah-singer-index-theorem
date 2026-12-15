@@ -166,17 +166,19 @@
   "comment": "Only the plain version is formalised. The Real maps `rbottMap`, `rdiracInverseMap` use fixed coordinates, and no Real coordinate-independence statement exists."
  },
  "bott_periodicity": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.Bott.bott_periodicity",
    "IndexTheory.Bott.bottMap_natural",
    "IndexTheory.Bott.bottEquivVOf"
   ],
   "real": [
-   "IndexTheory.Real.rbott_periodicity"
+   "IndexTheory.Real.rbott_periodicity",
+   "IndexTheory.Real.rcliffCoeffAlgHomV",
+   "IndexTheory.Real.rbottMap_natural"
   ],
   "real_asserted": true,
-  "comment": "Plain periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and plain naturality `bottMap_natural` are proved, and so is Real periodicity `rbott_periodicity` on `KR`. Missing: naturality of the Real Bott map in Real coefficient homomorphisms."
+  "comment": "Periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and naturality in the coefficients: `bott_periodicity`, `bottMap_natural` (plain), `rbott_periodicity`, `rbottMap_natural` on `KR` with `id ⊗ ψ` the Real homomorphism `rcliffCoeffAlgHomV ψ W` (Real)."
  },
  "bott_periodicity_for_coordinate_spaces": {
   "status": "complete",
