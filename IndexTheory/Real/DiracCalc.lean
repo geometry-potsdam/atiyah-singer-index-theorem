@@ -161,6 +161,14 @@ variable {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Cᵐᵒ�
 def _root_.IndexTheory.Bott.CliffordSystem.IsAntiReal (δ : CliffordSystem k C F) : Prop :=
   ∀ j, realConj (δ.δ j) = -δ.δ j
 
+/-- Vault `module_dirac_operators`, item 4 (Real version): for an anti-Real Clifford system the
+graded commutant `𝓛_C(F)^δ` is invariant under `T ↦ τ T τ`, so it is a Real C⋆-subalgebra. -/
+theorem realConj_mem_commutant {δ : CliffordSystem k C F} (hδ : δ.IsAntiReal) {T : 𝓛[C](F)}
+    (hT : T ∈ δ.commutant) : realConj T ∈ δ.commutant := fun j => by
+  have h := congrArg realConj (hT j)
+  rw [realConj_mul, realConj_mul, hδ j, realConj_grading, mul_neg, neg_mul] at h
+  exact neg_injective h
+
 /-- `τ f(D_t) τ = f̄(D_t)` for an anti-Real Clifford system and `t > 0`. -/
 theorem isReal_diracCalc {δ : CliffordSystem k C F} (hδ : δ.IsAntiReal) {t : ℝ} (ht : 0 < t) :
     (δ.diracCalc t).IsReal := fun f => by

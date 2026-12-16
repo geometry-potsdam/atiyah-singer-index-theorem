@@ -54,6 +54,78 @@ lemma MaxGradedTensor.isReal_map {A₁ A₂ B₁ B₂ : Type*} [NonUnitalCStarAl
     rw [MaxGradedTensor.realConj_tmul, HilbertModules.MaxGradedTensor.map_tmul,
       HilbertModules.MaxGradedTensor.map_tmul, MaxGradedTensor.realConj_tmul, hφ, hψ]
 
+section Maps
+
+open HilbertModules.MaxGradedTensor
+
+variable {A B C : Type*} [NonUnitalCStarAlgebra A] [Grading A] [RealStructure A]
+  [NonUnitalCStarAlgebra B] [Grading B] [RealStructure B]
+  [NonUnitalCStarAlgebra C] [Grading C] [RealStructure C]
+
+/-- Vault `maximal_graded_tensor_product_maps` (Real version): the graded flip
+`A ⊗̂ B → B ⊗̂ A` is Real. -/
+lemma MaxGradedTensor.isReal_comm : (comm A B).IsReal :=
+  (GradedHom.isReal_iff_comp _).mpr <| hom_ext fun a b => by
+    apply ofConj_injective
+    change comm A B (realConj (tmul a b)) = realConj (comm A B (tmul a b))
+    rw [realConj_tmul, comm_tmul, comm_tmul, realConj_add, realConj_tmul, realConj_tmul,
+      realConj_evenPart, realConj_oddPart, realConj_grading]
+
+/-- Vault `maximal_graded_tensor_product_maps` (Real version): `ℂ ⊗̂ A → A` is Real, for complex
+conjugation on `ℂ`. -/
+lemma MaxGradedTensor.isReal_lid : (lid A).IsReal :=
+  (GradedHom.isReal_iff_comp _).mpr <| hom_ext fun c a => by
+    apply ofConj_injective
+    change lid A (realConj (tmul c a)) = realConj (lid A (tmul c a))
+    rw [realConj_tmul, lid_tmul, lid_tmul, realConj_smul]
+    rfl
+
+/-- Vault `maximal_graded_tensor_product_maps` (Real version): `A ⊗̂ ℂ → A` is Real, for complex
+conjugation on `ℂ`. -/
+lemma MaxGradedTensor.isReal_rid : (rid A).IsReal :=
+  (GradedHom.isReal_iff_comp _).mpr <| hom_ext fun a c => by
+    apply ofConj_injective
+    change rid A (realConj (tmul a c)) = realConj (rid A (tmul a c))
+    rw [realConj_tmul, rid_tmul, rid_tmul, realConj_smul]
+    rfl
+
+/-- Vault `maximal_graded_tensor_product_associativity` (Real version): the associativity
+isomorphism `(A ⊗̂ B) ⊗̂ C → A ⊗̂ (B ⊗̂ C)` is Real. The proof is a term chain with the type
+arguments of `realConj_tmul` pinned: `rw` on triple products times out in unification. -/
+lemma MaxGradedTensor.isReal_assoc : (assoc A B C).IsReal :=
+  (GradedHom.isReal_iff_comp _).mpr <| hom_ext_left fun a b c => by
+    have e1 := realConj_tmul (A := MaxGradedTensor A B) (B := C) (tmul a b) c
+    have e2 := realConj_tmul (A := A) (B := MaxGradedTensor B C) a (tmul b c)
+    have e3 := realConj_tmul (A := A) (B := B) a b
+    have e4 := realConj_tmul (A := B) (B := C) b c
+    have key : assoc A B C (realConj (tmul (tmul a b) c)) =
+        realConj (assoc A B C (tmul (tmul a b) c)) :=
+      ((congrArg (assoc A B C) (e1.trans (congrArg (tmul · (realConj c)) e3))).trans
+        (assoc_tmul _ _ _)).trans
+        ((congrArg (tmul (realConj a)) e4.symm).trans
+          (e2.symm.trans (congrArg realConj (assoc_tmul a b c).symm)))
+    exact congrArg toConj key
+
+/-- Vault `maximal_graded_tensor_product_associativity` (Real version): the signed regrouping
+`G : A ⊗̂ (B ⊗̂ C) → B ⊗̂ (A ⊗̂ C)` is Real. As for `isReal_assoc`, the proof is a term chain. -/
+lemma MaxGradedTensor.isReal_leftComm : (leftComm A B C).IsReal :=
+  (GradedHom.isReal_iff_comp _).mpr <| hom_ext_right fun a b c => by
+    have e1 := realConj_tmul (A := A) (B := MaxGradedTensor B C) a (tmul b c)
+    have e2 := realConj_tmul (A := B) (B := C) b c
+    have e3 (b' : B) (a' : A) := realConj_tmul (A := B) (B := MaxGradedTensor A C) b' (tmul a' c)
+    have e4 (a' : A) := realConj_tmul (A := A) (B := C) a' c
+    have key : leftComm A B C (realConj (tmul a (tmul b c))) =
+        realConj (leftComm A B C (tmul a (tmul b c))) :=
+      (congrArg (leftComm A B C) (e1.trans (congrArg (tmul (realConj a)) e2))).trans
+        ((leftComm_tmul _ _ _).trans (Eq.symm ((congrArg realConj (leftComm_tmul a b c)).trans
+          ((realConj_add _ _).trans (congrArg₂ (· + ·)
+            ((e3 _ _).trans (congrArg₂ tmul (realConj_evenPart b) (e4 a)))
+            ((e3 _ _).trans (congrArg₂ tmul (realConj_oddPart b)
+              ((e4 _).trans (congrArg (tmul · (realConj c)) (realConj_grading a))))))))))
+    exact congrArg toConj key
+
+end Maps
+
 /-! ### Real maps of Hilbert-space tensors -/
 
 section Tensor

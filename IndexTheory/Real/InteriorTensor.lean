@@ -179,6 +179,16 @@ variable [ι.IsRealHom]
     realOp (A := B) (tmul ι x y) = tmul ι (realOp (A := A) x) (realOp (A := B) y) :=
   ofConj_conjUnitary_tmul _ x y
 
+/-- Vault `graded_interior_tensor_product_structure`, item 1 (uniqueness, Real version): `τ` is the
+only bounded conjugate-linear map on `E ⊗_ι F` with `τ(x ⊗ y) = τ_E x ⊗ τ_F y`. -/
+theorem realOp_unique (g : E ⊗_[ι] F →ₗ⋆[ℂ] E ⊗_[ι] F) (hg_cont : Continuous g)
+    (hg : ∀ x y, g (tmul ι x y) = tmul ι (realOp (A := A) x) (realOp (A := B) y)) :
+    g = realOp (A := B) := by
+  have key := ext_of_tmul ι (ofSemilinear g) (ofSemilinear (realOp (A := B)))
+    (continuous_toConj.comp hg_cont) (continuous_toConj.comp continuous_realOp) fun x y => by
+      simp only [ofSemilinear_apply, hg, realOp_tmul]
+  exact LinearMap.ext fun u => congrArg ofConj (LinearMap.congr_fun key u)
+
 /-- `τ (T ⊗ 1) τ = (τ T τ) ⊗ 1` (vault `graded_interior_tensor_product_structure`, item 2, Real
 version). -/
 lemma realConj_tensorOne (T : 𝓛[A](E)) : realConj (tensorOne ι T) = tensorOne ι (realConj T) :=

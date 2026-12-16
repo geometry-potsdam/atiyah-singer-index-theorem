@@ -80,6 +80,16 @@ lemma isReal_famHom : (C0.famHom : C₀(Y, 𝒦[A](E)) →⋆ᵍ 𝒦[C₀(Y, A)
 lemma isReal_famInv : (C0.famInv : 𝒦[C₀(Y, A)](C₀(Y, E)) →⋆ᵍ C₀(Y, 𝒦[A](E))).IsReal :=
   isReal_gradedHomInv _ isReal_famHom
 
+/-- Vault `evaluation_of_continuous_families` (Real version, for the trivial involution on `Y`):
+the evaluation unitary `V_{y₀} : C₀(Y, E) ⊗_{ev_{y₀}} A → E`, `f ⊗ a ↦ f(y₀) a`, is Real. -/
+theorem isReal_evalUnitary (y₀ : Y) : (C0.evalUnitary (A := A) E y₀).IsReal :=
+  InteriorTensor.realOp_comm_of_tmul (leftMulHom.comp (C0.ev A y₀))
+    (C0.evalUnitary (A := A) E y₀).toLinearMap
+    (C0.evalUnitary (A := A) E y₀).toIsometry.continuous fun f a => by
+      change C0.evalUnitary (A := A) E y₀ _ = realOp (A := A) (C0.evalUnitary (A := A) E y₀ _)
+      rw [C0.evalUnitary_tmul, C0.evalUnitary_tmul, realOp_C0_apply, realOp_self,
+        RealHilbertModule.realOp_smul_op]
+
 variable (H : Type*) [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H]
   [CompleteSpace H] [GradedHilbertModule ℂ H] [RealHilbertModule ℂ H]
 

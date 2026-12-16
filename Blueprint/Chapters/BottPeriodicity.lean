@@ -397,7 +397,7 @@ Explicitly, with the scalar functions $`g_0(\xi)=f_0(|\xi|)`, $`g_j(\xi)=f_1(|\x
 _Formalised in IndexTheory._ `f(C_t)`, `f(D_t)` are ⋆-homomorphisms on `C₀(ℝ, ℂ)` (the model of `𝒮`), defined for all real `t`, with explicit formulas `calcC_eq`, `calcD_eq`. The note cites the Real convention but specifies no Real structure or Realness requirement, and the Lean file omits Real versions.
 :::
 
-:::definition "module_dirac_operators" (uses := "fourier_multipliers, hilbert_space_tensor_identities, vector_valued_multiplication_operators, graded_commutant_subalgebra, fourier_multiplier_estimates, graded_spectral_algebra, murphy_continuous_functional_calculus, function_algebras, hilbert_space_tensor_maps") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps") (tags := "lean-partial")
+:::definition "module_dirac_operators" (uses := "fourier_multipliers, hilbert_space_tensor_identities, vector_valued_multiplication_operators, graded_commutant_subalgebra, fourier_multiplier_estimates, graded_spectral_algebra, murphy_continuous_functional_calculus, function_algebras, hilbert_space_tensor_maps") (lean := "IndexTheory.Bott.mulHom, IndexTheory.Bott.CliffordSystem, IndexTheory.Bott.CliffordSystem.diracCalc, IndexTheory.Bott.CliffordSystem.commutant, IndexTheory.Bott.CliffordSystem.IsAntiReal, IndexTheory.Real.isReal_diracCalc, IndexTheory.Real.realConj_mem_commutant") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps")
 *Multiplication operators and dilated Dirac operators on L²(ℝᵏ)⊗F.*
 
 This definition uses the {bpref "real_decorator_convention"}[plain and Real versions].
@@ -411,7 +411,7 @@ Let $`k\ge1`, $`C` a graded C\*-algebra and $`F` a graded Hilbert $`C`-module. R
 
 Explicitly, $`f(D_t)=g_0(t^{-1}D)\otimes1+\sum_j(g_j(t^{-1}D)\otimes1)(1\otimes\delta_j)` in the notation of {bpref "fourier_multipliers"}[Fourier multipliers, multiplication operators and dilations on L²(ℝⁿ)].
 
-_Partially formalised in IndexTheory:_ `IndexTheory.Bott.mulHom`, `IndexTheory.Bott.CliffordSystem`, `IndexTheory.Bott.CliffordSystem.diracCalc`, `IndexTheory.Bott.CliffordSystem.commutant`, `IndexTheory.Bott.CliffordSystem.IsAntiReal`, `IndexTheory.Real.isReal_diracCalc`. The plain items 1–4 are complete, and the Real setting has the conjugation on `L²(ℝᵏ)` (`instRealHilbertModuleL2H`) and anti-Real Clifford systems. Missing: the Real part of item 4, i.e. that `𝓛_C(F)^δ` (`CliffordSystem.commutant`) is invariant under `τ_F`, so a Real C⋆-subalgebra; no such lemma exists.
+_Formalised in IndexTheory._ The plain items 1–4 are complete, and the Real setting has the conjugation on `L²(ℝᵏ)` (`instRealHilbertModuleL2H`) and anti-Real Clifford systems. For the Real part of item 4, `realConj_mem_commutant` shows that `𝓛_C(F)^δ` (`CliffordSystem.commutant`) is invariant under `T ↦ τ_F T τ_F` for an anti-Real δ, so it is a Real C⋆-subalgebra.
 :::
 
 :::proposition "module_dirac_estimates" (uses := "module_dirac_operators, graded_spectral_algebra, adjointable_and_compact_operators") (lean := "IndexTheory.Bott.norm_mulHom_le, IndexTheory.Bott.CliffordSystem.diracCalc_mul_mulHom_mem_compacts, IndexTheory.Bott.CliffordSystem.tendsto_anticommutator_of_isOdd, IndexTheory.Bott.idT_mul_mulHom_of_gradedCommute, IndexTheory.Real.isReal_mulHom, IndexTheory.Real.isReal_diracCalc") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps")
