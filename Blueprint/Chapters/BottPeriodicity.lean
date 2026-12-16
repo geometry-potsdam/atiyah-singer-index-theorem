@@ -615,12 +615,12 @@ _Source:_ {ref "bibliography"}[Datta (2024)], §9.3, Lemmas 9.17–9.18 and the 
 _Formalised in IndexTheory._ Computed with the fixed isometry `bpIso W`; `diracInverseMap_eq_of_pos` gives the formula for every `ι`. `α^n_{0,A}` is encoded as `diracKMap = (d_{n,A})_*`, whose value on families is `diracKMap_cliffFamilyClass_eq_alphaHat`; no separate lemma identifies it with `diracMap n 0` (which has target `K(𝒞_0 ⊗̂ A)`).
 :::
 
-:::lemma_ "bott_map_independent_of_coordinates" (uses := "functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms, clifford_bott_family_properties, clifford_dirac_map, induced_map_on_k_theory, clifford_coefficient_homomorphisms_properties") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps") (tags := "lean-partial")
+:::lemma_ "bott_map_independent_of_coordinates" (uses := "functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms, clifford_bott_family_properties, clifford_dirac_map, induced_map_on_k_theory, clifford_coefficient_homomorphisms_properties") (lean := "IndexTheory.Bott.bott_map_independent_of_coordinates, IndexTheory.Bott.dirac_map_independent_of_coordinates, IndexTheory.Real.rbott_map_independent_of_coordinates, IndexTheory.Real.rdirac_map_independent_of_coordinates") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps")
 *The Bott and Dirac maps do not depend on coordinates.*
 
 *(both versions)* Let $`V` be a real inner product space of dimension $`n\ge1`, $`A` a graded C\*-algebra, and $`\iota,\iota'\colon\mathbb R^n\to V` bijective linear isometries. Then $`(\rho_\iota)_*\circ\beta^n_{0,A}=(\rho_{\iota'})_*\circ\beta^n_{0,A}` and $`\alpha^n_{0,A}\circ(\rho_{\iota^{-1}})_*=\alpha^n_{0,A}\circ(\rho_{\iota'^{-1}})_*` ({bpref "clifford_coefficient_homomorphisms"}[Homomorphisms between Clifford coefficient algebras], {bpref "clifford_bott_family_properties"}[Properties of Bott families], {bpref "clifford_dirac_map"}[The Dirac map between Clifford K-groups]).
 
-_Partially formalised in IndexTheory:_ `IndexTheory.Bott.bott_map_independent_of_coordinates`, `IndexTheory.Bott.dirac_map_independent_of_coordinates`. Only the plain version is formalised. The Real maps `rbottMap`, `rdiracInverseMap` use fixed coordinates, and no Real coordinate-independence statement exists.
+_Formalised in IndexTheory._ Both identities, plain (`bott_map_independent_of_coordinates`, `dirac_map_independent_of_coordinates`) and Real on `KR` (`rbott_map_independent_of_coordinates`, `rdirac_map_independent_of_coordinates`), for all `n` (the vault states `n ≥ 1`). Consequently `rbottMap_eq_of_iso`, `rdiracInverseMap_eq_of_iso`: the Real maps may be computed in any coordinates.
 :::
 
 :::proof "bott_map_independent_of_coordinates" (uses := "clifford_coefficient_homomorphisms_properties, clifford_bott_family_properties, clifford_family_class_properties, bott_periodicity_for_coordinate_spaces, functoriality_and_homotopy_invariance")

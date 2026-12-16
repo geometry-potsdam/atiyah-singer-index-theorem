@@ -1756,7 +1756,7 @@ Define, by restriction to $`L` and functional calculus at $`Z`, $$`\chi(f)=(F_f|
 *4. Grading and Real structure.* $`U` is even and $`V` is odd. The \*-homomorphisms $`\varepsilon_Q\chi` and $`\chi\varepsilon_{\mathcal S}` agree on $`u,v`, so generation gives equality. In the Real version $`U,V` are fixed by $`\tau_Q`; the complex-linear \*-homomorphisms $`\tau_Q\chi\tau_{\mathcal S}` and $`\chi` likewise agree on $`u,v`. Thus $`\chi` is Real. The isometric ideal inclusion respects both structures, proving these properties for $`\Delta\colon\mathcal S\to J`.
 :::
 
-:::definition "spectral_comultiplication" (uses := "spectral_comultiplication_existence") (parent := "conventions_and_foundations__products_and_asymptotic_constructions") (tags := "lean-partial")
+:::definition "spectral_comultiplication" (uses := "spectral_comultiplication_existence") (lean := "IndexTheory.KTheory.comul, IndexTheory.KTheory.scalarCounit, IndexTheory.Real.isReal_comul, IndexTheory.Real.isReal_scalarCounit") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
 *Comultiplication and counit of the spectral algebra.*
 
 The *comultiplication* of the {bpref "graded_spectral_algebra"}[spectral algebra] is the unique graded \*-homomorphism $$`\Delta\colon\mathcal S\to\mathcal S\hat\otimes_{\max}\mathcal S` of {bpref "spectral_comultiplication_existence"}[Existence and uniqueness of the spectral comultiplication], characterised by $$`\Delta(u)=u\hat\otimes u,\qquad \Delta(v)=v\hat\otimes u+u\hat\otimes v.` The *counit* is evaluation at zero, $$`\epsilon\colon\mathcal S\to\mathbb C,\qquad\epsilon(f)=f(0),` where $`\mathbb C` has trivial grading. Both maps are Real in the {bpref "real_decorator_convention"}[Real version], with conjugation on $`\mathbb C`.
@@ -1767,7 +1767,7 @@ The counit is a graded \*-homomorphism: evaluation preserves the pointwise opera
 >
 > The comultiplication is the map of Datta, Proposition 5.3, cited in {bpref "spectral_comultiplication_existence"}[Existence and uniqueness of the spectral comultiplication]. It is a graded comultiplication, not pullback along ordinary addition on $`\mathbb R^2`: the latter would not even send $`C_0(\mathbb R)` into $`C_0(\mathbb R^2)`, and would ignore the odd Koszul signs.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.KTheory.comul`, `IndexTheory.KTheory.scalarCounit`, `IndexTheory.Real.isReal_comul`. `Δ` (`comul`), its Realness (`isReal_comul`) and the counit `ε = scalarCounit` (as `counit` into `ℂ`) are formalised. Realness of the counit (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) is not stated.
+_Formalised in IndexTheory._ `Δ` (`comul`), its Realness (`isReal_comul`), the counit `ε = scalarCounit` (as `counit` into `ℂ`) and its Realness `isReal_scalarCounit` (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) are formalised.
 :::
 
 :::proposition "spectral_comultiplication_laws" (uses := "spectral_comultiplication, maximal_graded_tensor_product_maps, graded_tensor_product_maps") (lean := "IndexTheory.KTheory.assoc_comp_map_comul_comp_comul, IndexTheory.KTheory.comm_comp_comul, IndexTheory.KTheory.lid_comp_map_counit_comp_comul, IndexTheory.KTheory.rid_comp_map_counit_comp_comul") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
@@ -1872,12 +1872,12 @@ _Partially formalised in IndexTheory:_ `IndexTheory.KTheory.Cb.ofHomFamily`, `In
 Each $`\varphi_t` is contractive ({bpref "murphy_homomorphisms_are_contractive"}[\*-homomorphisms are norm-decreasing (Murphy, Theorems 2.1.7 and 3.1.5)]), so $`t\mapsto\varphi_t(f)` is bounded and continuous, i.e. $`\Phi(f)\in C_b(T,C)`. Since the operations, grading (and Real structure) of $`C_b(T,C)` are pointwise ({bpref "function_algebras_are_graded"}[Function algebras are graded C\*-algebras], item 5), $`\Phi` is a graded (Real) \*-homomorphism; likewise $`\Psi`. For homogeneous $`f,g`, the identity $`\Phi(f)\Psi(g)=(-1)^{\partial f\partial g}\Psi(g)\Phi(f)` holds at every $`t`, so the images graded-commute and $`\Phi\star\Psi` is defined ({bpref "graded_sum_of_homomorphisms"}[Graded sum as convolution with the spectral comultiplication]). The evaluation $`\mathrm{ev}_t\colon C_b(T,C)\to C` is a graded (Real) \*-homomorphism with $`\mathrm{ev}_t\circ\Phi=\varphi_t` and $`\mathrm{ev}_t\circ\Psi=\psi_t`, so by naturality ({bpref "graded_sum_properties"}[Properties of the graded sum], item 1) $`\mathrm{ev}_t\big((\Phi\star\Psi)(f)\big)=(\varphi_t\star\psi_t)(f)` for every $`t`, which is the claim.
 :::
 
-:::lemma_ "graded_sum_with_a_projection" (uses := "graded_sum_of_homomorphisms") (parent := "conventions_and_foundations__products_and_asymptotic_constructions") (tags := "lean-partial")
+:::lemma_ "graded_sum_with_a_projection" (uses := "graded_sum_of_homomorphisms") (lean := "IndexTheory.KTheory.projHom, IndexTheory.KTheory.gradedCommute_projHom, IndexTheory.KTheory.gradedSum_projHom, IndexTheory.Real.isReal_projHom") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
 *Graded sum with an evaluation-at-zero homomorphism.*
 
 *(both versions)* Let $`C` be a graded C\*-algebra, $`P\in C` an even self-adjoint projection (with $`\tau(P)=P` in the Real version), and $`\psi\colon\mathcal S\to C` a graded (Real) \*-homomorphism with $`P\psi(f)=\psi(f)P` for all $`f`. Then $`\epsilon_P(f)=f(0)P` defines a graded (Real) \*-homomorphism whose image graded-commutes with $`\psi(\mathcal S)`, and $$`(\epsilon_P\star\psi)(f)=P\,\psi(f)\qquad(f\in\mathcal S).`
 
-_Partially formalised in IndexTheory:_ `IndexTheory.KTheory.projHom`, `IndexTheory.KTheory.gradedCommute_projHom`, `IndexTheory.KTheory.gradedSum_projHom`. The plain version is fully formalised: `projHom` is $`\epsilon_P`, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $`(\epsilon_P\star\psi)(f)=P\psi(f)`. The Real version (that $`\epsilon_P` is Real when $`\tau(P)=P`) is not stated anywhere.
+_Formalised in IndexTheory._ The plain version is fully formalised: `projHom` is $`\epsilon_P`, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $`(\epsilon_P\star\psi)(f)=P\psi(f)`. Real version: `isReal_projHom` ($`\epsilon_P` is Real when $`\tau(P)=P`).
 :::
 
 :::proof "graded_sum_with_a_projection" (uses := "graded_sum_of_homomorphisms, graded_sum_existence, graded_spectral_algebra")

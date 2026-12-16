@@ -156,14 +156,17 @@
   "comment": "`bottMap` is computed with the fixed isometry `bpIso W`; `bottMap_eq_of_pos`/`_eq_of_zero` give the formula for every `ι`. For n = 0, `(ε_A)_*` is transported along `ρ_ι` into `𝒞(W) ⊗̂ A = C₀(W, D_{0,A})`. `rbottMap` uses the same fixed coordinates."
  },
  "bott_map_independent_of_coordinates": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.Bott.bott_map_independent_of_coordinates",
    "IndexTheory.Bott.dirac_map_independent_of_coordinates"
   ],
-  "real": [],
+  "real": [
+   "IndexTheory.Real.rbott_map_independent_of_coordinates",
+   "IndexTheory.Real.rdirac_map_independent_of_coordinates"
+  ],
   "real_asserted": true,
-  "comment": "Only the plain version is formalised. The Real maps `rbottMap`, `rdiracInverseMap` use fixed coordinates, and no Real coordinate-independence statement exists."
+  "comment": "Both identities, plain (`bott_map_independent_of_coordinates`, `dirac_map_independent_of_coordinates`) and Real on `KR` (`rbott_map_independent_of_coordinates`, `rdirac_map_independent_of_coordinates`), for all `n` (the vault states `n ≥ 1`). Consequently `rbottMap_eq_of_iso`, `rdiracInverseMap_eq_of_iso`: the Real maps may be computed in any coordinates."
  },
  "bott_periodicity": {
   "status": "complete",
@@ -1124,15 +1127,17 @@
   "comment": "Formalised: items 1 (`gradedSum_comp`), 4 (`gradedSum_counit`, plus `φ ⋆ 0 = 0` as `Bott.cliffBott_gradedSum_zero_right`), 5 and 6. Missing: commutativity (item 2) and associativity (item 3). Item 7 (`tendsto_gradedSum_family`) assumes all products `φ_s(a)ψ_s(b) → 0` instead of decay on `u` and `v`."
  },
  "graded_sum_with_a_projection": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.KTheory.projHom",
    "IndexTheory.KTheory.gradedCommute_projHom",
    "IndexTheory.KTheory.gradedSum_projHom"
   ],
-  "real": [],
+  "real": [
+   "IndexTheory.Real.isReal_projHom"
+  ],
   "real_asserted": true,
-  "comment": "The plain version is fully formalised: `projHom` is $\\epsilon_P$, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $(\\epsilon_P\\star\\psi)(f)=P\\psi(f)$. The Real version (that $\\epsilon_P$ is Real when $\\tau(P)=P$) is not stated anywhere."
+  "comment": "The plain version is fully formalised: `projHom` is $\\epsilon_P$, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $(\\epsilon_P\\star\\psi)(f)=P\\psi(f)$. Real version: `isReal_projHom` ($\\epsilon_P$ is Real when $\\tau(P)=P$)."
  },
  "graded_sums_of_families": {
   "status": "partial",
@@ -1966,16 +1971,17 @@
   "comment": "Not formalised as stated: the Lean route provides only some even isometries `s`, `s'` of `Ĥ_A` with `φ ≈ s_* ∘ φ` (`exists_absorbing_isometries`, from Kasparov stabilisation over `A[0,1]`), not absorption for every scalar isometry `v ⊗ 1` with infinite-dimensional complements."
  },
  "spectral_comultiplication": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.KTheory.comul",
    "IndexTheory.KTheory.scalarCounit"
   ],
   "real": [
-   "IndexTheory.Real.isReal_comul"
+   "IndexTheory.Real.isReal_comul",
+   "IndexTheory.Real.isReal_scalarCounit"
   ],
   "real_asserted": true,
-  "comment": "`Δ` (`comul`), its Realness (`isReal_comul`) and the counit `ε = scalarCounit` (as `counit` into `ℂ`) are formalised. Realness of the counit (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) is not stated."
+  "comment": "`Δ` (`comul`), its Realness (`isReal_comul`), the counit `ε = scalarCounit` (as `counit` into `ℂ`) and its Realness `isReal_scalarCounit` (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) are formalised."
  },
  "spectral_comultiplication_existence": {
   "status": "complete",
