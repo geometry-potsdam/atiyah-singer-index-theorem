@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import IndexTheory.Analysis.ExteriorAlgebra
 public import IndexTheory.Analysis.FourierMultipliers

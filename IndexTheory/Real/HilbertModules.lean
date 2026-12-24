@@ -96,7 +96,7 @@ instance instCStarModuleConj : CStarModule Aᵐᵒᵖ (Conj E) where
     change op (realConj ⟪ofConj x, ofConj x⟫_[A]) = 0 ↔ ofConj x = 0
     rw [op_eq_zero_iff, ← realConj_zero, realConj_involutive.injective.eq_iff, hinner,
       unop_eq_zero_iff, CStarModule.inner_self]
-  inner_op_smul_right {a x y} := by
+  inner_smul_right {a x y} := by
     induction a using MulOpposite.rec' with | _ a => ?_
     change op (realConj ⟪ofConj x, ofConj y <• realConj a⟫_[A]) =
       op a * op (realConj ⟪ofConj x, ofConj y⟫_[A])

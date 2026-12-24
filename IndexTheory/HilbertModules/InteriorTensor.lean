@@ -343,7 +343,7 @@ instance instCStarModuleAlg : CStarModule Bᵐᵒᵖ (Alg E ι) where
     induction p using Alg.induction_on with | _ z => ?_
     rw [Alg.inner_mk, op_eq_zero_iff, ← mem_nullSpace]
     exact (Submodule.Quotient.mk_eq_zero _).symm
-  inner_op_smul_right {b p q} := by
+  inner_smul_right {b p q} := by
     induction b using MulOpposite.rec' with | _ b => ?_
     induction p using Alg.induction_on with | _ z => ?_
     induction q using Alg.induction_on with | _ w => ?_
@@ -533,7 +533,7 @@ instance instCStarModule : CStarModule Bᵐᵒᵖ (E ⊗_[ι] F) where
       exact norm_eq_zero.mp this
     · rintro rfl
       rw [← map_zero (toCompl ι), inner_toCompl, CStarModule.inner_zero_left]
-  inner_op_smul_right {b u v} := by
+  inner_smul_right {b u v} := by
     induction b using MulOpposite.rec' with | _ b => ?_
     induction u, v using induction_on₂ ι with
     | hP =>
@@ -542,7 +542,7 @@ instance instCStarModule : CStarModule Bᵐᵒᵖ (E ⊗_[ι] F) where
             ((continuous_inner' ι continuous_fst continuous_snd).const_mul _)
     | h p q => ?_
     rw [← toCompl_smul_op, inner_toCompl, inner_toCompl]
-    exact CStarModule.inner_op_smul_right
+    exact CStarModule.inner_smul_right
   inner_smul_right_complex {c u v} := by
     induction u, v using induction_on₂ ι with
     | hP =>

@@ -1639,7 +1639,7 @@ variable (δ : CliffordSystem k C F)
 
 /-- `t ↦ f(D_t)` is continuous on `T = [1, ∞)`. -/
 lemma continuous_diracCalc_ray (f : 𝒮) : Continuous fun t : Ray => δ.diracCalc t f :=
-  (δ.continuousOn_diracCalc f).comp_continuous continuous_subtype_val
+  (δ.continuousOn_diracCalc f).comp_continuous continuous_subtypeVal
     fun t => lt_of_lt_of_le one_pos t.2
 
 /-- `f ↦ [t ↦ f(D_t)]`, a graded ⋆-homomorphism `𝒮 → 𝔄 𝓛_C(L²(ℝᵏ) ⊗ F)`. -/
@@ -1656,7 +1656,7 @@ end CliffordSystem
 /-- `t ↦ M_{h_t}` is continuous on `T = [1, ∞)`. -/
 lemma continuous_mulHom_dil_ray (h : C₀(Rk k, 𝓛[C](F))) :
     Continuous fun t : Ray => (mulHom (C := C) (F := F) (k := k)).comp (dil t) h :=
-  (continuousOn_mulHom_dil h).comp_continuous continuous_subtype_val
+  (continuousOn_mulHom_dil h).comp_continuous continuous_subtypeVal
     fun t => lt_of_lt_of_le one_pos t.2
 
 /-- `h ↦ [t ↦ M_{h_t}]`, a graded ⋆-homomorphism `C₀(ℝᵏ, 𝓛_C(F)) → 𝔄 𝓛_C(L²(ℝᵏ) ⊗ F)`. -/

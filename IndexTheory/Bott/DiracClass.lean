@@ -1167,7 +1167,7 @@ def liftStarConst (χt : 𝒮 →⋆ᵍ (Ray →ᵇ (thetaCommutant k Θ).Carrie
     fun f => (continuous_gradedSum_family
       (fun t => (thetaCommutant k Θ).incl.comp ((BoundedPath.eval t).comp χt))
       (fun _ => (idTHom k).comp Θ) (fun _ => gradedCommute_thetaCommutant Θ _)
-      (fun a _ => (continuous_subtype_val.comp (χt a).continuous).mul continuous_const)
+      (fun a _ => (continuous_subtypeVal.comp (χt a).continuous).mul continuous_const)
       f).subtype_mk _
 
 lemma liftStarConst_apply (χt : 𝒮 →⋆ᵍ (Ray →ᵇ (thetaCommutant k Θ).Carrier)) (f : 𝒮)

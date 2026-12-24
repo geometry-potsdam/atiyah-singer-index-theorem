@@ -78,7 +78,7 @@ variable {r r' z z' z₁ z₂ : Cycle A}
 /-! ### The operators of a cycle -/
 
 lemma continuous_op (z : Cycle A) : Continuous fun f : 𝒮 => z.op f :=
-  continuous_subtype_val.comp z.φ.continuous
+  continuous_subtypeVal.comp z.φ.continuous
 
 lemma op_star (z : Cycle A) (f : 𝒮) (e : z.E) : z.op (star f) e = (z.op f).adjoint e :=
   congrArg (fun T : 𝒦[A](z.E) => (T : 𝓛[A](z.E)) e) (map_star z.φ f)
@@ -159,7 +159,7 @@ isometries `j₁ : r.E → z₁.E`, `j₂ : r.E → z₂.E` (vault `standard_for
 def rotHomFamily (r : Cycle A) {E₁ E₂ : GHilb A} (j₁ : EvenIsometry A r.E E₁)
     (j₂ : EvenIsometry A r.E E₂) : HomFamily 𝒮 A (E₁ ⊕[A] E₂) :=
   ⟨fun t => (EvenIsometry.rotFamily j₁ j₂ t).embCompacts.comp r.φ, fun f =>
-    continuous_subtype_val.comp (EvenIsometry.continuous_embCompacts
+    continuous_subtypeVal.comp (EvenIsometry.continuous_embCompacts
       (EvenIsometry.rotFamily j₁ j₂) (EvenIsometry.continuous_rotFamily j₁ j₂) (r.φ f))⟩
 
 lemma rotHomFamily_apply (r : Cycle A) {E₁ E₂ : GHilb A} (j₁ : EvenIsometry A r.E E₁)

@@ -55,7 +55,7 @@ lemma isQuasiCayley_path {F : C(unitInterval, D)} (h : ∀ t, IsQuasiCayley (F t
 /-- `t ↦ c t`, cut off to `[0,1]`. -/
 def scalePath (c : ℝ) : C(unitInterval, unitInterval) :=
   ⟨fun t => Set.projIcc 0 1 zero_le_one (c * t),
-    continuous_projIcc.comp (continuous_const.mul continuous_subtype_val)⟩
+    continuous_projIcc.comp (continuous_const.mul continuous_subtypeVal)⟩
 
 lemma scalePath_apply_zero (c : ℝ) : scalePath c 0 = 0 :=
   Subtype.ext (by simp [scalePath])

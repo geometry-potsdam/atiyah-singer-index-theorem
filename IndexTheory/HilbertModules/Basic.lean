@@ -278,7 +278,7 @@ noncomputable instance instCStarModuleSelfOp : CStarModule Aᵐᵒᵖ A where
     change op (star x * x) = 0 ↔ x = 0
     rw [op_eq_zero_iff]
     exact star_mul_self_eq_zero
-  inner_op_smul_right {a x y} := by
+  inner_smul_right {a x y} := by
     induction a using MulOpposite.rec' with | _ a => ?_
     change op (star x * (y * a)) = op a * op (star x * y)
     rw [← op_mul, mul_assoc]
@@ -315,7 +315,7 @@ instance instCStarModulePUnit : CStarModule Aᵐᵒᵖ PUnit.{v + 1} where
   inner_add_right := by simp
   inner_self_nonneg := le_rfl
   inner_self := by simp
-  inner_op_smul_right := by simp
+  inner_smul_right := by simp
   inner_smul_right_complex := by simp
   star_inner _ _ := star_zero _
   norm_eq_sqrt_norm_inner_self _ := by simp

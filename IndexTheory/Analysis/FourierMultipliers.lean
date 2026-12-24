@@ -294,7 +294,7 @@ theorem eLpNorm_comp_smul {c : ℝ} (hc : c ≠ 0) {f : EuclideanSpace ℝ (Fin 
 
 theorem memLp_comp_smul {c : ℝ} (hc : c ≠ 0) {f : EuclideanSpace ℝ (Fin n) → ℂ}
     (hf : MemLp f 2) : MemLp (fun x ↦ f (c • x)) 2 := by
-  rw [memLp_iff, eLpNorm_comp_smul hc hf.aestronglyMeasurable]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_comp_smul hc hf.aestronglyMeasurable]
   exact ENNReal.mul_lt_top (by finiteness) hf.eLpNorm_lt_top
 
 /-- Composition with `x ↦ c • x` on `L²` (linear map, `c ≠ 0`). -/
@@ -900,7 +900,7 @@ theorem fourierCLM_comp_dilation {l : ℝ} (hl : 0 < l) :
   simp only [Function.comp_apply, SchwartzMap.toLpCLM_apply]
   set f : L²(n) := ψ.toLp 2 with hf
   have hfi : Integrable (f : EuclideanSpace ℝ (Fin n) → ℂ) :=
-    ψ.integrable.congr (ψ.coeFn_toLp 2 volume).symm
+    ψ.integrable.congr (ψ.coeFn_toLp two_ne_zero volume).symm
   have hUfi : Integrable (dilation n l f : EuclideanSpace ℝ (Fin n) → ℂ) := by
     refine Integrable.congr ?_ (coeFn_dilation hl f).symm
     refine (Integrable.comp_smul (hfi) (inv_ne_zero hl.ne')).const_mul _
@@ -1431,7 +1431,7 @@ theorem tendsto_norm_commutator_schwartz (s : 𝓢(EuclideanSpace ℝ (Fin n), �
   set h := s.toBoundedContinuousFunction
   have hh1 : Integrable (h : EuclideanSpace ℝ (Fin n) → ℂ) := s.integrable
   have hh2 : MemLp (h : EuclideanSpace ℝ (Fin n) → ℂ) 2 :=
-    s.memLp 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))
+    s.memLp 2 two_ne_zero (volume : Measure (EuclideanSpace ℝ (Fin n)))
   have hk1 : Integrable (𝓕⁻ (h : EuclideanSpace ℝ (Fin n) → ℂ)) := by
     have : 𝓕⁻ (h : EuclideanSpace ℝ (Fin n) → ℂ) =
         ⇑(𝓕⁻ s : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) :=
@@ -1601,8 +1601,8 @@ theorem fourierMult_toLp (g : EuclideanSpace ℝ (Fin n) →ᵇ ℂ) (hg : (⇑g
   congr 1
   refine Lp.ext ?_
   filter_upwards [coeFn_mulOp (rescale (2 * Real.pi) g) ((𝓕 ψ).toLp 2),
-    (𝓕 ψ).coeFn_toLp 2 volume,
-    (SchwartzMap.smulLeftCLM ℂ (fun ξ ↦ g ((2 * Real.pi) • ξ)) (𝓕 ψ)).coeFn_toLp 2 volume]
+    (𝓕 ψ).coeFn_toLp two_ne_zero volume,
+    (SchwartzMap.smulLeftCLM ℂ (fun ξ ↦ g ((2 * Real.pi) • ξ)) (𝓕 ψ)).coeFn_toLp two_ne_zero volume]
     with ξ h1 h2 h3
   rw [h1, h2, h3, SchwartzMap.smulLeftCLM_apply_apply hg', rescale_apply, smul_eq_mul]
 
@@ -1688,7 +1688,7 @@ theorem fourierMult_gaussian_ae_eq {b : ℝ} (hb : 0 < b) (f : L²(n)) :
         (b := ((2 * a : ℝ) : ℂ)) (by simpa using ha) 0 (0 : EuclideanSpace ℝ (Fin n))
     refine h2.norm.congr (ae_of_all _ fun ξ ↦ ?_)
     simp only [Complex.norm_exp]
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     simp
     ring

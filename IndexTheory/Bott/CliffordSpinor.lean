@@ -279,8 +279,10 @@ lemma csp_linearIndependent_extBasis_one :
   have e : ![extBasis 1 ∅, extBasis 1 {0}] = extBasis 1 ∘ ![∅, {0}] := by
     funext i; fin_cases i <;> rfl
   rw [e]
+  have hne : (∅ : Finset (Fin 1)) ≠ {0} := by decide
   refine (linearIndependent_extBasis (m := 1)).comp _ fun i j h => ?_
-  fin_cases i <;> fin_cases j <;> simp_all
+  fin_cases i <;> fin_cases j <;>
+    first | rfl | exact absurd h hne | exact absurd h.symm hne
 
 lemma cspL1_injective : Function.Injective cspL1 := by
   let ι₀ := CliffordAlgebra.ι cspQ (Pi.single 0 1)

@@ -934,7 +934,7 @@ theorem coeffCompacts_oneTensor_leftMul (a : A) :
   set S : Set A := {a | (coeffCompacts ψ (ExtH m) ⟨_, oneTensor_leftMul_mem_compacts m a⟩ :
     𝓛[A'](ExtH m ⊗ᴴ[A'] A')) = HilbTensor.oneTensor A' (ExtH m) A' (leftMul (ψ a))}
   have hcl : IsClosed S := by
-    refine isClosed_eq (continuous_subtype_val.comp ((gradedHom_continuous _).comp
+    refine isClosed_eq (continuous_subtypeVal.comp ((gradedHom_continuous _).comp
       (Continuous.subtype_mk ((gradedHom_continuous (HilbTensor.oneTensor A (ExtH m) A)).comp
         (gradedHom_continuous leftMulHom)) _))) ?_
     exact (gradedHom_continuous (HilbTensor.oneTensor A' (ExtH m) A')).comp

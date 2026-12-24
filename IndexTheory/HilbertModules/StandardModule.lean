@@ -138,7 +138,7 @@ instance instCStarModule : CStarModule Aᵐᵒᵖ (PreStandardModule A) where
         ((Finset.sum_eq_zero_iff_of_nonneg fun j _ => star_mul_self_nonneg (x j)).1 h i hmem))
     · rintro rfl
       exact Finset.sum_eq_zero fun i _ => by rw [zero_apply, mul_zero]
-  inner_op_smul_right {a x y} := by
+  inner_smul_right {a x y} := by
     induction a using MulOpposite.rec' with | _ a => ?_
     change op (innerA x (y <• a)) = op a * op (innerA x y)
     rw [← op_mul]

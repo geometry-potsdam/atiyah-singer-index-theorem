@@ -130,7 +130,7 @@ theorem norm_lpMul_apply_le (c : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hc : ∀ 
 theorem lpMul_single [DecidableEq ι] (c : ι → ℂ) (C : ℝ) (hC : 0 ≤ C) (hc : ∀ i, ‖c i‖ ≤ C)
     (i : ι) : lpMul c C hC hc (lp.single 2 i (1 : ℂ)) = c i • lp.single 2 i (1 : ℂ) := by
   ext j
-  rw [lpMul_apply, lp.coeFn_smul, Pi.smul_apply, lp.single_apply, Pi.single_apply, smul_eq_mul]
+  rw [lpMul_apply, FunLike.coe_smul, Pi.smul_apply, lp.single_apply, Pi.single_apply, smul_eq_mul]
   split_ifs with h
   · subst h; simp
   · simp
@@ -227,7 +227,7 @@ theorem heatOp_toLp_ae_eq {b : ℝ} (hb : 0 < b) (ψ : 𝓢(EuclideanSpace ℝ (
   filter_upwards [heatOp_ae_eq hb (ψ.toLp 2)] with x hx
   rw [hx]
   refine integral_congr_ae ?_
-  have hψ := ψ.coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))
+  have hψ := ψ.coeFn_toLp two_ne_zero (volume : Measure (EuclideanSpace ℝ (Fin n)))
   filter_upwards [hψ] with y hy
   rw [hy]
 
@@ -428,7 +428,7 @@ theorem mehlerAux_generatingFunction {t : ℝ} (ht : 1 < t) (z : EuclideanSpace 
   have hf : (mulOp w G : EuclideanSpace ℝ (Fin n) → ℂ) =ᵐ[volume]
       fun y ↦ w y * generatingFunction z y := by
     filter_upwards [coeFn_mulOp w G,
-      (generatingFunction z).coeFn_toLp 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))]
+      (generatingFunction z).coeFn_toLp two_ne_zero (volume : Measure (EuclideanSpace ℝ (Fin n)))]
       with y h1 h2
     rw [h1, h2]
   have hint : ∀ x, ∫ y, heatKernel n ((t ^ 4 - 1) / (4 * t ^ 2)) (x - y) * mulOp w G y =
@@ -439,7 +439,7 @@ theorem mehlerAux_generatingFunction {t : ℝ} (ht : 1 < t) (z : EuclideanSpace 
   filter_upwards [coeFn_mulOp w (heatOp n ((t ^ 4 - 1) / (4 * t ^ 2)) (mulOp w G)),
     heatOp_ae_eq ht4 (mulOp w G),
     Lp.coeFn_smul (((t ^ n)⁻¹ : ℝ) : ℂ) ((generatingFunction ((t ^ 2)⁻¹ • z)).toLp 2 volume),
-    (generatingFunction ((t ^ 2)⁻¹ • z)).coeFn_toLp 2
+    (generatingFunction ((t ^ 2)⁻¹ • z)).coeFn_toLp two_ne_zero
       (volume : Measure (EuclideanSpace ℝ (Fin n)))] with x h1 h2 h3 h4
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, h1, h2, hint, h3,
     Pi.smul_apply, h4, smul_eq_mul]
@@ -454,7 +454,7 @@ theorem mehler_generatingFunction {s : ℝ} (hs : 0 < s) (z : EuclideanSpace ℝ
   have ht : 1 < Real.exp s := Real.one_lt_exp_iff.2 hs
   have hpos := Real.exp_pos s
   have h2 : Real.exp (2 * s) = Real.exp s ^ 2 := by
-    rw [show 2 * s = ((2 : ℕ) : ℝ) * s by norm_num, Real.exp_nat_mul]
+    rw [show 2 * s = ((2 : ℕ) : ℝ) * s by norm_num, Real.exp_natCast_mul]
   have hta : Real.tanh s = (Real.exp s ^ 2 - 1) / (Real.exp s ^ 2 + 1) := by
     have : Real.exp s ^ 2 + 1 ≠ 0 := by positivity
     rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, Real.exp_neg]
@@ -464,7 +464,7 @@ theorem mehler_generatingFunction {s : ℝ} (hs : 0 < s) (z : EuclideanSpace ℝ
     field_simp
     ring
   have hn : Real.exp (-(n * s)) = (Real.exp s ^ n)⁻¹ := by
-    rw [Real.exp_neg, Real.exp_nat_mul]
+    rw [Real.exp_neg, Real.exp_natCast_mul]
   have h2' : Real.exp (-(2 * s)) = (Real.exp s ^ 2)⁻¹ := by
     rw [Real.exp_neg, h2]
   rw [hta, hsb, hn, h2']
@@ -487,7 +487,7 @@ theorem expNegSH_generatingFunction {s : ℝ} (hs : 0 ≤ s) (z : EuclideanSpace
     simp only [PiLp.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
       Finset.prod_pow_eq_pow_sum]
   have hexp : oscEigen n s α = Real.exp (-(n * s)) * Real.exp (-(2 * s)) ^ (∑ j, α j) := by
-    rw [oscEigen, ← Real.exp_nat_mul, ← Real.exp_add]
+    rw [oscEigen, ← Real.exp_natCast_mul, ← Real.exp_add]
     congr 1
     push_cast
     ring

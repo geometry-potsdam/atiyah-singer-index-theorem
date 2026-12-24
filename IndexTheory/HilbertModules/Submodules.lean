@@ -64,7 +64,7 @@ instance instCStarModule : CStarModule Bᵐᵒᵖ S.toSubmodule where
   inner_self {x} := by
     change inner Bᵐᵒᵖ (x : G) (x : G) = 0 ↔ x = 0
     rw [CStarModule.inner_self, Submodule.coe_eq_zero]
-  inner_op_smul_right := CStarModule.inner_op_smul_right (E := G)
+  inner_smul_right := CStarModule.inner_smul_right (E := G)
   inner_smul_right_complex := CStarModule.inner_smul_right_complex (E := G)
   star_inner x y := CStarModule.star_inner (x : G) (y : G)
   norm_eq_sqrt_norm_inner_self x := CStarModule.norm_eq_sqrt_norm_inner_self (A := Bᵐᵒᵖ) (x : G)

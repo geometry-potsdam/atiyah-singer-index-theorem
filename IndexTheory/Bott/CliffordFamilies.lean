@@ -2256,7 +2256,7 @@ theorem cliffFamilyClass_eq_of_homotopy (Θ : unitInterval → CliffFamily H A l
   K.mk_eq_mk.2 (Cycle.Equiv.of_homFamily
     (H := GHilb.of (H ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l))
     ⟨fun s => cliffFamilyCycleHom H A l (Θ s), fun f =>
-      continuous_subtype_val.comp ((gradedHom_continuous (cliffBridgeInv H A l)).comp (hΘ f))⟩)
+      continuous_subtypeVal.comp ((gradedHom_continuous (cliffBridgeInv H A l)).comp (hΘ f))⟩)
 
 /-- Vault `clifford_family_class_properties`, item 3 (sums): `[Θ ⊕ Θ']_l = [Θ]_l + [Θ']_l`. -/
 theorem cliffFamilyClass_sum (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) :
@@ -2380,7 +2380,7 @@ theorem cliffFamilyClass0_eq_of_homotopy (Θ : unitInterval → CliffFamily H A 
     cliffFamilyClass0 (Θ 0) = cliffFamilyClass0 (Θ 1) :=
   K.mk_eq_mk.2 (Cycle.Equiv.of_homFamily (H := GHilb.of (H ⊗ᴴ[A] A))
     ⟨fun s => cliffFamilyHom0 H A (Θ s), fun f =>
-      continuous_subtype_val.comp ((gradedHom_continuous
+      continuous_subtypeVal.comp ((gradedHom_continuous
         ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
           ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
             𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0))))).comp (hΘ f))⟩)
@@ -2542,7 +2542,7 @@ lemma continuous_cliffFamilyOfHom0 {Φ : unitInterval → 𝒮 →⋆ᵍ 𝒦[A]
       (GradedSubalgebra.continuous_iff.2 (show Continuous fun K : 𝒦[A](H ⊗ᴴ[A] A) =>
         (((pointUnitary A (H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts K :
           𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))) : 𝓛[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))) from
-        continuous_subtype_val.comp
+        continuous_subtypeVal.comp
           (gradedHom_continuous (pointUnitary A (H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts)))
   exact hG.comp (hΦ f)
 

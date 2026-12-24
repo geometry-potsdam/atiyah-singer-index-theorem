@@ -294,7 +294,7 @@ theorem rliftCycle_equiv_time (F : RGHilb B) {χt : 𝒮 →⋆ᵍ (Ray →ᵇ �
     RCycle.Equiv (rliftCycle F hχt t) (rliftCycle F hχt t') :=
   RCycle.Equiv.of_homFamily (H := F)
     ⟨fun s => (BoundedPath.eval (raySegment t t' s)).comp χt, fun f =>
-      continuous_subtype_val.comp ((χt f).continuous.comp (continuous_raySegment t t'))⟩
+      continuous_subtypeVal.comp ((χt f).continuous.comp (continuous_raySegment t t'))⟩
     (fun s => (isReal_boundedPathEval _).comp hχt)
     (by change (BoundedPath.eval (raySegment t t' 0)).comp χt = _; rw [raySegment_zero])
     (by change (BoundedPath.eval (raySegment t t' 1)).comp χt = _; rw [raySegment_one]) _ _
@@ -305,7 +305,7 @@ theorem rliftCycle_equiv (F : RGHilb B) {χ : 𝒮 →⋆ᵍ 𝔄 𝒦[B](F)}
     RCycle.Equiv (rliftCycle F hr t) (rliftCycle F hr' t') := by
   obtain ⟨T, η, hη, hηr, hη0, hη1⟩ := (h.eventually_realHomotopic h' hr hr').exists
   have key : RCycle.Equiv (rliftCycle F hr T) (rliftCycle F hr' T) :=
-    RCycle.Equiv.of_homFamily (H := F) ⟨η, fun f => continuous_subtype_val.comp (hη f)⟩ hηr
+    RCycle.Equiv.of_homFamily (H := F) ⟨η, fun f => continuous_subtypeVal.comp (hη f)⟩ hηr
       hη0 hη1 _ _
   exact ((rliftCycle_equiv_time F hr t T).trans key).trans (rliftCycle_equiv_time F hr' T t')
 
@@ -367,7 +367,7 @@ theorem rcayleyClass_eq_of_homotopy (G : RGHilb B) (χ : unitInterval → 𝒮 �
   rw [rcayleyClass_eq G (hr 0) (hs 0) (hsr 0) t, rcayleyClass_eq G (hr 1) (hs 1) (hsr 1) t]
   exact KR.mk_eq_mk.2 (RCycle.Equiv.of_homFamily (H := G)
     ⟨fun s => (BoundedPath.eval t).comp ((BoundedPath.map (ev s)).comp Θ), fun f =>
-      continuous_subtype_val.comp (Θ f t).continuous⟩
+      continuous_subtypeVal.comp (Θ f t).continuous⟩
     (fun s => (isReal_boundedPathEval t).comp (hsr s)) rfl rfl _ _)
 
 /-- Additivity of the Real Cayley class. -/

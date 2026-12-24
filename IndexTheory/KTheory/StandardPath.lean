@@ -84,8 +84,8 @@ lemma dense_span_scaledConst {X V : Type*} [MetricSpace X] [CompactSpace X]
     rw [← finsum_eq_sum_of_fintype]; exact ρ.sum_eq_one (Set.mem_univ x)
   have hdecomp : (f - ∑ i : t, L (ρ i) (v i)) x = ∑ i : t, ((ρ i x : ℝ) : ℂ) • (f x - v i) := by
     have hg : (∑ i : t, L (ρ i) (v i)) x = ∑ i : t, ((ρ i x : ℝ) : ℂ) • v i := by
-      rw [ContinuousMap.coe_sum, Finset.sum_apply]; rfl
-    rw [ContinuousMap.sub_apply, hg]
+      rw [FunLike.coe_sum, Finset.sum_apply]; rfl
+    rw [sub_apply, hg]
     simp only [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul]
     rw [← Complex.ofReal_sum, hsum, Complex.ofReal_one, one_smul]
   rw [hdecomp]

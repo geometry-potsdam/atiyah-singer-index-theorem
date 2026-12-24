@@ -298,7 +298,7 @@ variable (Θ : 𝒮 →⋆ᵍ 𝒦[C](F'))
 lemma continuous_bottLift (f : 𝒮) : Continuous fun t : Ray =>
     ((bridgeUnitary C F' k).symm.toIsometry.embCompacts.comp (eta k Θ t)) f := by
   have h1 : Continuous fun t : Ray => eta k Θ t f :=
-    ((continuousOn_etaL k Θ f).comp_continuous continuous_subtype_val
+    ((continuousOn_etaL k Θ f).comp_continuous continuous_subtypeVal
       fun t => le_trans zero_le_one t.2).subtype_mk _
   exact (lipschitzWith_one_starHom
     (bridgeUnitary C F' k).symm.toIsometry.embCompacts.toNonUnitalStarAlgHom).continuous.comp h1
@@ -587,7 +587,7 @@ theorem bottLift_mem_compactCommutant {G : Set 𝓛[C](ExtH k ⊗ᴴ[C] F')}
 lemma continuous_conj_etaL (f : 𝒮) :
     Continuous fun t : Ray => (bridgeUnitary C F' k).symm.conj (etaL k Θ t f) :=
   (bridgeUnitary C F' k).symm.conj.continuous.comp
-    ((continuousOn_etaL k Θ f).comp_continuous continuous_subtype_val
+    ((continuousOn_etaL k Θ f).comp_continuous continuous_subtypeVal
       fun t => le_trans zero_le_one t.2)
 
 variable (k) in

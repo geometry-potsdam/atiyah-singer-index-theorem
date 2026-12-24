@@ -201,7 +201,7 @@ lemma continuous_chiFamily (f : 𝒮) :
     intro ε hε
     obtain ⟨S, hS⟩ := Metric.tendsto_atTop.mp (x.tendsto_chiL f) ε hε
     have hnhds : {t' : I | max S 0 / (1 + max S 0) < (t' : ℝ)} ∈ 𝓝 t := by
-      refine (isOpen_lt continuous_const continuous_subtype_val).mem_nhds ?_
+      refine (isOpen_lt continuous_const continuous_subtypeVal).mem_nhds ?_
       change max S 0 / (1 + max S 0) < (t : ℝ)
       rw [ht, div_lt_one (by positivity)]; linarith
     filter_upwards [hnhds] with t' ht'
@@ -221,11 +221,11 @@ lemma continuous_chiFamily (f : 𝒮) :
   · -- for `t < 1` the family is `χ_{t/(1-t)}` near `t`
     have hlt : (t : ℝ) < 1 := lt_of_le_of_ne t.2.2 ht
     have hnhds : {t' : I | (t' : ℝ) < 1} ∈ 𝓝 t :=
-      (isOpen_lt continuous_subtype_val continuous_const).mem_nhds hlt
+      (isOpen_lt continuous_subtypeVal continuous_const).mem_nhds hlt
     have hcont : ContinuousAt (fun t' : I => x.chiL (reparam t') f) t := by
       refine (x.continuous_chiL f).continuousAt.comp ?_
-      exact (continuous_subtype_val.continuousAt).div
-        (continuous_const.sub continuous_subtype_val).continuousAt (by simpa [sub_eq_zero] using
+      exact (continuous_subtypeVal.continuousAt).div
+        (continuous_const.sub continuous_subtypeVal).continuousAt (by simpa [sub_eq_zero] using
           (Ne.symm ht))
     refine hcont.congr ?_
     filter_upwards [hnhds] with t' ht'

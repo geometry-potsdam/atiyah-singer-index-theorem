@@ -1453,8 +1453,9 @@ theorem tensorS_apply (ω : 𝓢(V n, ℂ)) (v : Λ n) (x : V n) : tensorS ω v 
 theorem toLp_tensorS (ω : 𝓢(V n, ℂ)) (v : Λ n) :
     (tensorS ω v).toLp 2 = embL v (ω.toLp 2) := by
   refine Lp.ext ?_
-  filter_upwards [(tensorS ω v).coeFn_toLp 2 (volume : Measure (V n)), coeFn_embL v (ω.toLp 2),
-    ω.coeFn_toLp 2 (volume : Measure (V n))] with x h1 h2 h3
+  filter_upwards [(tensorS ω v).coeFn_toLp two_ne_zero (volume : Measure (V n)),
+    coeFn_embL v (ω.toLp 2),
+    ω.coeFn_toLp two_ne_zero (volume : Measure (V n))] with x h1 h2 h3
   rw [h1, h2, h3]; rfl
 
 theorem oscBasis_eq (α : Fin n → ℕ) (I : Finset (Fin n)) :
@@ -1600,8 +1601,8 @@ theorem hasTemperateGrowth_XG {c : ℝ} (hc : 0 < c) (j : Fin n) :
 theorem toLp_smulLeftCLM (φ : V n →ᵇ ℂ) (hφ : (⇑φ).HasTemperateGrowth) (ζ : 𝓢(V n, ℂ)) :
     (SchwartzMap.smulLeftCLM ℂ ⇑φ ζ).toLp 2 = mulOp φ (ζ.toLp 2) := by
   refine Lp.ext ?_
-  filter_upwards [(SchwartzMap.smulLeftCLM ℂ ⇑φ ζ).coeFn_toLp 2 (volume : Measure (V n)),
-    coeFn_mulOp φ (ζ.toLp 2), ζ.coeFn_toLp 2 (volume : Measure (V n))] with x h1 h2 h3
+  filter_upwards [(SchwartzMap.smulLeftCLM ℂ ⇑φ ζ).coeFn_toLp two_ne_zero (volume : Measure (V n)),
+    coeFn_mulOp φ (ζ.toLp 2), ζ.coeFn_toLp two_ne_zero (volume : Measure (V n))] with x h1 h2 h3
   rw [h1, h2, h3, SchwartzMap.smulLeftCLM_apply_apply hφ, smul_eq_mul]
 
 /-- `B (ω ⊗ v) = ∑ⱼ (x_j ω ⊗ c₊(e_j) v + ∂_j ω ⊗ c₋(e_j) v)`. -/

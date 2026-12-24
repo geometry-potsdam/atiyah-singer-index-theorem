@@ -179,7 +179,7 @@ instance instCStarModule : CStarModule Aᵐᵒᵖ (HilbertCompletion A M) where
       exact norm_eq_zero.mp this
     · rintro rfl
       rw [← map_zero (toCompl A), inner_toCompl, CStarModule.inner_zero_left]
-  inner_op_smul_right {b u v} := by
+  inner_smul_right {b u v} := by
     induction b using MulOpposite.rec' with | _ b => ?_
     induction u, v using induction_on₂ with
     | hP =>
@@ -188,7 +188,7 @@ instance instCStarModule : CStarModule Aᵐᵒᵖ (HilbertCompletion A M) where
             ((continuous_inner' continuous_fst continuous_snd).const_mul _)
     | h p q => ?_
     rw [← toCompl_smul_op, inner_toCompl, inner_toCompl]
-    exact CStarModule.inner_op_smul_right
+    exact CStarModule.inner_smul_right
   inner_smul_right_complex {c u v} := by
     induction u, v using induction_on₂ with
     | hP =>

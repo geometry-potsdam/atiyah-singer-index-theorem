@@ -14,7 +14,7 @@ repository. All of the mathematics and the Lean code in this directory are his w
 - Imported: all 157 modules of `IndexTheory/` and the root module `IndexTheory.lean`, with
   module structure, file names and declaration names unchanged.
 - Original toolchain: `leanprover/lean4:v4.36.0-rc2`, Mathlib `v4.36.0-rc2`. Ported to the
-  toolchain and Mathlib version of this repository, `v4.36.0`.
+  toolchain and Mathlib version of this repository, first `v4.36.0`, now `v4.37.1`.
 - Build options: the library keeps the options of the original project (`maxSynthPendingDepth = 3`,
   the Mathlib linter set, no header linter); they are set for the `IndexTheory` library in the
   `lakefile.toml` of this repository.

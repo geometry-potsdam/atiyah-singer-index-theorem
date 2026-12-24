@@ -390,7 +390,7 @@ theorem liftCycle_equiv_time {F : GHilb B} (χt : 𝒮 →⋆ᵍ (Ray →ᵇ �
     Cycle.Equiv (liftCycle F χt t) (liftCycle F χt t') := by
   have e := Cycle.Equiv.of_homFamily (H := F)
     ⟨fun s => (BoundedPath.eval (raySegment t t' s)).comp χt, fun f =>
-      continuous_subtype_val.comp ((χt f).continuous.comp (continuous_raySegment t t'))⟩
+      continuous_subtypeVal.comp ((χt f).continuous.comp (continuous_raySegment t t'))⟩
   change Cycle.Equiv ⟨F, (BoundedPath.eval (raySegment t t' 0)).comp χt⟩
     ⟨F, (BoundedPath.eval (raySegment t t' 1)).comp χt⟩ at e
   rwa [raySegment_zero, raySegment_one] at e
@@ -403,7 +403,7 @@ theorem liftCycle_equiv {F : GHilb B} {χ : 𝒮 →⋆ᵍ 𝔄 𝒦[B](F)} {χt
   obtain ⟨T, η, hη, hη0, hη1⟩ := (h.eventually_homotopic h').exists
   have key : Cycle.Equiv (liftCycle F χt T) (liftCycle F χt' T) := by
     have e := Cycle.Equiv.of_homFamily (H := F)
-      ⟨η, fun f => continuous_subtype_val.comp (hη f)⟩
+      ⟨η, fun f => continuous_subtypeVal.comp (hη f)⟩
     change Cycle.Equiv ⟨F, η 0⟩ ⟨F, η 1⟩ at e
     rwa [hη0, hη1] at e
   exact ((liftCycle_equiv_time χt t T).trans key).trans (liftCycle_equiv_time χt' T t')
@@ -465,7 +465,7 @@ theorem cayleyClass_eq_of_homotopy (G : GHilb B) (χ : unitInterval → 𝒮 →
   rw [cayleyClass_eq (hs 0) t, cayleyClass_eq (hs 1) t]
   exact K.mk_eq_mk.2 (Cycle.Equiv.of_homFamily (H := G)
     ⟨fun s => (BoundedPath.eval t).comp ((BoundedPath.map (ev s)).comp Θ), fun f =>
-      continuous_subtype_val.comp (Θ f t).continuous⟩)
+      continuous_subtypeVal.comp (Θ f t).continuous⟩)
 
 /-- Invariance of the Cayley class under even isometries of the carrier (vault
 `adjointable_isometry_invariance` and `cayley_lift_theorem`, item 4). -/

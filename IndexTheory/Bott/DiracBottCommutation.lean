@@ -538,7 +538,7 @@ lemma continuous_dbcOfHom0 (χ0 : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[A](L2FG A (Ext
       (GradedSubalgebra.continuous_iff.2 (show Continuous fun K : 𝒦[A](dcH' n H ⊗ᴴ[A] A) =>
         (((pointUnitary A (dcH' n H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts K :
           𝒦[A](ExtH 0 ⊗ᴴ[A] (dcH' n H ⊗ᴴ[A] A))) : 𝓛[A](ExtH 0 ⊗ᴴ[A] (dcH' n H ⊗ᴴ[A] A))) from
-        continuous_subtype_val.comp
+        continuous_subtypeVal.comp
           (gradedHom_continuous (pointUnitary A (dcH' n H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts)))
   exact hG.comp (show Continuous fun t : Ray => (dbcW A n H).toIsometry.embCompacts (χ0 f t) from
     (gradedHom_continuous (dbcW A n H).toIsometry.embCompacts).comp (χ0 f).continuous)
