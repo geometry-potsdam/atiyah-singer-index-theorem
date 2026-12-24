@@ -273,7 +273,14 @@ vault (`../Higson-Index-Theory-Vault`).
   - `BottMap.lean` — vault `bott_periodicity` (Real assertion) for every finite-dimensional
     Euclidean space `W`: the Real Bott and Dirac maps `rbottMap`, `rdiracInverseMap` (same
     coordinates as the plain `bottMap`, `diracInverseMap`) are mutually inverse
-    (`rbott_periodicity`, `rbottEquiv`), compatible with `KR → K` (`forget_rbottMap`).
+    (`rbott_periodicity`, `rbottEquiv`), compatible with `KR → K` (`forget_rbottMap`). Both maps
+    may be computed in any coordinates `ι : ℝⁿ ≅ W` (`rbottMap_eq_of_iso`,
+    `rdiracInverseMap_eq_of_iso`), by the Real version of vault
+    `bott_map_independent_of_coordinates` (`rbott_map_independent_of_coordinates`,
+    `rdirac_map_independent_of_coordinates`).
+  - `BottMapNaturality.lean` — vault `bott_periodicity` (Real assertion, naturality): for a Real
+    `ψ : A → A'`, `(id ⊗ ψ)_* ∘ β_A = β_{A'} ∘ ψ_*` on `KR` (`rbottMap_natural`), with `id ⊗ ψ`
+    the Real homomorphism `rcliffCoeffAlgHomV ψ W`.
   - `CornerStability.lean` — vault `real_graded_finite_corner`: Realness of the Morita route of
     the plain corner stability (`J⋆`, `η`, `T_x`, `W`, `V`, `Γ_H`, `ψ_H`), the Real Morita map
     `rcsR` and `rcornerKEquiv : KR(B) ≃+ KR(𝒦_B(S ⊗ B))` for a real even unit vector of `S`.

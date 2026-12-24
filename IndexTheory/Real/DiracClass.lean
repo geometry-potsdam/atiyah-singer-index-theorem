@@ -167,6 +167,12 @@ lemma realConj_blockDiag (S : 𝓛[C](F)) (T : 𝓛[C](F')) :
     rw [realConj_adjointable_apply, realOp_directSum]
     exact HilbertModules.DirectSum.ext rfl rfl
 
+/-- Vault `direct_sums_of_cycles` (Real version): `(S, T) ↦ S ⊕ T` is Real for the componentwise
+Real structure on `𝓛_C(F) × 𝓛_C(F')`. -/
+theorem isReal_blockDiagHom : (blockDiagHom C F F').IsReal := fun p => by
+  change (realConj p.1).blockDiag (realConj p.2) = realConj (p.1.blockDiag p.2)
+  rw [realConj_blockDiag]
+
 lemma isAntiReal_sum {δ : CliffordSystem k C F} {δ' : CliffordSystem k C F'}
     (hδ : δ.IsAntiReal) (hδ' : δ'.IsAntiReal) : (δ.sum δ').IsAntiReal := fun j => by
   change realConj ((δ.δ j).blockDiag (δ'.δ j)) = -((δ.δ j).blockDiag (δ'.δ j))

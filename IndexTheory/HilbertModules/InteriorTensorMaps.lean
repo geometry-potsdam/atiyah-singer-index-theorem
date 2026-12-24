@@ -205,6 +205,16 @@ lemma ext_of_tmul {G : Type*} [TopologicalSpace G] [T2Space G] [AddCommGroup G] 
     | smul c u _ hu => simp [hu]
   exact LinearMap.ext fun u => congrFun ((Continuous.ext_on (dense_span_tmul ι) hf hg) hspan) u
 
+/-- Vault `graded_interior_tensor_product_structure`, item 1 (uniqueness): the grading `γ` of
+`E ⊗_ι F` is the only bounded linear map with `γ(x ⊗ y) = γ_E x ⊗ γ_F y`. -/
+theorem gradingCLM_unique (g : E ⊗_[ι] F →L[ℂ] E ⊗_[ι] F)
+    (hg : ∀ x y, g (tmul ι x y) = tmul ι (gradingOp (A := A) x) (gradingOp (A := B) y)) :
+    g = gradingCLM ι :=
+  ContinuousLinearMap.coe_injective <| ext_of_tmul ι g.toLinearMap (gradingCLM ι).toLinearMap
+    g.continuous (gradingCLM ι).continuous fun x y => by
+      rw [ContinuousLinearMap.coe_coe, hg]
+      exact (gradingOp_tmul ι x y).symm
+
 /-! ### Lifting isometric maps -/
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [SMul Bᵐᵒᵖ G] [CStarModule Bᵐᵒᵖ G]

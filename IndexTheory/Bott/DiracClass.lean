@@ -1310,6 +1310,11 @@ def blockDiagHom : 𝓛[B](E) × 𝓛[B](E') →⋆ᵍ 𝓛[B](E ⊕[B] E') wher
 lemma blockDiagHom_one : blockDiagHom B E E' (1, 1) = 1 :=
   Adjointable.ext fun _ => HilbertModules.DirectSum.ext rfl rfl
 
+/-- Vault `direct_sums_of_cycles`: `‖S ⊕ T‖ ≤ max(‖S‖, ‖T‖)` (a ⋆-homomorphism of C⋆-algebras is
+contractive, and the norm of `𝓛_B(E) × 𝓛_B(E')` is the maximum norm). -/
+theorem norm_blockDiag_le (S : 𝓛[B](E)) (T : 𝓛[B](E')) : ‖S.blockDiag T‖ ≤ max ‖S‖ ‖T‖ :=
+  NonUnitalStarAlgHom.norm_apply_le (blockDiagHom B E E').toNonUnitalStarAlgHom (S, T)
+
 omit [Grading B] [CompleteSpace E] [GradedHilbertModule B E] [CompleteSpace E']
   [GradedHilbertModule B E'] in
 lemma blockDiag_mk (S : 𝓛[B](E)) (T : 𝓛[B](E')) (x : E) (y : E') :

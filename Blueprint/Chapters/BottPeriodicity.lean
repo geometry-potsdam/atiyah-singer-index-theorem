@@ -21,7 +21,7 @@ tag := "bott-periodicity-guide"
 Bott periodicity
 :::
 
-:::theorem "bott_periodicity" (uses := "spectral_k_group, bott_map, dirac_inverse_map, clifford_coefficient_algebra, clifford_coefficient_homomorphisms, functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms_properties") (parent := "bott_periodicity_guide__main") (tags := "lean-partial")
+:::theorem "bott_periodicity" (uses := "spectral_k_group, bott_map, dirac_inverse_map, clifford_coefficient_algebra, clifford_coefficient_homomorphisms, functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms_properties") (lean := "IndexTheory.Bott.bott_periodicity, IndexTheory.Bott.bottMap_natural, IndexTheory.Bott.bottEquivVOf, IndexTheory.Real.rbott_periodicity, IndexTheory.Real.rcliffCoeffAlgHomV, IndexTheory.Real.rbottMap_natural") (parent := "bott_periodicity_guide__main")
 *Bott periodicity.*
 
 *(both versions)* Let $`V` be a finite-dimensional Euclidean vector space and $`A` a graded C\*-algebra. The {bpref "bott_map"}[Bott map] $`\beta_A\colon K(A)\to K(\mathcal C(V)\hat\otimes A)` and the {bpref "dirac_inverse_map"}[Dirac map] $`\alpha_A\colon K(\mathcal C(V)\hat\otimes A)\to K(A)` are mutually inverse isomorphisms of abelian groups: $$`\alpha_A\circ\beta_A=\mathrm{id}_{K(A)},\qquad \beta_A\circ\alpha_A=\mathrm{id}_{K(\mathcal C(V)\hat\otimes A)}.` Moreover $`\beta` is natural in the coefficients: for every graded \*-homomorphism $`\psi\colon A\to A'`, $`(\mathrm{id}\otimes\psi)_*\circ\beta_A=\beta_{A'}\circ\psi_*`, where $`\mathrm{id}\otimes\psi\colon\mathcal C(V)\hat\otimes A\to\mathcal C(V)\hat\otimes A'` is the graded \*-homomorphism of {bpref "clifford_coefficient_homomorphisms"}[Homomorphisms between Clifford coefficient algebras] and $`(\cdot)_*` denotes induced maps.
@@ -34,7 +34,7 @@ In the Real version $`K` means the {bpref "spectral_k_group"}[Real spectral grou
 
 _Source:_ {ref "bibliography"}[Datta (2024)], Theorem 9.12, source lines 3005–3014; Theorems 9.15 and 9.16, source lines 3045–3112.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.Bott.bott_periodicity`, `IndexTheory.Bott.bottMap_natural`, `IndexTheory.Bott.bottEquivVOf`, `IndexTheory.Real.rbott_periodicity`. Plain periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and plain naturality `bottMap_natural` are proved, and so is Real periodicity `rbott_periodicity` on `KR`. Missing: naturality of the Real Bott map in Real coefficient homomorphisms.
+_Formalised in IndexTheory._ Periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and naturality in the coefficients: `bott_periodicity`, `bottMap_natural` (plain), `rbott_periodicity`, `rbottMap_natural` on `KR` with `id ⊗ ψ` the Real homomorphism `rcliffCoeffAlgHomV ψ W` (Real).
 :::
 
 :::proof "bott_periodicity" (uses := "bott_map, dirac_inverse_map, bott_map_independent_of_coordinates, bott_periodicity_for_coordinate_spaces, clifford_coefficient_homomorphisms, clifford_coefficient_homomorphisms_properties, clifford_bott_family_properties, clifford_family_class_properties, functoriality_and_homotopy_invariance, lance_compacts_on_the_algebra, isometric_embeddings_of_compacts, clifford_dirac_map, dirac_asymptotic_morphism, asymptotic_morphism_induces_k_homomorphism, isometric_embedding_compact_map, murphy_quotients_and_approximate_units")
@@ -397,7 +397,7 @@ Explicitly, with the scalar functions $`g_0(\xi)=f_0(|\xi|)`, $`g_j(\xi)=f_1(|\x
 _Formalised in IndexTheory._ `f(C_t)`, `f(D_t)` are ⋆-homomorphisms on `C₀(ℝ, ℂ)` (the model of `𝒮`), defined for all real `t`, with explicit formulas `calcC_eq`, `calcD_eq`. The note cites the Real convention but specifies no Real structure or Realness requirement, and the Lean file omits Real versions.
 :::
 
-:::definition "module_dirac_operators" (uses := "fourier_multipliers, hilbert_space_tensor_identities, vector_valued_multiplication_operators, graded_commutant_subalgebra, fourier_multiplier_estimates, graded_spectral_algebra, murphy_continuous_functional_calculus, function_algebras, hilbert_space_tensor_maps") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps") (tags := "lean-partial")
+:::definition "module_dirac_operators" (uses := "fourier_multipliers, hilbert_space_tensor_identities, vector_valued_multiplication_operators, graded_commutant_subalgebra, fourier_multiplier_estimates, graded_spectral_algebra, murphy_continuous_functional_calculus, function_algebras, hilbert_space_tensor_maps") (lean := "IndexTheory.Bott.mulHom, IndexTheory.Bott.CliffordSystem, IndexTheory.Bott.CliffordSystem.diracCalc, IndexTheory.Bott.CliffordSystem.commutant, IndexTheory.Bott.CliffordSystem.IsAntiReal, IndexTheory.Real.isReal_diracCalc, IndexTheory.Real.realConj_mem_commutant") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps")
 *Multiplication operators and dilated Dirac operators on L²(ℝᵏ)⊗F.*
 
 This definition uses the {bpref "real_decorator_convention"}[plain and Real versions].
@@ -411,7 +411,7 @@ Let $`k\ge1`, $`C` a graded C\*-algebra and $`F` a graded Hilbert $`C`-module. R
 
 Explicitly, $`f(D_t)=g_0(t^{-1}D)\otimes1+\sum_j(g_j(t^{-1}D)\otimes1)(1\otimes\delta_j)` in the notation of {bpref "fourier_multipliers"}[Fourier multipliers, multiplication operators and dilations on L²(ℝⁿ)].
 
-_Partially formalised in IndexTheory:_ `IndexTheory.Bott.mulHom`, `IndexTheory.Bott.CliffordSystem`, `IndexTheory.Bott.CliffordSystem.diracCalc`, `IndexTheory.Bott.CliffordSystem.commutant`, `IndexTheory.Bott.CliffordSystem.IsAntiReal`, `IndexTheory.Real.isReal_diracCalc`. The plain items 1–4 are complete, and the Real setting has the conjugation on `L²(ℝᵏ)` (`instRealHilbertModuleL2H`) and anti-Real Clifford systems. Missing: the Real part of item 4, i.e. that `𝓛_C(F)^δ` (`CliffordSystem.commutant`) is invariant under `τ_F`, so a Real C⋆-subalgebra; no such lemma exists.
+_Formalised in IndexTheory._ The plain items 1–4 are complete, and the Real setting has the conjugation on `L²(ℝᵏ)` (`instRealHilbertModuleL2H`) and anti-Real Clifford systems. For the Real part of item 4, `realConj_mem_commutant` shows that `𝓛_C(F)^δ` (`CliffordSystem.commutant`) is invariant under `T ↦ τ_F T τ_F` for an anti-Real δ, so it is a Real C⋆-subalgebra.
 :::
 
 :::proposition "module_dirac_estimates" (uses := "module_dirac_operators, graded_spectral_algebra, adjointable_and_compact_operators") (lean := "IndexTheory.Bott.norm_mulHom_le, IndexTheory.Bott.CliffordSystem.diracCalc_mul_mulHom_mem_compacts, IndexTheory.Bott.CliffordSystem.tendsto_anticommutator_of_isOdd, IndexTheory.Bott.idT_mul_mulHom_of_gradedCommute, IndexTheory.Real.isReal_mulHom, IndexTheory.Real.isReal_diracCalc") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps")
@@ -615,12 +615,12 @@ _Source:_ {ref "bibliography"}[Datta (2024)], §9.3, Lemmas 9.17–9.18 and the 
 _Formalised in IndexTheory._ Computed with the fixed isometry `bpIso W`; `diracInverseMap_eq_of_pos` gives the formula for every `ι`. `α^n_{0,A}` is encoded as `diracKMap = (d_{n,A})_*`, whose value on families is `diracKMap_cliffFamilyClass_eq_alphaHat`; no separate lemma identifies it with `diracMap n 0` (which has target `K(𝒞_0 ⊗̂ A)`).
 :::
 
-:::lemma_ "bott_map_independent_of_coordinates" (uses := "functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms, clifford_bott_family_properties, clifford_dirac_map, induced_map_on_k_theory, clifford_coefficient_homomorphisms_properties") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps") (tags := "lean-partial")
+:::lemma_ "bott_map_independent_of_coordinates" (uses := "functoriality_and_homotopy_invariance, clifford_coefficient_homomorphisms, clifford_bott_family_properties, clifford_dirac_map, induced_map_on_k_theory, clifford_coefficient_homomorphisms_properties") (lean := "IndexTheory.Bott.bott_map_independent_of_coordinates, IndexTheory.Bott.dirac_map_independent_of_coordinates, IndexTheory.Real.rbott_map_independent_of_coordinates, IndexTheory.Real.rdirac_map_independent_of_coordinates") (parent := "bott_periodicity_guide__the_bott_and_dirac_maps")
 *The Bott and Dirac maps do not depend on coordinates.*
 
 *(both versions)* Let $`V` be a real inner product space of dimension $`n\ge1`, $`A` a graded C\*-algebra, and $`\iota,\iota'\colon\mathbb R^n\to V` bijective linear isometries. Then $`(\rho_\iota)_*\circ\beta^n_{0,A}=(\rho_{\iota'})_*\circ\beta^n_{0,A}` and $`\alpha^n_{0,A}\circ(\rho_{\iota^{-1}})_*=\alpha^n_{0,A}\circ(\rho_{\iota'^{-1}})_*` ({bpref "clifford_coefficient_homomorphisms"}[Homomorphisms between Clifford coefficient algebras], {bpref "clifford_bott_family_properties"}[Properties of Bott families], {bpref "clifford_dirac_map"}[The Dirac map between Clifford K-groups]).
 
-_Partially formalised in IndexTheory:_ `IndexTheory.Bott.bott_map_independent_of_coordinates`, `IndexTheory.Bott.dirac_map_independent_of_coordinates`. Only the plain version is formalised. The Real maps `rbottMap`, `rdiracInverseMap` use fixed coordinates, and no Real coordinate-independence statement exists.
+_Formalised in IndexTheory._ Both identities, plain (`bott_map_independent_of_coordinates`, `dirac_map_independent_of_coordinates`) and Real on `KR` (`rbott_map_independent_of_coordinates`, `rdirac_map_independent_of_coordinates`), for all `n` (the vault states `n ≥ 1`). Consequently `rbottMap_eq_of_iso`, `rdiracInverseMap_eq_of_iso`: the Real maps may be computed in any coordinates.
 :::
 
 :::proof "bott_map_independent_of_coordinates" (uses := "clifford_coefficient_homomorphisms_properties, clifford_bott_family_properties, clifford_family_class_properties, bott_periodicity_for_coordinate_spaces, functoriality_and_homotopy_invariance")

@@ -156,27 +156,32 @@
   "comment": "`bottMap` is computed with the fixed isometry `bpIso W`; `bottMap_eq_of_pos`/`_eq_of_zero` give the formula for every `ι`. For n = 0, `(ε_A)_*` is transported along `ρ_ι` into `𝒞(W) ⊗̂ A = C₀(W, D_{0,A})`. `rbottMap` uses the same fixed coordinates."
  },
  "bott_map_independent_of_coordinates": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.Bott.bott_map_independent_of_coordinates",
    "IndexTheory.Bott.dirac_map_independent_of_coordinates"
   ],
-  "real": [],
+  "real": [
+   "IndexTheory.Real.rbott_map_independent_of_coordinates",
+   "IndexTheory.Real.rdirac_map_independent_of_coordinates"
+  ],
   "real_asserted": true,
-  "comment": "Only the plain version is formalised. The Real maps `rbottMap`, `rdiracInverseMap` use fixed coordinates, and no Real coordinate-independence statement exists."
+  "comment": "Both identities, plain (`bott_map_independent_of_coordinates`, `dirac_map_independent_of_coordinates`) and Real on `KR` (`rbott_map_independent_of_coordinates`, `rdirac_map_independent_of_coordinates`), for all `n` (the vault states `n ≥ 1`). Consequently `rbottMap_eq_of_iso`, `rdiracInverseMap_eq_of_iso`: the Real maps may be computed in any coordinates."
  },
  "bott_periodicity": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.Bott.bott_periodicity",
    "IndexTheory.Bott.bottMap_natural",
    "IndexTheory.Bott.bottEquivVOf"
   ],
   "real": [
-   "IndexTheory.Real.rbott_periodicity"
+   "IndexTheory.Real.rbott_periodicity",
+   "IndexTheory.Real.rcliffCoeffAlgHomV",
+   "IndexTheory.Real.rbottMap_natural"
   ],
   "real_asserted": true,
-  "comment": "Plain periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and plain naturality `bottMap_natural` are proved, and so is Real periodicity `rbott_periodicity` on `KR`. Missing: naturality of the Real Bott map in Real coefficient homomorphisms."
+  "comment": "Periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and naturality in the coefficients: `bott_periodicity`, `bottMap_natural` (plain), `rbott_periodicity`, `rbottMap_natural` on `KR` with `id ⊗ ψ` the Real homomorphism `rcliffCoeffAlgHomV ψ W` (Real)."
  },
  "bott_periodicity_for_coordinate_spaces": {
   "status": "complete",
@@ -752,17 +757,20 @@
   "comment": "Both the compatibility of `⊕` with `∼` and the three canonical isomorphisms are formalised in both versions; the Real isomorphisms are bundled `RIso`s built from the plain ones."
  },
  "direct_sums_of_cycles": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.HilbertModules.Adjointable.blockDiag",
    "IndexTheory.HilbertModules.Adjointable.blockDiag_mem_compacts",
-   "IndexTheory.HilbertModules.GradedHom.directSum"
+   "IndexTheory.HilbertModules.GradedHom.directSum",
+   "IndexTheory.Bott.blockDiagHom",
+   "IndexTheory.Bott.norm_blockDiag_le"
   ],
   "real": [
-   "IndexTheory.Real.isReal_directSum"
+   "IndexTheory.Real.isReal_directSum",
+   "IndexTheory.Real.isReal_blockDiagHom"
   ],
   "real_asserted": true,
-  "comment": "The block-diagonal operator, its compactness and the direct sum `φ ⊕ φ'` of graded ⋆-homomorphisms into compacts are formalised (Real: `Real.isReal_directSum`). The statement that `(T, T') ↦ T ⊕ T'` is a graded (Real) ⋆-homomorphism `𝓛_A(E) × 𝓛_A(E') → 𝓛_A(E ⊕ E')` with `‖T ⊕ T'‖ ≤ max(‖T‖, ‖T'‖)` is not stated."
+  "comment": "The block-diagonal operator, its compactness and the direct sum `φ ⊕ φ'` of graded ⋆-homomorphisms into compacts are formalised (Real: `Real.isReal_directSum`). The map `(T, T') ↦ T ⊕ T'` is the graded ⋆-homomorphism `Bott.blockDiagHom : 𝓛_A(E) × 𝓛_A(E') → 𝓛_A(E ⊕ E')`, with `‖T ⊕ T'‖ ≤ max(‖T‖, ‖T'‖)` (`Bott.norm_blockDiag_le`); it is Real for the componentwise Real structure (`Real.isReal_blockDiagHom`)."
  },
  "eight_clifford_coefficient_matrix": {
   "status": "partial",
@@ -784,10 +792,11 @@
    "IndexTheory.KTheory.C0.evalUnitary_unique"
   ],
   "real": [
-   "IndexTheory.Real.InteriorTensor.isReal_of_tmul"
+   "IndexTheory.Real.InteriorTensor.isReal_of_tmul",
+   "IndexTheory.Real.isReal_evalUnitary"
   ],
   "real_asserted": true,
-  "comment": "The plain version is complete (existence, the even-unitary property, uniqueness). The Real version is not stated for `evalUnitary`. Only the general criterion `Real.InteriorTensor.isReal_of_tmul` exists, which would give it when `τ_Y = id`; nontrivial `τ_Y` is not covered."
+  "comment": "The plain version is complete (existence, the even-unitary property, uniqueness). The Real version is `isReal_evalUnitary`, but only for the trivial involution `τ_Y = id` (the only Real structure on `C₀(Y, E)` in the library); nontrivial `τ_Y` is not covered."
  },
  "evaluation_of_interval_submodules": {
   "status": "partial",
@@ -1016,19 +1025,22 @@
   "comment": "`E ⊗_ψ B` is `E ⊗_[leftMulHom.comp ψ] B`. The Real structure `τ(x ⊗ y) = τx ⊗ τy` is an instance whenever `[ι.IsRealHom]` holds."
  },
  "graded_interior_tensor_product_structure": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.HilbertModules.InteriorTensor.instGradedHilbertModule",
    "IndexTheory.HilbertModules.InteriorTensor.tensorOneHom",
-   "IndexTheory.HilbertModules.InteriorTensor.tensorOne_mem_compacts"
+   "IndexTheory.HilbertModules.InteriorTensor.tensorOne_mem_compacts",
+   "IndexTheory.HilbertModules.InteriorTensor.tensorOne_one",
+   "IndexTheory.HilbertModules.InteriorTensor.gradingCLM_unique"
   ],
   "real": [
    "IndexTheory.Real.InteriorTensor.instRealHilbertModule",
    "IndexTheory.Real.InteriorTensor.realConj_tensorOne",
-   "IndexTheory.Real.InteriorTensor.isReal_tensorOneHom"
+   "IndexTheory.Real.InteriorTensor.isReal_tensorOneHom",
+   "IndexTheory.Real.InteriorTensor.realOp_unique"
   ],
   "real_asserted": true,
-  "comment": "Items 1–3 are formalised in both versions, including `gradingOp_tmul`/`realOp_tmul` and the fact that `T ↦ T ⊗ 1` is a graded (Real) *-homomorphism. Two parts are missing: `T ↦ T ⊗ 1` is never stated to be unital, and the uniqueness of `γ` and `τ` is not stated as a lemma."
+  "comment": "Items 1–3 are formalised in both versions, including `gradingOp_tmul`/`realOp_tmul` and the fact that `T ↦ T ⊗ 1` is a unital (`tensorOne_one`) graded (Real) *-homomorphism. Uniqueness of `γ` and `τ` among bounded (conjugate-)linear maps with the given values on simple tensors is `gradingCLM_unique` and `Real.InteriorTensor.realOp_unique`."
  },
  "graded_kasparov_stabilization": {
   "status": "complete",
@@ -1122,15 +1134,17 @@
   "comment": "Formalised: items 1 (`gradedSum_comp`), 4 (`gradedSum_counit`, plus `φ ⋆ 0 = 0` as `Bott.cliffBott_gradedSum_zero_right`), 5 and 6. Missing: commutativity (item 2) and associativity (item 3). Item 7 (`tendsto_gradedSum_family`) assumes all products `φ_s(a)ψ_s(b) → 0` instead of decay on `u` and `v`."
  },
  "graded_sum_with_a_projection": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.KTheory.projHom",
    "IndexTheory.KTheory.gradedCommute_projHom",
    "IndexTheory.KTheory.gradedSum_projHom"
   ],
-  "real": [],
+  "real": [
+   "IndexTheory.Real.isReal_projHom"
+  ],
   "real_asserted": true,
-  "comment": "The plain version is fully formalised: `projHom` is $\\epsilon_P$, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $(\\epsilon_P\\star\\psi)(f)=P\\psi(f)$. The Real version (that $\\epsilon_P$ is Real when $\\tau(P)=P$) is not stated anywhere."
+  "comment": "The plain version is fully formalised: `projHom` is $\\epsilon_P$, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $(\\epsilon_P\\star\\psi)(f)=P\\psi(f)$. Real version: `isReal_projHom` ($\\epsilon_P$ is Real when $\\tau(P)=P$)."
  },
  "graded_sums_of_families": {
   "status": "partial",
@@ -1153,9 +1167,14 @@
    "IndexTheory.HilbertModules.MaxGradedTensor.lid",
    "IndexTheory.HilbertModules.MaxGradedTensor.rid"
   ],
-  "real": [],
+  "real": [
+   "IndexTheory.Real.MaxGradedTensor.isReal_map",
+   "IndexTheory.Real.MaxGradedTensor.isReal_comm",
+   "IndexTheory.Real.MaxGradedTensor.isReal_lid",
+   "IndexTheory.Real.MaxGradedTensor.isReal_rid"
+  ],
   "real_asserted": true,
-  "comment": "Binary `α ⊗̂ β` (`map`), the graded flip `comm` and the scalar-unit identifications `lid` and `rid` are defined. Missing: the `n`-fold maps, the insertion maps into a simultaneous triple product, and Real compatibility of these maps."
+  "comment": "Binary `α ⊗̂ β` (`map`), the graded flip `comm` and the scalar-unit identifications `lid` and `rid` are defined, and all four are Real for Real inputs (`Real.MaxGradedTensor.isReal_map`, `isReal_comm`, `isReal_lid`, `isReal_rid`). Missing: the `n`-fold maps and the insertion maps into a simultaneous triple product."
  },
  "grading_on_operator_algebras": {
   "status": "complete",
@@ -1521,6 +1540,16 @@
   "real_asserted": false,
   "comment": "`HilbertCompletion A M` is Mathlib's `Completion` of a (possibly incomplete) `CStarModule Aᵐᵒᵖ M`, with the action and inner product extended by continuity. `toCompl` is isometric with dense range. Uniqueness of the extensions is left implicit (density plus continuity, `HilbertCompletion.induction_on`)."
  },
+ "lance_direct_sums": {
+  "status": "partial",
+  "plain": [
+   "IndexTheory.HilbertModules.DirectSum",
+   "IndexTheory.HilbertModules.DirectSum.hinner_def"
+  ],
+  "real": [],
+  "real_asserted": false,
+  "comment": "The library sets up and uses only the binary direct sum: `E ⊕[A] F` is Mathlib's `WithCStarModule Aᵐᵒᵖ (E × F)`, with `⟨x, y⟩ = ⟨x₁, y₁⟩ + ⟨x₂, y₂⟩` (`DirectSum.hinner_def`). Direct sums of arbitrary finite families, and so `Eⁿ`, are available in Mathlib as `WithCStarModule Aᵐᵒᵖ (Π i, E i)`, a complete `CStarModule` with `⟨x, y⟩ = ∑ᵢ ⟨xᵢ, yᵢ⟩` (`WithCStarModule.pi_inner`), but have no counterpart in the library."
+ },
  "lance_hilbert_module": {
   "status": "partial",
   "plain": [
@@ -1556,16 +1585,17 @@
   "comment": "`E ⊗_[ι] F` is the completion of `Alg E ι`, the quotient of `E ⊗[ℂ] F` by the null space `N` of `tinner`; this matches the note's description `E ⊗_A F = (E ⊗_alg F)/N`. Everything is set up for graded `A`, `B`, `E`, `F` and graded `ι`; the ungraded case is the trivial grading."
  },
  "lance_tensor_one_homomorphism": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.HilbertModules.InteriorTensor.nullSpace_le_comap_map",
    "IndexTheory.HilbertModules.InteriorTensor.map_bounded",
    "IndexTheory.HilbertModules.InteriorTensor.tensorOne",
-   "IndexTheory.HilbertModules.InteriorTensor.tensorOneHom"
+   "IndexTheory.HilbertModules.InteriorTensor.tensorOneHom",
+   "IndexTheory.HilbertModules.InteriorTensor.tensorOne_one"
   ],
   "real": [],
   "real_asserted": false,
-  "comment": "The estimate (4.6), adjointability with adjoint `T⋆ ⊗ 1`, and the (graded) *-homomorphism `T ↦ T ⊗ 1` are formalised. Unitality of `T ↦ T ⊗ 1` (`1 ⊗ 1 = 1`) is not stated."
+  "comment": "The estimate (4.6), adjointability with adjoint `T⋆ ⊗ 1`, the (graded) *-homomorphism `T ↦ T ⊗ 1` and its unitality `tensorOne_one` (`1 ⊗ 1 = 1`, for every `ι`) are formalised."
  },
  "long_exact_sequence_of_k_theory": {
   "status": "complete",
@@ -1658,9 +1688,12 @@
    "IndexTheory.HilbertModules.MaxGradedTensor.exists_leftComm",
    "IndexTheory.HilbertModules.MaxGradedTensor.leftComm"
   ],
-  "real": [],
+  "real": [
+   "IndexTheory.Real.MaxGradedTensor.isReal_assoc",
+   "IndexTheory.Real.MaxGradedTensor.isReal_leftComm"
+  ],
   "real_asserted": true,
-  "comment": "Lean has no simultaneous `T(A,B,C)`, so `L` and `R` are missing. Only the composite `R⁻¹L` (`assoc : (A ⊗̂ B) ⊗̂ C ≅ A ⊗̂ (B ⊗̂ C)`) and `G` (`leftComm`) are given, as bijective graded homomorphisms whose uniqueness follows from `hom_ext`. Real compatibility of these maps is not formalised."
+  "comment": "Lean has no simultaneous `T(A,B,C)`, so `L` and `R` are missing. Only the composite `R⁻¹L` (`assoc : (A ⊗̂ B) ⊗̂ C ≅ A ⊗̂ (B ⊗̂ C)`) and `G` (`leftComm`) are given, as bijective graded homomorphisms whose uniqueness follows from `hom_ext`; both are Real (`Real.MaxGradedTensor.isReal_assoc`, `isReal_leftComm`)."
  },
  "maximal_graded_tensor_product_construction": {
   "status": "partial",
@@ -1686,10 +1719,14 @@
    "IndexTheory.HilbertModules.MaxGradedTensor.comp_lift"
   ],
   "real": [
-   "IndexTheory.Real.MaxGradedTensor.isReal_lift"
+   "IndexTheory.Real.MaxGradedTensor.isReal_lift",
+   "IndexTheory.Real.MaxGradedTensor.isReal_map",
+   "IndexTheory.Real.MaxGradedTensor.isReal_comm",
+   "IndexTheory.Real.MaxGradedTensor.isReal_lid",
+   "IndexTheory.Real.MaxGradedTensor.isReal_rid"
   ],
   "real_asserted": true,
-  "comment": "Binary forms of items 1, 2, 4 and 5 are formalised (`map`, `map_id`, `map_comp`, `comm`, `lid`, `rid`, `comp_lift`, `lift_mem`, `continuous_map_family`). Missing: `n`-fold maps, the insertion maps of item 3 into a simultaneous triple product (Lean has only `map` followed by `assoc` between nested products), and Realness of `map`, `comm`, `lid` and `rid` (only `isReal_lift` exists)."
+  "comment": "Binary forms of items 1, 2, 4 and 5 are formalised (`map`, `map_id`, `map_comp`, `comm`, `lid`, `rid`, `comp_lift`, `lift_mem`, `continuous_map_family`), with Realness of `map`, `comm`, `lid`, `rid` (`Real.MaxGradedTensor.isReal_map`, `isReal_comm`, `isReal_lid`, `isReal_rid`) besides `isReal_lift`. Missing: `n`-fold maps and the insertion maps of item 3 into a simultaneous triple product (Lean has only `map` followed by `assoc` between nested products)."
  },
  "mehler_formula": {
   "status": "partial",
@@ -1719,7 +1756,7 @@
   "comment": "Item 4 is split into the three parity cases (`tendsto_commutator_of_isEven_left`/`_right`, `tendsto_anticommutator_of_isOdd`), and item 6 into commuting and anticommuting `S`. Continuity is in `continuousOn_diracCalc`, `continuousOn_mulHom_dil`. The Real parts of items 1–2 are `isReal_mulHom` and `isReal_diracCalc` (for anti-Real `δ`)."
  },
  "module_dirac_operators": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.Bott.mulHom",
    "IndexTheory.Bott.CliffordSystem",
@@ -1728,10 +1765,11 @@
   ],
   "real": [
    "IndexTheory.Bott.CliffordSystem.IsAntiReal",
-   "IndexTheory.Real.isReal_diracCalc"
+   "IndexTheory.Real.isReal_diracCalc",
+   "IndexTheory.Real.realConj_mem_commutant"
   ],
   "real_asserted": true,
-  "comment": "The plain items 1–4 are complete, and the Real setting has the conjugation on `L²(ℝᵏ)` (`instRealHilbertModuleL2H`) and anti-Real Clifford systems. Missing: the Real part of item 4, i.e. that `𝓛_C(F)^δ` (`CliffordSystem.commutant`) is invariant under `τ_F`, so a Real C⋆-subalgebra; no such lemma exists."
+  "comment": "The plain items 1–4 are complete, and the Real setting has the conjugation on `L²(ℝᵏ)` (`instRealHilbertModuleL2H`) and anti-Real Clifford systems. For the Real part of item 4, `realConj_mem_commutant` shows that `𝓛_C(F)^δ` (`CliffordSystem.commutant`) is invariant under `T ↦ τ_F T τ_F` for an anti-Real δ, so it is a Real C⋆-subalgebra."
  },
  "murphy_homomorphisms_are_contractive": {
   "status": "partial",
@@ -1818,7 +1856,7 @@
    "IndexTheory.Real.standardPushforwardRIso"
   ],
   "real_asserted": true,
-  "comment": "Item 1 is complete. Item 2: `nullSubmodule` is defined as `{e | e ⊗ b = 0 ∀ b}`, with `map_hinner_eq_zero` giving one inclusion. Missing are the converse characterisation by `π⟨x,x⟩ = 0`, the lemma that `T ⊗ 1 = 0` implies `T(E) ⊆ N_π(E)`, and τ-invariance. Item 3 is proved only for the standard module `H = ℓ̂²`, not for every graded Hilbert space `H`."
+  "comment": "Item 1 is complete. Item 2: `nullSubmodule` is defined as `{e | e ⊗ b = 0 ∀ b}`, with `map_hinner_eq_zero` giving one inclusion. τ-invariance is `Real.realOp_mem_nullSubmodule`. Missing are the converse characterisation by `π⟨x,x⟩ = 0` and the lemma that `T ⊗ 1 = 0` implies `T(E) ⊆ N_π(E)`. Item 3 is proved only for the standard module `H = ℓ̂²`, not for every graded Hilbert space `H`."
  },
  "pushforward_lands_in_compacts": {
   "status": "complete",
@@ -1964,16 +2002,17 @@
   "comment": "Not formalised as stated: the Lean route provides only some even isometries `s`, `s'` of `Ĥ_A` with `φ ≈ s_* ∘ φ` (`exists_absorbing_isometries`, from Kasparov stabilisation over `A[0,1]`), not absorption for every scalar isometry `v ⊗ 1` with infinite-dimensional complements."
  },
  "spectral_comultiplication": {
-  "status": "partial",
+  "status": "complete",
   "plain": [
    "IndexTheory.KTheory.comul",
    "IndexTheory.KTheory.scalarCounit"
   ],
   "real": [
-   "IndexTheory.Real.isReal_comul"
+   "IndexTheory.Real.isReal_comul",
+   "IndexTheory.Real.isReal_scalarCounit"
   ],
   "real_asserted": true,
-  "comment": "`Δ` (`comul`), its Realness (`isReal_comul`) and the counit `ε = scalarCounit` (as `counit` into `ℂ`) are formalised. Realness of the counit (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) is not stated."
+  "comment": "`Δ` (`comul`), its Realness (`isReal_comul`), the counit `ε = scalarCounit` (as `counit` into `ℂ`) and its Realness `isReal_scalarCounit` (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) are formalised."
  },
  "spectral_comultiplication_existence": {
   "status": "complete",

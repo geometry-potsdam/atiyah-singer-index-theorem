@@ -858,6 +858,13 @@ def tensorOneHom : 𝓛[A](E) →⋆ᵍ 𝓛[B](E ⊗_[ι] F) where
 
 @[simp] lemma tensorOneHom_apply (T : 𝓛[A](E)) : tensorOneHom ι T = tensorOne ι T := rfl
 
+/-- `1 ⊗ 1 = 1`: the homomorphism `T ↦ T ⊗ 1` is unital (vault `lance_tensor_one_homomorphism`
+and `graded_interior_tensor_product_structure`, item 2). -/
+theorem tensorOne_one : tensorOne ι (1 : 𝓛[A](E)) = 1 :=
+  adjointable_ext ι fun z => by
+    rw [tensorOne_toCompl_mk]
+    exact congrArg _ (congrArg _ (LinearMap.congr_fun TensorProduct.map_id z))
+
 end InteriorTensor
 
 /-! ### `E ⊗_ψ B`: left multiplication -/

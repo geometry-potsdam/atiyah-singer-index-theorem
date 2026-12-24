@@ -546,7 +546,7 @@ _Grading and Real structure._ $`(\gamma M_T\gamma f)(y)=\gamma_E\big(T(y)\gamma_
 
 *(both versions)* Let $`Y` be a locally compact Hausdorff space (with continuous involution $`\tau_Y` in the Real version), $`A` a graded C\*-algebra and $`E` a graded Hilbert $`A`-module, and let $`C_0(Y,E)` and $`C_0(Y,\mathcal K_A(E))` be as in {bpref "continuous_family_module"}[Modules of continuous families]. Let $`y_0\in Y`, with $`\tau_Yy_0=y_0` in the Real version, and let $`\mathrm{ev}_{y_0}\colon C_0(Y,A)\to A`, $`a\mapsto a(y_0)` (a graded (Real) \*-homomorphism, {bpref "function_algebras_are_graded"}[Function algebras are graded C\*-algebras]). There is a unique bounded linear map $`V_{y_0}\colon C_0(Y,E)\otimes_{\mathrm{ev}_{y_0}}A\to E` (interior tensor product, {bpref "graded_interior_tensor_product"}[Graded interior tensor product of Hilbert modules]) with $`V_{y_0}(f\otimes a)=f(y_0)a` for all $`f\in C_0(Y,E)`, $`a\in A`, and it is an even (Real) unitary.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.KTheory.C0.evalUnitary`, `IndexTheory.KTheory.C0.evalUnitary_unique`, `IndexTheory.Real.InteriorTensor.isReal_of_tmul`. The plain version is complete (existence, the even-unitary property, uniqueness). The Real version is not stated for `evalUnitary`. Only the general criterion `Real.InteriorTensor.isReal_of_tmul` exists, which would give it when `τ_Y = id`; non-trivial `τ_Y` is not covered.
+_Partially formalised in IndexTheory:_ `IndexTheory.KTheory.C0.evalUnitary`, `IndexTheory.KTheory.C0.evalUnitary_unique`, `IndexTheory.Real.InteriorTensor.isReal_of_tmul`, `IndexTheory.Real.isReal_evalUnitary`. The plain version is complete (existence, the even-unitary property, uniqueness). The Real version is `isReal_evalUnitary`, but only for the trivial involution `τ_Y = id` (the only Real structure on `C₀(Y, E)` in the library); non-trivial `τ_Y` is not covered.
 :::
 
 :::proof "evaluation_of_continuous_families" (uses := "continuous_family_module_structure, lance_interior_tensor_product, lance_approximate_unit_density, graded_interior_tensor_product")
@@ -862,7 +862,7 @@ _Grading and Real structure._ With $`\gamma=\gamma_E\otimes\gamma_F` ({bpref "gr
 _Trivially graded $`A`._ Then every $`a` is even, graded commutation with $`\iota(A)` is commutation, and $`(-1)^{\partial T\partial e}e=\gamma_E^{\partial T}e` for homogeneous $`e`.
 :::
 
-:::lemma_ "graded_interior_tensor_product_structure" (uses := "graded_hilbert_module, adjointable_and_compact_operators, lance_interior_tensor_product, lance_tensor_one_homomorphism") (parent := "conventions_and_foundations__operator_algebra_tools") (tags := "lean-partial")
+:::lemma_ "graded_interior_tensor_product_structure" (uses := "graded_hilbert_module, adjointable_and_compact_operators, lance_interior_tensor_product, lance_tensor_one_homomorphism") (lean := "IndexTheory.HilbertModules.InteriorTensor.instGradedHilbertModule, IndexTheory.HilbertModules.InteriorTensor.tensorOneHom, IndexTheory.HilbertModules.InteriorTensor.tensorOne_mem_compacts, IndexTheory.HilbertModules.InteriorTensor.tensorOne_one, IndexTheory.HilbertModules.InteriorTensor.gradingCLM_unique, IndexTheory.Real.InteriorTensor.instRealHilbertModule, IndexTheory.Real.InteriorTensor.realConj_tensorOne, IndexTheory.Real.InteriorTensor.isReal_tensorOneHom, IndexTheory.Real.InteriorTensor.realOp_unique") (parent := "conventions_and_foundations__operator_algebra_tools")
 *Gradings and Real structures on interior tensor products.*
 
 *(both versions)* Let $`A,B` be graded C\*-algebras, $`E` a graded Hilbert $`A`-module, $`F` a graded Hilbert $`B`-module and $`\iota\colon A\to\mathcal L_B(F)` a graded \*-homomorphism (Real in the Real version), where $`\mathcal L_B(F)` carries the grading of {bpref "adjointable_and_compact_operators"}[Adjointable and compact operators on graded Hilbert modules]. Let $`E\otimes_\iota F` be the interior tensor product of {bpref "lance_interior_tensor_product"}[Interior tensor product (Lance)] (with $`\phi=\iota`).
@@ -871,7 +871,7 @@ _Trivially graded $`A`._ Then every $`a` is even, graded commutation with $`\iot
 2. For every $`T\in\mathcal L_A(E)` (not necessarily even or Real), $`\gamma(T\otimes1)\gamma=(\gamma_ET\gamma_E)\otimes1` and, in the Real version, $`\tau(T\otimes1)\tau=(\tau_ET\tau_E)\otimes1`, where $`T\otimes1` is the operator of {bpref "lance_tensor_one_homomorphism"}[Operators t ⊗ 1 on interior tensor products (Lance)]. Hence $`T\mapsto T\otimes1` is a unital graded \*-homomorphism $`\mathcal L_A(E)\to\mathcal L_B(E\otimes_\iota F)`, Real in the Real version.
 3. If $`\iota(A)\subseteq\mathcal K_B(F)`, then $`T\otimes1\in\mathcal K_B(E\otimes_\iota F)` for every $`T\in\mathcal K_A(E)`.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.InteriorTensor.instGradedHilbertModule`, `IndexTheory.HilbertModules.InteriorTensor.tensorOneHom`, `IndexTheory.HilbertModules.InteriorTensor.tensorOne_mem_compacts`, `IndexTheory.Real.InteriorTensor.instRealHilbertModule`, `IndexTheory.Real.InteriorTensor.realConj_tensorOne`, `IndexTheory.Real.InteriorTensor.isReal_tensorOneHom`. Items 1–3 are formalised in both versions, including `gradingOp_tmul`/`realOp_tmul` and the fact that `T ↦ T ⊗ 1` is a graded (Real) \*-homomorphism. Two parts are missing: `T ↦ T ⊗ 1` is never stated to be unital, and the uniqueness of `γ` and `τ` is not stated as a lemma.
+_Formalised in IndexTheory._ Items 1–3 are formalised in both versions, including `gradingOp_tmul`/`realOp_tmul` and the fact that `T ↦ T ⊗ 1` is a unital (`tensorOne_one`) graded (Real) \*-homomorphism. Uniqueness of `γ` and `τ` among bounded (conjugate-)linear maps with the given values on simple tensors is `gradingCLM_unique` and `Real.InteriorTensor.realOp_unique`.
 :::
 
 :::proof "graded_interior_tensor_product_structure" (uses := "lance_interior_tensor_product, lance_compacts_under_interior_tensor, real_structures_are_isometric, graded_hilbert_module, lance_tensor_one_homomorphism, grading_on_operator_algebras")
@@ -1102,12 +1102,12 @@ _Source:_ {ref "bibliography"}[Datta (2024)], Definitions 7.1–7.2; source line
 _Formalised in IndexTheory._ `K A` is the quotient of `Cycle A` by `Cycle.setoid`, so it is a type (`Type (u+1)`) by construction, and addition is induced by `Cycle.sum`. The bijection with standard homomorphisms modulo `≈` is the standard form theorem (`K.exists_mk_standard`, `K.liftStandard`).
 :::
 
-:::lemma_ "direct_sums_of_cycles" (uses := "adjointable_and_compact_operators, graded_spectral_algebra") (parent := "conventions_and_foundations__spectral_k_theory") (tags := "lean-partial")
+:::lemma_ "direct_sums_of_cycles" (uses := "adjointable_and_compact_operators, graded_spectral_algebra") (lean := "IndexTheory.HilbertModules.Adjointable.blockDiag, IndexTheory.HilbertModules.Adjointable.blockDiag_mem_compacts, IndexTheory.HilbertModules.GradedHom.directSum, IndexTheory.Bott.blockDiagHom, IndexTheory.Bott.norm_blockDiag_le, IndexTheory.Real.isReal_directSum, IndexTheory.Real.isReal_blockDiagHom") (parent := "conventions_and_foundations__spectral_k_theory")
 *Block-diagonal operators on direct sums.*
 
 *(both versions)* Let $`E,E'` be graded Hilbert $`A`-modules. For $`T\in\mathcal L_A(E)` and $`T'\in\mathcal L_A(E')` the map $`T\oplus T'\colon(e,e')\mapsto(Te,T'e')` belongs to $`\mathcal L_A(E\oplus E')`, and $`(T,T')\mapsto T\oplus T'` is a graded (Real) \*-homomorphism with $`\|T\oplus T'\|\le\max(\|T\|,\|T'\|)` $`\mathcal L_A(E)\times\mathcal L_A(E')\to\mathcal L_A(E\oplus E')` (the product with componentwise operations, maximum norm, grading and Real structure) mapping $`\mathcal K_A(E)\times\mathcal K_A(E')` into $`\mathcal K_A(E\oplus E')`. Consequently, if $`\varphi\colon\mathcal S\to\mathcal K_A(E)` and $`\varphi'\colon\mathcal S\to\mathcal K_A(E')` are graded (Real) \*-homomorphisms, so is $`f\mapsto\varphi(f)\oplus\varphi'(f)`, $`\mathcal S\to\mathcal K_A(E\oplus E')`.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.Adjointable.blockDiag`, `IndexTheory.HilbertModules.Adjointable.blockDiag_mem_compacts`, `IndexTheory.HilbertModules.GradedHom.directSum`, `IndexTheory.Real.isReal_directSum`. The block-diagonal operator, its compactness and the direct sum `φ ⊕ φ'` of graded ⋆-homomorphisms into compacts are formalised (Real: `Real.isReal_directSum`). The statement that `(T, T') ↦ T ⊕ T'` is a graded (Real) ⋆-homomorphism `𝓛_A(E) × 𝓛_A(E') → 𝓛_A(E ⊕ E')` with `‖T ⊕ T'‖ ≤ max(‖T‖, ‖T'‖)` is not stated.
+_Formalised in IndexTheory._ The block-diagonal operator, its compactness and the direct sum `φ ⊕ φ'` of graded ⋆-homomorphisms into compacts are formalised (Real: `Real.isReal_directSum`). The map `(T, T') ↦ T ⊕ T'` is the graded ⋆-homomorphism `Bott.blockDiagHom : 𝓛_A(E) × 𝓛_A(E') → 𝓛_A(E ⊕ E')`, with `‖T ⊕ T'‖ ≤ max(‖T‖, ‖T'‖)` (`Bott.norm_blockDiag_le`); it is Real for the componentwise Real structure (`Real.isReal_blockDiagHom`).
 :::
 
 :::proof "direct_sums_of_cycles" (uses := "adjointable_and_compact_operators, lance_adjointable_and_compact_operators, graded_hilbert_module, lance_operator_inequality, murphy_unitization_and_order")
@@ -1689,7 +1689,7 @@ _Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTens
 
 This proposition asserts existence and uniqueness for maps with the displayed properties. The tensor-map notation for those maps is introduced separately in {bpref "graded_tensor_product_maps"}[Tensor maps, graded flip and scalar-unit notation].
 
-_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTensor.map`, `IndexTheory.HilbertModules.MaxGradedTensor.comm`, `IndexTheory.HilbertModules.MaxGradedTensor.exists_lid`, `IndexTheory.HilbertModules.MaxGradedTensor.comp_lift`, `IndexTheory.Real.MaxGradedTensor.isReal_lift`. Binary forms of items 1, 2, 4 and 5 are formalised (`map`, `map_id`, `map_comp`, `comm`, `lid`, `rid`, `comp_lift`, `lift_mem`, `continuous_map_family`). Missing: `n`-fold maps, the insertion maps of item 3 into a simultaneous triple product (Lean has only `map` followed by `assoc` between nested products), and Realness of `map`, `comm`, `lid` and `rid` (only `isReal_lift` exists).
+_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTensor.map`, `IndexTheory.HilbertModules.MaxGradedTensor.comm`, `IndexTheory.HilbertModules.MaxGradedTensor.exists_lid`, `IndexTheory.HilbertModules.MaxGradedTensor.comp_lift`, `IndexTheory.Real.MaxGradedTensor.isReal_lift`, `IndexTheory.Real.MaxGradedTensor.isReal_map`, `IndexTheory.Real.MaxGradedTensor.isReal_comm`, `IndexTheory.Real.MaxGradedTensor.isReal_lid`, `IndexTheory.Real.MaxGradedTensor.isReal_rid`. Binary forms of items 1, 2, 4 and 5 are formalised (`map`, `map_id`, `map_comp`, `comm`, `lid`, `rid`, `comp_lift`, `lift_mem`, `continuous_map_family`), with Realness of `map`, `comm`, `lid`, `rid` (`Real.MaxGradedTensor.isReal_map`, `isReal_comm`, `isReal_lid`, `isReal_rid`) besides `isReal_lift`. Missing: `n`-fold maps and the insertion maps of item 3 into a simultaneous triple product (Lean has only `map` followed by `assoc` between nested products).
 :::
 
 :::proof "maximal_graded_tensor_product_maps" (uses := "maximal_graded_tensor_product, maximal_graded_tensor_product_construction, murphy_homomorphisms_are_contractive")
@@ -1721,7 +1721,7 @@ For graded \*-homomorphisms $`\alpha\colon A\to T(B_1,B_2)` and $`\beta\colon C\
 
 The cited existence theorem supplies well-definedness and uniqueness of all these maps and identifications, and their Real compatibility when the input maps are Real.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTensor.map`, `IndexTheory.HilbertModules.MaxGradedTensor.comm`, `IndexTheory.HilbertModules.MaxGradedTensor.lid`, `IndexTheory.HilbertModules.MaxGradedTensor.rid`. Binary `α ⊗̂ β` (`map`), the graded flip `comm` and the scalar-unit identifications `lid` and `rid` are defined. Missing: the `n`-fold maps, the insertion maps into a simultaneous triple product, and Real compatibility of these maps.
+_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTensor.map`, `IndexTheory.HilbertModules.MaxGradedTensor.comm`, `IndexTheory.HilbertModules.MaxGradedTensor.lid`, `IndexTheory.HilbertModules.MaxGradedTensor.rid`, `IndexTheory.Real.MaxGradedTensor.isReal_map`, `IndexTheory.Real.MaxGradedTensor.isReal_comm`, `IndexTheory.Real.MaxGradedTensor.isReal_lid`, `IndexTheory.Real.MaxGradedTensor.isReal_rid`. Binary `α ⊗̂ β` (`map`), the graded flip `comm` and the scalar-unit identifications `lid` and `rid` are defined, and all four are Real for Real inputs (`Real.MaxGradedTensor.isReal_map`, `isReal_comm`, `isReal_lid`, `isReal_rid`). Missing: the `n`-fold maps and the insertion maps into a simultaneous triple product.
 :::
 
 :::proposition "spectral_comultiplication_existence" (uses := "graded_spectral_algebra, maximal_graded_tensor_product") (lean := "IndexTheory.KTheory.comul, IndexTheory.KTheory.comul_v, IndexTheory.KTheory.comul_unique, IndexTheory.KTheory.SpectralAlgebra.mem_of_u_v, IndexTheory.Real.isReal_comul") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
@@ -1756,7 +1756,7 @@ Define, by restriction to $`L` and functional calculus at $`Z`, $$`\chi(f)=(F_f|
 *4. Grading and Real structure.* $`U` is even and $`V` is odd. The \*-homomorphisms $`\varepsilon_Q\chi` and $`\chi\varepsilon_{\mathcal S}` agree on $`u,v`, so generation gives equality. In the Real version $`U,V` are fixed by $`\tau_Q`; the complex-linear \*-homomorphisms $`\tau_Q\chi\tau_{\mathcal S}` and $`\chi` likewise agree on $`u,v`. Thus $`\chi` is Real. The isometric ideal inclusion respects both structures, proving these properties for $`\Delta\colon\mathcal S\to J`.
 :::
 
-:::definition "spectral_comultiplication" (uses := "spectral_comultiplication_existence") (parent := "conventions_and_foundations__products_and_asymptotic_constructions") (tags := "lean-partial")
+:::definition "spectral_comultiplication" (uses := "spectral_comultiplication_existence") (lean := "IndexTheory.KTheory.comul, IndexTheory.KTheory.scalarCounit, IndexTheory.Real.isReal_comul, IndexTheory.Real.isReal_scalarCounit") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
 *Comultiplication and counit of the spectral algebra.*
 
 The *comultiplication* of the {bpref "graded_spectral_algebra"}[spectral algebra] is the unique graded \*-homomorphism $$`\Delta\colon\mathcal S\to\mathcal S\hat\otimes_{\max}\mathcal S` of {bpref "spectral_comultiplication_existence"}[Existence and uniqueness of the spectral comultiplication], characterised by $$`\Delta(u)=u\hat\otimes u,\qquad \Delta(v)=v\hat\otimes u+u\hat\otimes v.` The *counit* is evaluation at zero, $$`\epsilon\colon\mathcal S\to\mathbb C,\qquad\epsilon(f)=f(0),` where $`\mathbb C` has trivial grading. Both maps are Real in the {bpref "real_decorator_convention"}[Real version], with conjugation on $`\mathbb C`.
@@ -1767,7 +1767,7 @@ The counit is a graded \*-homomorphism: evaluation preserves the pointwise opera
 >
 > The comultiplication is the map of Datta, Proposition 5.3, cited in {bpref "spectral_comultiplication_existence"}[Existence and uniqueness of the spectral comultiplication]. It is a graded comultiplication, not pullback along ordinary addition on $`\mathbb R^2`: the latter would not even send $`C_0(\mathbb R)` into $`C_0(\mathbb R^2)`, and would ignore the odd Koszul signs.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.KTheory.comul`, `IndexTheory.KTheory.scalarCounit`, `IndexTheory.Real.isReal_comul`. `Δ` (`comul`), its Realness (`isReal_comul`) and the counit `ε = scalarCounit` (as `counit` into `ℂ`) are formalised. Realness of the counit (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) is not stated.
+_Formalised in IndexTheory._ `Δ` (`comul`), its Realness (`isReal_comul`), the counit `ε = scalarCounit` (as `counit` into `ℂ`) and its Realness `isReal_scalarCounit` (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) are formalised.
 :::
 
 :::proposition "spectral_comultiplication_laws" (uses := "spectral_comultiplication, maximal_graded_tensor_product_maps, graded_tensor_product_maps") (lean := "IndexTheory.KTheory.assoc_comp_map_comul_comp_comul, IndexTheory.KTheory.comm_comp_comul, IndexTheory.KTheory.lid_comp_map_counit_comp_comul, IndexTheory.KTheory.rid_comp_map_counit_comp_comul") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
@@ -1872,12 +1872,12 @@ _Partially formalised in IndexTheory:_ `IndexTheory.KTheory.Cb.ofHomFamily`, `In
 Each $`\varphi_t` is contractive ({bpref "murphy_homomorphisms_are_contractive"}[\*-homomorphisms are norm-decreasing (Murphy, Theorems 2.1.7 and 3.1.5)]), so $`t\mapsto\varphi_t(f)` is bounded and continuous, i.e. $`\Phi(f)\in C_b(T,C)`. Since the operations, grading (and Real structure) of $`C_b(T,C)` are pointwise ({bpref "function_algebras_are_graded"}[Function algebras are graded C\*-algebras], item 5), $`\Phi` is a graded (Real) \*-homomorphism; likewise $`\Psi`. For homogeneous $`f,g`, the identity $`\Phi(f)\Psi(g)=(-1)^{\partial f\partial g}\Psi(g)\Phi(f)` holds at every $`t`, so the images graded-commute and $`\Phi\star\Psi` is defined ({bpref "graded_sum_of_homomorphisms"}[Graded sum as convolution with the spectral comultiplication]). The evaluation $`\mathrm{ev}_t\colon C_b(T,C)\to C` is a graded (Real) \*-homomorphism with $`\mathrm{ev}_t\circ\Phi=\varphi_t` and $`\mathrm{ev}_t\circ\Psi=\psi_t`, so by naturality ({bpref "graded_sum_properties"}[Properties of the graded sum], item 1) $`\mathrm{ev}_t\big((\Phi\star\Psi)(f)\big)=(\varphi_t\star\psi_t)(f)` for every $`t`, which is the claim.
 :::
 
-:::lemma_ "graded_sum_with_a_projection" (uses := "graded_sum_of_homomorphisms") (parent := "conventions_and_foundations__products_and_asymptotic_constructions") (tags := "lean-partial")
+:::lemma_ "graded_sum_with_a_projection" (uses := "graded_sum_of_homomorphisms") (lean := "IndexTheory.KTheory.projHom, IndexTheory.KTheory.gradedCommute_projHom, IndexTheory.KTheory.gradedSum_projHom, IndexTheory.Real.isReal_projHom") (parent := "conventions_and_foundations__products_and_asymptotic_constructions")
 *Graded sum with an evaluation-at-zero homomorphism.*
 
 *(both versions)* Let $`C` be a graded C\*-algebra, $`P\in C` an even self-adjoint projection (with $`\tau(P)=P` in the Real version), and $`\psi\colon\mathcal S\to C` a graded (Real) \*-homomorphism with $`P\psi(f)=\psi(f)P` for all $`f`. Then $`\epsilon_P(f)=f(0)P` defines a graded (Real) \*-homomorphism whose image graded-commutes with $`\psi(\mathcal S)`, and $$`(\epsilon_P\star\psi)(f)=P\,\psi(f)\qquad(f\in\mathcal S).`
 
-_Partially formalised in IndexTheory:_ `IndexTheory.KTheory.projHom`, `IndexTheory.KTheory.gradedCommute_projHom`, `IndexTheory.KTheory.gradedSum_projHom`. The plain version is fully formalised: `projHom` is $`\epsilon_P`, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $`(\epsilon_P\star\psi)(f)=P\psi(f)`. The Real version (that $`\epsilon_P` is Real when $`\tau(P)=P`) is not stated anywhere.
+_Formalised in IndexTheory._ The plain version is fully formalised: `projHom` is $`\epsilon_P`, `gradedCommute_projHom` gives the graded commutation and `gradedSum_projHom` gives $`(\epsilon_P\star\psi)(f)=P\psi(f)`. Real version: `isReal_projHom` ($`\epsilon_P` is Real when $`\tau(P)=P`).
 :::
 
 :::proof "graded_sum_with_a_projection" (uses := "graded_sum_of_homomorphisms, graded_sum_existence, graded_spectral_algebra")
@@ -2423,7 +2423,7 @@ Here $`|x|=\langle x,x\rangle^{1/2}` as in {bpref "lance_hilbert_module"}[Inner-
 _Source:_ {ref "bibliography"}[Lance (1995)], Lemma 4.6, printed p. 43 (PDF p. 53).
 :::
 
-:::proposition "lance_direct_sums" (uses := "lance_hilbert_module") (parent := "conventions_and_foundations__further_results") (tags := "external")
+:::proposition "lance_direct_sums" (uses := "lance_hilbert_module") (parent := "conventions_and_foundations__further_results") (tags := "lean-partial, external")
 *Finite direct sums of Hilbert modules (Lance).*
 
 > If $`\{E_i\}` is a finite set of Hilbert $`A`-modules then we can form the direct sum $`\bigoplus E_i`. This is an $`A`-module in the obvious way, and it becomes a Hilbert $`A`-module if we define $`\langle x,y\rangle=\sum_i\langle x_i,y_i\rangle`, where $`x=(x_i)` and $`y=(y_i)`. We write $`E^n` for the direct sum of $`n` copies of a Hilbert $`A`-module $`E`.
@@ -2431,6 +2431,8 @@ _Source:_ {ref "bibliography"}[Lance (1995)], Lemma 4.6, printed p. 43 (PDF p. 5
 Here $`\bigoplus E_i` is the Cartesian product of the (finitely many, indexed) modules $`E_i` ({bpref "lance_hilbert_module"}[Inner-product modules and Hilbert C\*-modules (Lance)]) with coordinatewise addition, scalar multiplication and action $`(x_i)a=(x_ia)`.
 
 _Source:_ {ref "bibliography"}[Lance (1995)], Chapter 1, printed p. 5 (PDF p. 15).
+
+_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.DirectSum`, `IndexTheory.HilbertModules.DirectSum.hinner_def`. The library sets up and uses only the binary direct sum: `E ⊕[A] F` is Mathlib's `WithCStarModule Aᵐᵒᵖ (E × F)`, with `⟨x, y⟩ = ⟨x₁, y₁⟩ + ⟨x₂, y₂⟩` (`DirectSum.hinner_def`). Direct sums of arbitrary finite families, and so `Eⁿ`, are available in Mathlib as `WithCStarModule Aᵐᵒᵖ (Π i, E i)`, a complete `CStarModule` with `⟨x, y⟩ = ∑ᵢ ⟨xᵢ, yᵢ⟩` (`WithCStarModule.pi_inner`), but have no counterpart in the library.
 :::
 
 :::proposition "lance_interior_tensor_inner_product" (uses := "lance_adjointable_and_compact_operators, lance_adjointable_maps_form_c_star_algebra") (parent := "conventions_and_foundations__further_results") (tags := "lean-partial, external")
@@ -2457,7 +2459,7 @@ Here (Lance, p. 4) $`|x|=\langle x,x\rangle^{\frac12}`, so the first inequality 
 _Source:_ {ref "bibliography"}[Lance (1995)], Proposition 1.2, printed p. 9 (PDF p. 19).
 :::
 
-:::lemma_ "lance_tensor_one_homomorphism" (uses := "lance_interior_tensor_product") (parent := "conventions_and_foundations__further_results") (tags := "lean-partial, external")
+:::lemma_ "lance_tensor_one_homomorphism" (uses := "lance_interior_tensor_product") (lean := "IndexTheory.HilbertModules.InteriorTensor.nullSpace_le_comap_map, IndexTheory.HilbertModules.InteriorTensor.map_bounded, IndexTheory.HilbertModules.InteriorTensor.tensorOne, IndexTheory.HilbertModules.InteriorTensor.tensorOneHom, IndexTheory.HilbertModules.InteriorTensor.tensorOne_one") (parent := "conventions_and_foundations__further_results") (tags := "external")
 *Remark: Operators t ⊗ 1 on interior tensor products (Lance).*
 
 > Suppose that $`E` is a Hilbert $`A`-module, $`t\in\mathcal L(E)`, $`F` is a Hilbert $`B`-module and $`\phi\colon A\to\mathcal L(F)` is a \*-homomorphism. The map defined on simple tensors by $`x\otimes y\mapsto tx\otimes y` extends to a linear map $`t\otimes\iota` on $`E\otimes_{\mathrm{alg}}F`. We have $$`\Big\|\sum_itx_i\dot\otimes y_i\Big\|^2\le\|t\|^2\Big\|\sum_ix_i\dot\otimes y_i\Big\|^2\tag{4.6}` \[...\] Thus $`t\otimes\iota` gives rise to a well-defined, bounded map on $`E\otimes_AF`, which extends by continuity to $`E\otimes_\phi F`. This extended map is sometimes denoted by $`t\otimes\iota` and sometimes by $`\phi_*(t)`. It belongs to $`\mathcal L(E\otimes_\phi F)` since it evidently has an adjoint, namely $`t^*\otimes\iota`. The map $`\phi_*\colon t\mapsto\phi_*(t)` is a unital \*-homomorphism from $`\mathcal L(E)` into $`\mathcal L(E\otimes_\phi F)` \[...\].
@@ -2466,7 +2468,7 @@ In this vault $`t\otimes\iota=\phi_*(t)` is written $`t\otimes1`.
 
 _Source:_ {ref "bibliography"}[Lance (1995)], Chapter 4, printed p. 42 (PDF p. 52), paragraph containing (4.6).
 
-_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.InteriorTensor.nullSpace_le_comap_map`, `IndexTheory.HilbertModules.InteriorTensor.map_bounded`, `IndexTheory.HilbertModules.InteriorTensor.tensorOne`, `IndexTheory.HilbertModules.InteriorTensor.tensorOneHom`. The estimate (4.6), adjointability with adjoint `T⋆ ⊗ 1`, and the (graded) \*-homomorphism `T ↦ T ⊗ 1` are formalised. Unitality of `T ↦ T ⊗ 1` (`1 ⊗ 1 = 1`) is not stated.
+_Formalised in IndexTheory._ The estimate (4.6), adjointability with adjoint `T⋆ ⊗ 1`, the (graded) \*-homomorphism `T ↦ T ⊗ 1` and its unitality `tensorOne_one` (`1 ⊗ 1 = 1`, for every `ι`) are formalised.
 :::
 
 :::proposition "lance_compacts_under_interior_tensor" (uses := "lance_tensor_one_homomorphism") (parent := "conventions_and_foundations__further_results") (tags := "external")
@@ -2488,7 +2490,7 @@ Let $`A,B,C` be graded C\*-algebras, with no unitality or countability assumptio
 >
 > Supporting lemma proved here from the vault's universal completion and approximate-unit statements. This supplies an identification of nested completions in addition to the insertion maps; it is not a quotation of a source assertion.
 
-_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTensor.exists_assoc`, `IndexTheory.HilbertModules.MaxGradedTensor.assoc`, `IndexTheory.HilbertModules.MaxGradedTensor.exists_leftComm`, `IndexTheory.HilbertModules.MaxGradedTensor.leftComm`. Lean has no simultaneous `T(A,B,C)`, so `L` and `R` are missing. Only the composite `R⁻¹L` (`assoc : (A ⊗̂ B) ⊗̂ C ≅ A ⊗̂ (B ⊗̂ C)`) and `G` (`leftComm`) are given, as bijective graded homomorphisms whose uniqueness follows from `hom_ext`. Real compatibility of these maps is not formalised.
+_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.MaxGradedTensor.exists_assoc`, `IndexTheory.HilbertModules.MaxGradedTensor.assoc`, `IndexTheory.HilbertModules.MaxGradedTensor.exists_leftComm`, `IndexTheory.HilbertModules.MaxGradedTensor.leftComm`, `IndexTheory.Real.MaxGradedTensor.isReal_assoc`, `IndexTheory.Real.MaxGradedTensor.isReal_leftComm`. Lean has no simultaneous `T(A,B,C)`, so `L` and `R` are missing. Only the composite `R⁻¹L` (`assoc : (A ⊗̂ B) ⊗̂ C ≅ A ⊗̂ (B ⊗̂ C)`) and `G` (`leftComm`) are given, as bijective graded homomorphisms whose uniqueness follows from `hom_ext`; both are Real (`Real.MaxGradedTensor.isReal_assoc`, `isReal_leftComm`).
 :::
 
 :::proof "maximal_graded_tensor_product_associativity" (uses := "maximal_graded_tensor_product_construction, maximal_graded_tensor_product_maps, murphy_quotients_and_approximate_units, murphy_homomorphisms_are_contractive, adjointable_and_compact_operators")

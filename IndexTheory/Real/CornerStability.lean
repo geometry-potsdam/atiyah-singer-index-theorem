@@ -183,6 +183,13 @@ lemma isReal_counitExt {ρ : A →⋆ᵍ D} (hρ : ρ.IsReal) : (counitExt ρ).I
       realConj_spectral]
     rfl
 
+/-- Vault `spectral_comultiplication` (Real version): the counit `ε(f) = f(0)`, `𝒮 → ℂ`, is Real
+for complex conjugation on `ℂ`: `ε(f̄) = conj (ε f)`. -/
+theorem isReal_scalarCounit : (scalarCounit).IsReal := fun f => by
+  change scalarCounit (realConj f) = starRingEnd ℂ (scalarCounit f)
+  rw [scalarCounit_apply, scalarCounit_apply, realConj_spectral, SpectralAlgebra.star_apply]
+  rfl
+
 variable {B : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
   [RealStructure B]
 variable {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]

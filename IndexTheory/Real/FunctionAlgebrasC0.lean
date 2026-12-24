@@ -86,4 +86,12 @@ lemma isReal_C0liftSub {X A' : Type*} [NonUnitalCStarAlgebra X] [Grading X] [Rea
   ZeroAtInftyContinuousMap.ext fun y => GradedSubalgebra.incl_injective <|
     show Ψ (realConj a) y = realConj (Ψ a y) from congrArg (· y) (hr a)
 
+/-- Vault `graded_sum_with_a_projection` (Real version): for an even self-adjoint projection `P`
+with `τ(P) = P`, the homomorphism `ε_P(f) = f(0) P` is Real. -/
+theorem isReal_projHom {P : A} (hPs : star P = P) (hPP : P * P = P) (hPe : IsEven P)
+    (hPr : realConj P = P) : (projHom P hPs hPP hPe).IsReal := fun f => by
+  rw [projHom_apply, projHom_apply, realConj_smul, hPr, realConj_spectral,
+    SpectralAlgebra.star_apply]
+  rfl
+
 end IndexTheory.Real

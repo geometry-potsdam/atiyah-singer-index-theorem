@@ -113,6 +113,7 @@ public import IndexTheory.Real.BottDiracLeftInverse
 public import IndexTheory.Real.BottDiracLeftInverseZero
 public import IndexTheory.Real.BottFamily
 public import IndexTheory.Real.BottMap
+public import IndexTheory.Real.BottMapNaturality
 public import IndexTheory.Real.BottPeriodicity
 public import IndexTheory.Real.CayleyClass
 public import IndexTheory.Real.Cfc
