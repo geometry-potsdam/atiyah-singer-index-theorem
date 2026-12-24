@@ -1540,6 +1540,16 @@
   "real_asserted": false,
   "comment": "`HilbertCompletion A M` is Mathlib's `Completion` of a (possibly incomplete) `CStarModule Aᵐᵒᵖ M`, with the action and inner product extended by continuity. `toCompl` is isometric with dense range. Uniqueness of the extensions is left implicit (density plus continuity, `HilbertCompletion.induction_on`)."
  },
+ "lance_direct_sums": {
+  "status": "partial",
+  "plain": [
+   "IndexTheory.HilbertModules.DirectSum",
+   "IndexTheory.HilbertModules.DirectSum.hinner_def"
+  ],
+  "real": [],
+  "real_asserted": false,
+  "comment": "The library sets up and uses only the binary direct sum: `E ⊕[A] F` is Mathlib's `WithCStarModule Aᵐᵒᵖ (E × F)`, with `⟨x, y⟩ = ⟨x₁, y₁⟩ + ⟨x₂, y₂⟩` (`DirectSum.hinner_def`). Direct sums of arbitrary finite families, and so `Eⁿ`, are available in Mathlib as `WithCStarModule Aᵐᵒᵖ (Π i, E i)`, a complete `CStarModule` with `⟨x, y⟩ = ∑ᵢ ⟨xᵢ, yᵢ⟩` (`WithCStarModule.pi_inner`), but have no counterpart in the library."
+ },
  "lance_hilbert_module": {
   "status": "partial",
   "plain": [

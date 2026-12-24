@@ -2423,7 +2423,7 @@ Here $`|x|=\langle x,x\rangle^{1/2}` as in {bpref "lance_hilbert_module"}[Inner-
 _Source:_ {ref "bibliography"}[Lance (1995)], Lemma 4.6, printed p. 43 (PDF p. 53).
 :::
 
-:::proposition "lance_direct_sums" (uses := "lance_hilbert_module") (parent := "conventions_and_foundations__further_results") (tags := "external")
+:::proposition "lance_direct_sums" (uses := "lance_hilbert_module") (parent := "conventions_and_foundations__further_results") (tags := "lean-partial, external")
 *Finite direct sums of Hilbert modules (Lance).*
 
 > If $`\{E_i\}` is a finite set of Hilbert $`A`-modules then we can form the direct sum $`\bigoplus E_i`. This is an $`A`-module in the obvious way, and it becomes a Hilbert $`A`-module if we define $`\langle x,y\rangle=\sum_i\langle x_i,y_i\rangle`, where $`x=(x_i)` and $`y=(y_i)`. We write $`E^n` for the direct sum of $`n` copies of a Hilbert $`A`-module $`E`.
@@ -2431,6 +2431,8 @@ _Source:_ {ref "bibliography"}[Lance (1995)], Lemma 4.6, printed p. 43 (PDF p. 5
 Here $`\bigoplus E_i` is the Cartesian product of the (finitely many, indexed) modules $`E_i` ({bpref "lance_hilbert_module"}[Inner-product modules and Hilbert C\*-modules (Lance)]) with coordinatewise addition, scalar multiplication and action $`(x_i)a=(x_ia)`.
 
 _Source:_ {ref "bibliography"}[Lance (1995)], Chapter 1, printed p. 5 (PDF p. 15).
+
+_Partially formalised in IndexTheory:_ `IndexTheory.HilbertModules.DirectSum`, `IndexTheory.HilbertModules.DirectSum.hinner_def`. The library sets up and uses only the binary direct sum: `E ⊕[A] F` is Mathlib's `WithCStarModule Aᵐᵒᵖ (E × F)`, with `⟨x, y⟩ = ⟨x₁, y₁⟩ + ⟨x₂, y₂⟩` (`DirectSum.hinner_def`). Direct sums of arbitrary finite families, and so `Eⁿ`, are available in Mathlib as `WithCStarModule Aᵐᵒᵖ (Π i, E i)`, a complete `CStarModule` with `⟨x, y⟩ = ∑ᵢ ⟨xᵢ, yᵢ⟩` (`WithCStarModule.pi_inner`), but have no counterpart in the library.
 :::
 
 :::proposition "lance_interior_tensor_inner_product" (uses := "lance_adjointable_and_compact_operators, lance_adjointable_maps_form_c_star_algebra") (parent := "conventions_and_foundations__further_results") (tags := "lean-partial, external")
