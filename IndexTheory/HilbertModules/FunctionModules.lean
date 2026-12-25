@@ -5,9 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.KTheory.FunctionAlgebrasC0
-public import IndexTheory.KTheory.IntervalModules
-public import IndexTheory.KTheory.Functoriality
+public import IndexTheory.CStarAlgebra.ZeroAtInfty
 public import IndexTheory.HilbertModules.HilbertSpaceTensorIdentities
 public import Mathlib.Topology.PartitionOfUnity
 public import Mathlib.Topology.UrysohnsLemma
@@ -47,20 +45,17 @@ Throughout, `A` is a graded C⋆-algebra, `E` a graded Hilbert `A`-module, `B = 
   `Φ : C →⋆ᵍ 𝒦_B(H ⊗ B)`, as a single homomorphism; `φ_y = C0.evFamily (familyOfHom Φ) y`) and
   the inverse construction `C0.homOfFamily Ψ`, characterized by `Y_H Φ(f) Y_H⁻¹ = M_{Ψ f}`
   (`stdUnitary_conj_familyOfHom`, `familyOfHom_unique`, ...), with the intertwining relation
-  `W_{y₀} (Φ(f) ⊗ 1) = φ_{y₀}(f) W_{y₀}` (`stdEvalUnitary_tensorOne`).
-* Downstream interface: `C0.evalCycleIso` / `C0.evalCycleIsoOfFamily` (the cycle isomorphism
-  `(ev_{y₀})_* (H ⊗ B, Φ) ≅ (H ⊗ A, φ_{y₀})`), `C0.K_map_ev_mk` / `C0.K_map_ev_mk_homOfFamily`
-  (their K-theory forms), and for an arbitrary carrier `E`, `C0.evalCycleIsoModule` /
-  `C0.K_map_ev_mk_module` (`(ev_{y₀})_* (C₀(Y, E), M ∘ Ψ) ≅ (E, ev_{y₀} ∘ Ψ)`).
-* Auxiliary: `gradedHomInv` (inverse of a bijective graded ⋆-homomorphism),
-  `C0.mem_of_forall_smulConst` (density of finite sums `∑ ρ_k x_k` in `C₀(Y, X)`).
+  `W_{y₀} (S ⊗ 1) = T(y₀) W_{y₀}` for `Y_H S Y_H⁻¹ = M_T` (`stdEvalUnitary_tensorOne_of_conj`).
+* The cycle-level statements (`(ev_{y₀})_* (H ⊗ B, Φ) ≅ (H ⊗ A, φ_{y₀})`) are in
+  `KTheory/FunctionModuleCycles.lean`.
+* Auxiliary: `C0.mem_of_forall_smulConst` (density of finite sums `∑ ρ_k x_k` in `C₀(Y, X)`).
 
 ## Deviations
 
 * Plain (complex) versions only; no Real structures.
 * The vault's `C₀(Y, 𝒦_A(E))`-isomorphism is stated as a bijective graded ⋆-homomorphism
-  `famHom` together with an inverse graded ⋆-homomorphism `famInv` (the project has no bundled
-  graded ⋆-isomorphisms); `famHom` is moreover isometric (`norm_famHom`).
+  `famHom` together with an inverse graded ⋆-homomorphism `famInv`, not as a bundled
+  `GradedIso`; `famHom` is moreover isometric (`norm_famHom`).
 * `M_T` is defined more generally for bounded continuous families `T : Y →ᵇ 𝓛_A(E)`
   (`mulOp`); `famHom` is its restriction to `C₀(Y, 𝒦_A(E))`.
 * The family `(φ_y)` of item 3 of `standard_module_over_function_algebra` is packaged as one
@@ -72,8 +67,7 @@ Throughout, `A` is a graded C⋆-algebra, `E` a graded Hilbert `A`-module, `B = 
   `E = A` the generic structure of `C₀(Y, A)` as a Hilbert module over itself
   (`instCStarModuleSelfOp`) is found first (it is the one used by generic code such as
   `H ⊗ᴴ[B] B`). The two structures agree pointwise.
-* The Hilbert-space tensor products are `H ⊗ᴴ[B] B` (`HilbTensor`); the cycle-level statements
-  take `Y : Type` so that `C₀(Y, A)` lives in the universe of `A`.
+* The Hilbert-space tensor products are `H ⊗ᴴ[B] B` (`HilbTensor`).
 -/
 
 open scoped ZeroAtInfty BoundedContinuousFunction RightActions CStarAlgebra Topology ComplexOrder
@@ -144,16 +138,6 @@ section Normed
 
 variable {X X' : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAddCommGroup X']
   [NormedSpace ℂ X']
-
-lemma norm_apply_le {Z : Type*} [NormedAddCommGroup Z] (f : C₀(Y, Z)) (y : Y) : ‖f y‖ ≤ ‖f‖ := by
-  rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
-  exact f.toBCF.norm_coe_le_norm y
-
-lemma norm_le_of_forall {Z : Type*} [NormedAddCommGroup Z] {f : C₀(Y, Z)} {C : ℝ} (hC : 0 ≤ C)
-    (h : ∀ y, ‖f y‖ ≤ C) :
-    ‖f‖ ≤ C := by
-  rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm]
-  exact (BoundedContinuousFunction.norm_le hC).2 h
 
 /-- A function dominated by a multiple of a function in `C₀` tends to zero at infinity. -/
 lemma tendsto_zero_of_norm_le {Z : Type*} [NormedAddCommGroup Z] {g : Y → X'} (f : C₀(Y, Z))
@@ -308,7 +292,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Aᵐᵒᵖ
 /-- The pointwise product `y ↦ f(y) b(y)` of `f ∈ C₀(Y, E)` and `b ∈ C₀(Y, A)`. -/
 def smulOpFun (f : C₀(Y, E)) (b : C₀(Y, A)) : C₀(Y, E) where
   toFun y := f y <• b y
-  continuous_toFun := continuous_smul_op₂.comp (f.continuous.prodMk b.continuous)
+  continuous_toFun :=
+    (IsBoundedBilinearMap.continuous (𝕜 := ℂ) (f := fun p : E × A => p.1 <• p.2)
+      { add_left := fun x₁ x₂ y => smul_op_add x₁ x₂ y
+        smul_left := fun c x y => smul_op_smul_complex c x y
+        add_right := fun x y₁ y₂ => smul_op_add_right x y₁ y₂
+        smul_right := fun c x y => smul_op_smul_complex_right x c y
+        bound := ⟨1, one_pos, fun x y => by rw [one_mul]; exact norm_smul_op_le x y⟩ }).comp
+      (f.continuous.prodMk b.continuous)
   zero_at_infty' := tendsto_zero_of_norm_le f ‖b‖ fun y =>
     (norm_smul_op_le _ _).trans (by
       rw [mul_comm]; exact mul_le_mul_of_nonneg_right (norm_apply_le b y) (norm_nonneg _))
@@ -420,31 +411,6 @@ end Module
 
 end C0
 
-/-! ### Inverses of bijective graded ⋆-homomorphisms -/
-
-/-- The inverse of a bijective graded ⋆-homomorphism, again a graded ⋆-homomorphism. -/
-def gradedHomInv {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C] [NonUnitalCStarAlgebra D]
-    [Grading D] (φ : C →⋆ᵍ D) (hφ : Function.Bijective φ) : D →⋆ᵍ C where
-  toFun := Function.surjInv hφ.2
-  map_smul' c d := hφ.1 (by
-    simp only [MonoidHom.id_apply, map_smul, Function.surjInv_eq hφ.2])
-  map_zero' := hφ.1 (by rw [map_zero, Function.surjInv_eq hφ.2])
-  map_add' d d' := hφ.1 (by rw [map_add, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2,
-    Function.surjInv_eq hφ.2])
-  map_mul' d d' := hφ.1 (by rw [map_mul, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2,
-    Function.surjInv_eq hφ.2])
-  map_star' d := hφ.1 (by rw [map_star, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2])
-  map_grading' d := hφ.1 (by
-    rw [GradedHom.map_grading, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2])
-
-lemma apply_gradedHomInv {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C]
-    [NonUnitalCStarAlgebra D] [Grading D] (φ : C →⋆ᵍ D) (hφ : Function.Bijective φ) (d : D) :
-    φ (gradedHomInv φ hφ d) = d := Function.surjInv_eq hφ.2 d
-
-lemma gradedHomInv_apply {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C]
-    [NonUnitalCStarAlgebra D] [Grading D] (φ : C →⋆ᵍ D) (hφ : Function.Bijective φ) (c : C) :
-    gradedHomInv φ hφ (φ c) = c := hφ.1 (apply_gradedHomInv φ hφ (φ c))
-
 namespace C0
 
 variable {Y : Type*} [TopologicalSpace Y]
@@ -460,7 +426,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Aᵐᵒᵖ
 /-- The function `y ↦ T(y) f(y)` for a bounded continuous family `T` of operators. -/
 def mulOpFun (T : Y →ᵇ 𝓛[A](E)) (f : C₀(Y, E)) : C₀(Y, E) where
   toFun y := T y (f y)
-  continuous_toFun := continuous_apply₂.comp (T.continuous.prodMk f.continuous)
+  continuous_toFun :=
+    (Adjointable.isometry_toCLM.continuous.comp T.continuous).clm_apply f.continuous
   zero_at_infty' := tendsto_zero_of_norm_le f ‖T‖ fun y =>
     ((T y).norm_apply_le (f y)).trans
       (mul_le_mul_of_nonneg_right (T.norm_coe_le_norm y) (norm_nonneg _))
@@ -1008,96 +975,7 @@ theorem stdEvalUnitary_tensorOne_of_conj (y₀ : Y)
     InteriorTensor.unitaryTensor_tensorOne _ _ S (famHom T : 𝓛[C₀(Y, A)](C₀(Y, H ⊗ᴴ[A] A)))
       ((EvenUnitary.conj_eq_iff _).1 h), evalUnitary_tensorOne]
 
-/-- Vault `standard_module_over_function_algebra`, item 3: `W_{y₀} (Φ(f) ⊗ 1) = φ_{y₀}(f) W_{y₀}`
-with `φ_{y₀}(f) = familyOfHom H Φ f y₀`. -/
-theorem stdEvalUnitary_tensorOne (Φ : C →⋆ᵍ 𝒦[C₀(Y, A)](H ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) (y₀ : Y)
-    (f : C) (u : (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)) ⊗_[leftMulHom.comp (ev A y₀)] A) :
-    stdEvalUnitary A H y₀ (InteriorTensor.tensorOne (leftMulHom.comp (ev A y₀))
-        (Φ f : 𝓛[C₀(Y, A)](H ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) u) =
-      (evFamily (familyOfHom H Φ) y₀ f : 𝓛[A](H ⊗ᴴ[A] A)) (stdEvalUnitary A H y₀ u) :=
-  stdEvalUnitary_tensorOne_of_conj H y₀ (stdUnitary_conj_familyOfHom H Φ f) u
-
-/-- `W_{y₀} (Φ(f) ⊗ 1) = Ψ(f)(y₀) W_{y₀}` for `Φ = homOfFamily H Ψ`. -/
-theorem stdEvalUnitary_tensorOne_homOfFamily (Ψ : C →⋆ᵍ C₀(Y, 𝒦[A](H ⊗ᴴ[A] A))) (y₀ : Y)
-    (f : C) (u : (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)) ⊗_[leftMulHom.comp (ev A y₀)] A) :
-    stdEvalUnitary A H y₀ (InteriorTensor.tensorOne (leftMulHom.comp (ev A y₀))
-        (homOfFamily H Ψ f : 𝓛[C₀(Y, A)](H ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) u) =
-      (evFamily Ψ y₀ f : 𝓛[A](H ⊗ᴴ[A] A)) (stdEvalUnitary A H y₀ u) :=
-  stdEvalUnitary_tensorOne_of_conj H y₀ (stdUnitary_conj_homOfFamily H Ψ f) u
-
 end Families
-
-/-! ### Cycles: `(ev_{y₀})_* (H ⊗ B, Φ) ≅ (H ⊗ A, φ_{y₀})` -/
-
-section Cycles
-
-universe u
-
-variable {Y : Type} [TopologicalSpace Y] [T2Space Y] [LocallyCompactSpace Y]
-variable {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]
-variable (H : GHilb ℂ)
-
-/-- Vault `standard_module_over_function_algebra`, item 3, for cycles: the pushforward along
-`ev_{y₀}` of the cycle `(H ⊗ B, Φ)` over `B = C₀(Y, A)` is isomorphic (by `W_{y₀}`) to the cycle
-`(H ⊗ A, φ_{y₀})` of the family `φ = familyOfHom H Φ`. -/
-def evalCycleIso (Φ : 𝒮 →⋆ᵍ 𝒦[C₀(Y, A)](H ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) (y₀ : Y) :
-    ((⟨GHilb.of (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)), Φ⟩ : Cycle C₀(Y, A)).pushforward (ev A y₀)).Iso
-      ⟨GHilb.of (H ⊗ᴴ[A] A), evFamily (familyOfHom H Φ) y₀⟩ where
-  U := stdEvalUnitary A H y₀
-  conj f u := (stdEvalUnitary_tensorOne H Φ y₀ f u).symm
-
-/-- The cycle `(H ⊗ B, Φ)` of a family `Ψ : 𝒮 → C₀(Y, 𝒦_A(H ⊗ A))` (with `Φ = homOfFamily H Ψ`)
-pushes forward along `ev_{y₀}` to `(H ⊗ A, ev_{y₀} ∘ Ψ)`. -/
-def evalCycleIsoOfFamily (Ψ : 𝒮 →⋆ᵍ C₀(Y, 𝒦[A](H ⊗ᴴ[A] A))) (y₀ : Y) :
-    ((⟨GHilb.of (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)), homOfFamily H Ψ⟩ : Cycle C₀(Y, A)).pushforward
-      (ev A y₀)).Iso ⟨GHilb.of (H ⊗ᴴ[A] A), evFamily Ψ y₀⟩ where
-  U := stdEvalUnitary A H y₀
-  conj f u := (stdEvalUnitary_tensorOne_homOfFamily H Ψ y₀ f u).symm
-
-/-- K-theory form of `evalCycleIso`: `(ev_{y₀})_* [H ⊗ B, Φ] = [H ⊗ A, φ_{y₀}]`. -/
-theorem K_map_ev_mk (Φ : 𝒮 →⋆ᵍ 𝒦[C₀(Y, A)](H ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) (y₀ : Y) :
-    K.map (ev A y₀) (K.mk ⟨GHilb.of (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)), Φ⟩) =
-      K.mk ⟨GHilb.of (H ⊗ᴴ[A] A), evFamily (familyOfHom H Φ) y₀⟩ := by
-  rw [K.map_mk]
-  exact K.mk_eq_mk.2 (.of_iso ⟨evalCycleIso H Φ y₀⟩)
-
-/-- K-theory form of `evalCycleIsoOfFamily`:
-`(ev_{y₀})_* [H ⊗ B, homOfFamily H Ψ] = [H ⊗ A, ev_{y₀} ∘ Ψ]`. -/
-theorem K_map_ev_mk_homOfFamily (Ψ : 𝒮 →⋆ᵍ C₀(Y, 𝒦[A](H ⊗ᴴ[A] A))) (y₀ : Y) :
-    K.map (ev A y₀) (K.mk ⟨GHilb.of (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)), homOfFamily H Ψ⟩) =
-      K.mk ⟨GHilb.of (H ⊗ᴴ[A] A), evFamily Ψ y₀⟩ := by
-  rw [K.map_mk]
-  exact K.mk_eq_mk.2 (.of_iso ⟨evalCycleIsoOfFamily H Ψ y₀⟩)
-
-/-- `(ev_{y₀})_* (C₀(Y, E), M ∘ Ψ) ≅ (E, ev_{y₀} ∘ Ψ)` for a family `Ψ : 𝒮 → C₀(Y, 𝒦_A(E))` on an
-arbitrary graded Hilbert `A`-module `E`, by `V_{y₀}` (vault `evaluation_of_continuous_families`,
-`continuous_families_of_compacts`, item 3). -/
-def evalCycleIsoModule (E : GHilb A) (Ψ : 𝒮 →⋆ᵍ C₀(Y, 𝒦[A](E))) (y₀ : Y) :
-    ((⟨GHilb.of C₀(Y, E), famHom.comp Ψ⟩ : Cycle C₀(Y, A)).pushforward (ev A y₀)).Iso
-      ⟨E, evFamily Ψ y₀⟩ where
-  U := evalUnitary E y₀
-  conj f u := (evalUnitary_tensorOne y₀ (Ψ f) u).symm
-
-/-- K-theory form of `evalCycleIsoModule`:
-`(ev_{y₀})_* [C₀(Y, E), M ∘ Ψ] = [E, ev_{y₀} ∘ Ψ]`. -/
-theorem K_map_ev_mk_module (E : GHilb A) (Ψ : 𝒮 →⋆ᵍ C₀(Y, 𝒦[A](E))) (y₀ : Y) :
-    K.map (ev A y₀) (K.mk ⟨GHilb.of C₀(Y, E), famHom.comp Ψ⟩) = K.mk ⟨E, evFamily Ψ y₀⟩ := by
-  rw [K.map_mk]
-  exact K.mk_eq_mk.2 (.of_iso ⟨evalCycleIsoModule E Ψ y₀⟩)
-
-/-- The instances of `C₀(Y, A)` as a Hilbert module over itself used here are those of generic
-code (checked by `with_reducible_and_instances rfl`). -/
-example : (fun (B : Type u) [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-      [Grading B] => Cycle B) C₀(Y, A) = Cycle C₀(Y, A) := by
-  with_reducible_and_instances rfl
-
-example (Φ : 𝒮 →⋆ᵍ 𝒦[C₀(Y, A)](H ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) :
-    (fun (B : Type u) [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-      [Grading B] (Φ : 𝒮 →⋆ᵍ 𝒦[B](H ⊗ᴴ[B] B)) => (⟨GHilb.of (H ⊗ᴴ[B] B), Φ⟩ : Cycle B))
-      C₀(Y, A) Φ = ⟨GHilb.of (H ⊗ᴴ[C₀(Y, A)] C₀(Y, A)), Φ⟩ := by
-  with_reducible_and_instances rfl
-
-end Cycles
 
 end C0
 

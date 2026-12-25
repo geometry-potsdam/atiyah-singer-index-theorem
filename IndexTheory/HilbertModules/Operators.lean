@@ -92,6 +92,11 @@ lemma map_add (t : 𝓛[A](E, F)) (x y : E) : t (x + y) = t x + t y :=
 lemma map_smul (t : 𝓛[A](E, F)) (c : ℂ) (x : E) : t (c • x) = c • t x :=
   hinner_ext_left (A := A) fun z => by simp [hinner_adjoint]
 
+/-- Adjointable maps are complex-linear, so Mathlib's `map_add`, `map_sum`, `map_sub`, … apply. -/
+instance : LinearMapClass 𝓛[A](E, F) ℂ E F where
+  map_add t := t.map_add
+  map_smulₛₗ t := t.map_smul
+
 lemma map_neg (t : 𝓛[A](E, F)) (x : E) : t (-x) = -t x :=
   hinner_ext_left (A := A) fun z => by simp [hinner_adjoint]
 
@@ -187,6 +192,21 @@ def toLinearMapAddHom : 𝓛[A](E, F) →+ (E →ₗ[ℂ] F) where
 instance : Module ℂ 𝓛[A](E, F) :=
   toLinearMap_injective.module ℂ toLinearMapAddHom (fun _ _ => rfl)
 
+/-- Finite sums of adjointable maps are evaluated termwise. -/
+lemma sum_apply {ι : Type*} (s : Finset ι) (t : ι → 𝓛[A](E, F)) (x : E) :
+    (∑ i ∈ s, t i) x = ∑ i ∈ s, t i x :=
+  (congrArg (fun f : E →ₗ[ℂ] F => f x) (map_sum toLinearMapAddHom t s)).trans
+    (LinearMap.sum_apply s (fun i => (t i).toLinearMap) x)
+
+/-! The adjoint of a sum, a multiple, … -/
+
+@[simp] lemma adjoint_zero : (0 : 𝓛[A](E, F)).adjoint = 0 := rfl
+@[simp] lemma adjoint_add (s t : 𝓛[A](E, F)) : (s + t).adjoint = s.adjoint + t.adjoint := rfl
+@[simp] lemma adjoint_neg (t : 𝓛[A](E, F)) : (-t).adjoint = -t.adjoint := rfl
+@[simp] lemma adjoint_sub (s t : 𝓛[A](E, F)) : (s - t).adjoint = s.adjoint - t.adjoint := rfl
+@[simp] lemma adjoint_smul (c : ℂ) (t : 𝓛[A](E, F)) :
+    (c • t).adjoint = star c • t.adjoint := rfl
+
 /-- The adjoint `t ↦ t⋆ : 𝓛(E, F) → 𝓛(F, E)`. -/
 def adj (t : 𝓛[A](E, F)) : 𝓛[A](F, E) := ⟨t.adjoint, t, fun y x => adjoint_hinner t x y⟩
 
@@ -198,6 +218,9 @@ def comp (s : 𝓛[A](F, G)) (t : 𝓛[A](E, F)) : 𝓛[A](E, G) :=
   ⟨s ∘ t, t.adjoint ∘ s.adjoint, fun x z => by simp [hinner_adjoint]⟩
 
 @[simp] lemma comp_apply (s : 𝓛[A](F, G)) (t : 𝓛[A](E, F)) (x : E) : s.comp t x = s (t x) := rfl
+
+@[simp] lemma adjoint_comp (s : 𝓛[A](F, G)) (t : 𝓛[A](E, F)) :
+    (s.comp t).adjoint = t.adjoint ∘ s.adjoint := rfl
 
 variable (A E) in
 /-- The identity. -/
@@ -217,6 +240,9 @@ instance : Star 𝓛[A](E) := ⟨adj⟩
 @[simp] lemma one_apply (x : E) : (1 : 𝓛[A](E)) x = x := rfl
 @[simp] lemma mul_apply (s t : 𝓛[A](E)) (x : E) : (s * t) x = s (t x) := rfl
 @[simp] lemma star_apply (t : 𝓛[A](E)) (x : E) : (star t) x = t.adjoint x := rfl
+@[simp] lemma adjoint_one : (1 : 𝓛[A](E)).adjoint = _root_.id := rfl
+@[simp] lemma adjoint_mul (s t : 𝓛[A](E)) : (s * t).adjoint = t.adjoint ∘ s.adjoint := rfl
+@[simp] lemma adjoint_star (t : 𝓛[A](E)) : (star t).adjoint = t := rfl
 
 instance : Ring 𝓛[A](E) :=
   toLinearMap_injective.ring _ (by ext; rfl) (by ext; rfl) (fun _ _ => by ext; rfl)

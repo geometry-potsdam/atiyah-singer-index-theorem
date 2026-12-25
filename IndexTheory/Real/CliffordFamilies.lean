@@ -64,30 +64,17 @@ lemma KR_mk_sumUnitary {H H' : RGHilb ℂ} {Φ : 𝒮 →⋆ᵍ 𝒦[B](H ⊗ᴴ
           ((Φ' f : 𝒦[B](H' ⊗ᴴ[B] B)) : 𝓛[B](H' ⊗ᴴ[B] B)),
           Adjointable.blockDiag_mem_compacts (Φ f).2 (Φ' f).2⟩) :
     KR.mk (RCycle.hilb (H.sum H') hΨ) = KR.mk (RCycle.hilb H hΦ) + KR.mk (RCycle.hilb H' hΦ') := by
-  refine (KR.mk_eq_mk.2 (.of_iso ⟨⟨InteriorTensor.sumUnitary (scalarHom B B), fun f e => ?_⟩,
+  exact (KR.mk_eq_mk.2 (.of_iso ⟨⟨InteriorTensor.sumUnitary (scalarHom B B),
+    sumUnitary_blockDiag_apply (H := H.toGHilb) (H' := H'.toGHilb) h⟩,
     InteriorTensor.isReal_sumUnitary (scalarHom B B)⟩)).trans (KR.mk_add_mk _ _).symm
-  change ((Φ f : 𝒦[B](H ⊗ᴴ[B] B)) : 𝓛[B](H ⊗ᴴ[B] B)).blockDiag
-      ((Φ' f : 𝒦[B](H' ⊗ᴴ[B] B)) : 𝓛[B](H' ⊗ᴴ[B] B))
-      (InteriorTensor.sumUnitary (scalarHom B B) e) =
-    InteriorTensor.sumUnitary (scalarHom B B)
-      (((Ψ f : 𝒦[B]((H.sum H' : RGHilb ℂ) ⊗ᴴ[B] B)) :
-        𝓛[B]((H.sum H' : RGHilb ℂ) ⊗ᴴ[B] B)) e)
-  rw [h, EvenIsometry.embCompacts_unitary_apply, EvenUnitary.apply_symm_apply,
-    evenUnitary_symm_symm_apply]
 
 /-- A Real separable graded Hilbert space `H` admits a Real even unitary `H ⊕ ℓ̂² ≅ ℓ̂²`. -/
 lemma exists_isReal_sum_stdHilb_unitary (H : Type) [NormedAddCommGroup H] [NormedSpace ℂ H]
     [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H] [GradedHilbertModule ℂ H]
     [TopologicalSpace.SeparableSpace H] [RealHilbertModule ℂ H] :
     ∃ u : EvenUnitary ℂ (H ⊕[ℂ] StdHilb) StdHilb, u.IsReal := by
-  have hone : ∀ x : H, x <• (1 : ℂ) = x := fun x =>
-    hinner_ext (A := ℂ) fun z => by rw [hinner_smul_op_right, mul_one]
-  have hcg : CountablyGenerated ℂ H := by
-    refine ⟨TopologicalSpace.denseSeq H, (TopologicalSpace.denseRange_denseSeq H).mono ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact Submodule.subset_span ⟨(n, 1), hone _⟩
   exact exists_isReal_stabilization (StandardModule.coordinates ℂ)
-    StandardModule.isReal_coordinates hcg.inMultiplier
+    StandardModule.isReal_coordinates (CountablyGenerated.of_separableSpace H).inMultiplier
 
 lemma isReal_unitaryTensorConj {H H' : RGHilb ℂ} {w : EvenUnitary ℂ H H'} (hw : w.IsReal)
     {Φ : 𝒮 →⋆ᵍ 𝒦[B](H ⊗ᴴ[B] B)} (hΦ : Φ.IsReal) :
@@ -134,7 +121,7 @@ theorem rhilbCycle_descent {Z : Type*} [AddCommGroup Z]
   have hR : ∀ φ φ' hφ hφ', RStandardEquiv φ φ' → R φ hφ = R φ' hφ' := by
     rintro _ _ hφ hφ' ⟨χ, hr, rfl, rfl⟩
     exact h2 S (fun s => U.symm.toIsometry.embCompacts.comp (χ.toFun s)) (fun f =>
-      (gradedHom_continuous U.symm.toIsometry.embCompacts).comp
+      (GradedHom.continuous U.symm.toIsometry.embCompacts).comp
         (continuous_induced_rng.2 (χ.continuous_apply f)))
       (fun s => isReal_stdTransport hU (hr s))
   have hSS : TopologicalSpace.SeparableSpace (S.sum S) :=
@@ -150,34 +137,11 @@ theorem rhilbCycle_descent {Z : Type*} [AddCommGroup Z]
     have hΨ : Ψ.IsReal :=
       (isReal_embCompacts (InteriorTensor.isReal_sumUnitary (scalarHom B B)).symm.toIsometry).comp
         (isReal_directSum (isReal_stdTransport hU hφ) (isReal_stdTransport hU hφ'))
-    have hc : ∀ X Y : 𝓛[B](StandardModule B),
-        U.symm.conj ((stdSumUnitary U w).conj (X.blockDiag Y)) =
-          (InteriorTensor.unitaryTensor (scalarHom B B) w).conj
-            ((InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb) (scalarHom B B)).symm.conj
-              ((U.symm.conj X).blockDiag (U.symm.conj Y))) := fun X Y => by
-      rw [stdSumUnitary, EvenUnitary.conj_trans, EvenUnitary.conj_trans,
-        EvenUnitary.conj_symm_conj, tensorSumUnitary, EvenUnitary.conj_trans,
-        sumMap_conj_blockDiag]
-    have e : U.symm.toIsometry.embCompacts.comp
-        ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')) =
-        (InteriorTensor.unitaryTensor (scalarHom B B) w).toIsometry.embCompacts.comp Ψ :=
-      GradedHom.ext fun f => Subtype.ext <|
-        ((EvenUnitary.embCompacts_toIsometry _ _).trans
-          ((congrArg U.symm.conj (EvenUnitary.embCompacts_toIsometry _ _)).trans
-            (hc _ _))).trans
-        ((EvenUnitary.embCompacts_toIsometry _ _).trans
-          (congrArg (InteriorTensor.unitaryTensor (scalarHom B B) w).conj
-            ((EvenUnitary.embCompacts_toIsometry _ _).trans
-              (congrArg (InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb)
-                (scalarHom B B)).symm.conj
-                (congrArg₂ Adjointable.blockDiag
-                  (EvenUnitary.embCompacts_toIsometry _ _)
-                  (EvenUnitary.embCompacts_toIsometry _ _)))))).symm
     have q2 := @h1 (S.sum S) S hSS hS w hw Ψ hΨ
     have q3 := @h3 S S hS hS hSS (U.symm.toIsometry.embCompacts.comp φ)
       (isReal_stdTransport hU hφ) (U.symm.toIsometry.embCompacts.comp φ')
       (isReal_stdTransport hU hφ') Ψ hΨ fun _ => rfl
-    exact (hJ S e _ _).trans (q2.trans q3)
+    exact (hJ S (stdTransport_sumUnitary U w φ φ') _ _).trans (q2.trans q3)
   have hform : ∀ (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H]
       (Φ : 𝒮 →⋆ᵍ 𝒦[B](H ⊗ᴴ[B] B)) (hΦ : Φ.IsReal),
         KR.liftStandardHom R hR (isReal_stdSumUnitary hU hw) hadd
@@ -205,14 +169,9 @@ theorem rhilbCycle_descent {Z : Type*} [AddCommGroup Z]
     have hm : KR.mk (RCycle.hilb (H.sum S) hΨr) =
         KR.mk (RCycle.standard ((isReal_embCompacts hj).comp hΨr)) :=
       KR.mk_eq_mk.2 ((RCycle.EssEmb.refl _).equiv ⟨j, hj, fun _ => rfl⟩)
-    have e : U.symm.toIsometry.comp j =
-        (InteriorTensor.unitaryTensor (scalarHom B B) u).toIsometry :=
-      EvenIsometry.ext fun x => U.symm_apply_apply _
     have ht : U.symm.toIsometry.embCompacts.comp (j.embCompacts.comp Ψ) =
         (InteriorTensor.unitaryTensor (scalarHom B B) u).toIsometry.embCompacts.comp Ψ :=
-      GradedHom.ext fun f =>
-        (DFunLike.congr_fun (EvenIsometry.embCompacts_comp U.symm.toIsometry j) (Ψ f)).symm.trans
-          (congrArg (fun k : EvenIsometry B _ (StdHilb ⊗ᴴ[B] B) => k.embCompacts (Ψ f)) e)
+      U.symm_embCompacts_comp_comp _ Ψ
     rw [hK, hm, KR.liftStandardHom_mk_standard]
     exact (hJ S ht _ _).trans ((@h1 (H.sum S) S hHS hS u hu Ψ hΨr).trans hΨ)
   refine ⟨KR.liftStandardHom R hR (isReal_stdSumUnitary hU hw) hadd, hform, fun κ hκ => ?_⟩
@@ -253,17 +212,11 @@ theorem rcliffFamilyClass_conj {H H' : RGHilb ℂ} {w : EvenUnitary ℂ H H'} (h
     (hΘ' : (cliffFamilyConj (H := H.toGHilb) (H' := H'.toGHilb) w Θ).IsReal) :
     rcliffFamilyClass H' hΘ' = rcliffFamilyClass H hΘ := by
   set U := InteriorTensor.unitaryTensor (scalarHom (cliffCoeffAlg A l) (cliffCoeffAlg A l)) w
-  have key : ∀ f, cliffFamilyCycleHom H'.toGHilb A l (cliffFamilyConj w Θ) f =
-      U.toIsometry.embCompacts (cliffFamilyCycleHom H.toGHilb A l Θ f) := fun f =>
-    (cliffBridge_bijective H'.toGHilb A l).1 (ZeroAtInftyContinuousMap.ext fun x =>
-      (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (cliffFamilyConj w Θ f)) x).trans
-        ((congrArg (cliffConjHom A (InteriorTensor.unitaryTensor (scalarHom A A) w) l)
-          (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ f)) x)).symm.trans
-          (cliffBridge_unitaryTensor w _ x).symm))
   refine (KR.mk_eq_mk.2 (.of_iso ⟨⟨U, fun f e => ?_⟩,
     InteriorTensor.isReal_unitaryTensor _ hw⟩)).symm
   exact (congrArg (fun K : 𝒦[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l) =>
-    (K : 𝓛[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l)) (U e)) (key f)).trans
+    (K : 𝓛[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l)) (U e))
+      (cliffFamilyCycleHom_conj (H := H.toGHilb) (H' := H'.toGHilb) w Θ f)).trans
     (EvenIsometry.embCompacts_apply U.toIsometry _ e)
 
 /-- Real item 2: `[Θ_0]_l = [Θ_1]_l` for a norm-continuous path of Real families. -/
@@ -274,7 +227,7 @@ theorem rcliffFamilyClass_eq_of_homotopy (H : RGHilb ℂ)
     (H := RGHilb.of (H ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l))
     ⟨fun s => cliffFamilyCycleHom H.toGHilb A l (Θ s), fun f =>
       continuous_subtypeVal.comp
-        ((gradedHom_continuous (cliffBridgeInv H.toGHilb A l)).comp (hΘ f))⟩
+        ((GradedHom.continuous (cliffBridgeInv H.toGHilb A l)).comp (hΘ f))⟩
     (fun s => (isReal_cliffBridgeInv H A l).comp (hr s)) rfl rfl _ _)
 
 set_option maxHeartbeats 4000000 in
@@ -284,13 +237,7 @@ theorem rcliffFamilyClass_sum {H H' : RGHilb ℂ} {Θ : CliffFamily H.toGHilb A 
     (hΘ : Θ.IsReal) {Θ' : CliffFamily H'.toGHilb A l} (hΘ' : Θ'.IsReal)
     (hs : (cliffFamilySum (H := H.toGHilb) (H' := H'.toGHilb) Θ Θ').IsReal) :
     rcliffFamilyClass (H.sum H') hs = rcliffFamilyClass H hΘ + rcliffFamilyClass H' hΘ' :=
-  KR_mk_sumUnitary _ _ _ fun f =>
-    (cliffBridge_bijective (H.toGHilb.sum H'.toGHilb) A l).1 (ZeroAtInftyContinuousMap.ext fun x =>
-      (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (cliffFamilySum Θ Θ' f)) x).trans
-        ((congrArg₂ (fun a b => cliffSumHom H.toGHilb H'.toGHilb A l (a, b))
-          (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ f)) x).symm
-          (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ' f)) x).symm).trans
-          (cliffBridge_blockDiag _ _ x).symm))
+  KR_mk_sumUnitary _ _ _ (cliffFamilyCycleHom_sum Θ Θ')
 
 /-- Real item 3: `[0]_l = 0`. -/
 theorem rcliffFamilyClass_zero (H : RGHilb ℂ) :
@@ -356,7 +303,7 @@ theorem rcliffFamilyClass_descent {Z : Type*} [AddCommGroup Z]
         e ▸ (isReal_cliffBridge H' A l).comp (isReal_unitaryTensorConj hw hΦ)
       exact (hJ H' e _ hc).trans (h1 H H' w hw _ _ hc))
     (fun H _ Φ hΦ hr => h2 H (fun s => (cliffBridge H.toGHilb A l).comp (Φ s))
-      (fun f => (gradedHom_continuous (cliffBridge H.toGHilb A l)).comp (hΦ f))
+      (fun f => (GradedHom.continuous (cliffBridge H.toGHilb A l)).comp (hΦ f))
       (fun s => (isReal_cliffBridge H A l).comp (hr s)))
     (fun H H' _ _ _ Φ hΦ Φ' hΦ' Ψ hΨ hΨe => by
       have e : (cliffBridge (H.toGHilb.sum H'.toGHilb) A l).comp Ψ =
@@ -431,14 +378,15 @@ theorem rcliffFamilyClass0_conj {H H' : RGHilb ℂ} {w : EvenUnitary ℂ H H'} (
   refine (KR.mk_eq_mk.2 (.of_iso ⟨⟨U, fun f e => ?_⟩,
     InteriorTensor.isReal_unitaryTensor _ hw⟩)).symm
   exact (congrArg (fun K : 𝒦[A](H' ⊗ᴴ[A] A) => (K : 𝓛[A](H' ⊗ᴴ[A] A)) (U e))
-    (cliffFamilyHom0_conj w Θ f)).trans (EvenIsometry.embCompacts_apply U.toIsometry _ e)
+    (cliffFamilyHom0_conj (H := H.toGHilb) (H' := H'.toGHilb) w Θ f)).trans
+    (EvenIsometry.embCompacts_apply U.toIsometry _ e)
 
 theorem rcliffFamilyClass0_eq_of_homotopy (H : RGHilb ℂ)
     (Θ : unitInterval → CliffFamily H.toGHilb A 0) (hΘ : ∀ f, Continuous fun s => Θ s f)
     (hr : ∀ s, (Θ s).IsReal) : rcliffFamilyClass0 H (hr 0) = rcliffFamilyClass0 H (hr 1) :=
   KR.mk_eq_mk.2 (RCycle.Equiv.of_homFamily (H := RGHilb.of (H ⊗ᴴ[A] A))
     ⟨fun s => cliffFamilyHom0 H.toGHilb A (Θ s), fun f =>
-      continuous_subtypeVal.comp ((gradedHom_continuous
+      continuous_subtypeVal.comp ((GradedHom.continuous
         ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
           ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
             𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0))))).comp (hΘ f))⟩

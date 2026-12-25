@@ -6,6 +6,7 @@ Authors: Rudolf Zeidler
 module
 
 public import IndexTheory.Bott.CliffordFamilies
+public import IndexTheory.Bott.ExteriorSum
 public import IndexTheory.Bott.OscillatorBridge
 public import IndexTheory.Bott.DiracClass
 public import IndexTheory.Bott.DiracBottIdentity
@@ -23,10 +24,9 @@ Vault: `statements/exterior_algebra_of_a_sum.md` (with proof),
 
 ## Main definitions
 
-* `cliffBottSumUnitary k l : Λ_k ⊗ Λ_l ≅ Λ_{k+l}`, the even unitary `𝗃`,
-  `e_I ⊗ e_J ↦ e_I ∧ e_{k+J}` (`cliffBottSumUnitary_tmul`; built from `Exterior.sumMap`).
 * `cliffBottSumTensor A F k l : Λ_k ⊗ (Λ_l ⊗ F) ≅ Λ_{k+l} ⊗ F`, `𝗃_F = (𝗃 ⊗ 1) ∘ 𝖺⁻¹`
-  (the vault's `𝗃_H` for `F = H ⊗ A`).
+  (the vault's `𝗃_H` for `F = H ⊗ A`), for the unitary `𝗃 = extSumUnitary k l` of
+  `Bott/ExteriorSum.lean`.
 * `cliffBottCliffSystem k`: the Clifford system `(c(e_j))_j` on `Λ_k`; its calculus
   `(cliffBottCliffSystem k).cliffHom x` is `g ↦ g(c(x))` (`cliffBottCliffSystem_cliffHom_apply`).
 * `cliffBottLeft A G x = (g ↦ g(c(x)) ⊗ 1)`, `cliffBottRight A G φ = (h ↦ 1 ⊗̂ φ(h))` and their
@@ -42,8 +42,8 @@ Vault: `statements/exterior_algebra_of_a_sum.md` (with proof),
 
 ## Main statements
 
-* Vault `exterior_algebra_of_a_sum`: `cliffBottSumUnitary_conj_cPlus`,
-  `cliffBottSumUnitary_conj_cliffOp` (`𝗃 (c±(x) ⊗ 1 + 1 ⊗̂ c±(y)) 𝗃⁻¹ = c±(x, y)`; `ĉ = c₋`);
+* Vault `exterior_algebra_of_a_sum`: `extSumUnitary_conj_cPlus`,
+  `extSumUnitary_conj_cliffOp` (`𝗃 (c±(x) ⊗ 1 + 1 ⊗̂ c±(y)) 𝗃⁻¹ = c±(x, y)`; `ĉ = c₋`);
   `cliffBottSumTensor_conj_cliffTensor` (the same for `ĉ(·) ⊗ 1` on `Λ ⊗ F`).
 * Item 1: `cliffBottValueAt_mem` (compact values in `𝒦^H_{k+l,A}`), `continuous_cliffBottValueAt`,
   `tendsto_cliffBottValueAt`; `cliffBottFamily` is a `(k+l)`-family by construction.
@@ -65,7 +65,7 @@ Vault: `statements/exterior_algebra_of_a_sum.md` (with proof),
 
 * `k ≥ 0` is allowed everywhere (the vault assumes `k ≥ 1`; nothing changes for `k = 0`).
 * `ℝ^{k+l} = ℝᵏ × ℝˡ`: the family is built on `ℝᵏ × ℝˡ` (`cliffBottProdFamily`) and pulled back
-  along `cliffBottSplitEquiv : ℝ^{k+l} ≃ ℝᵏ × ℝˡ` (inverse `appendVec`).
+  along `splitEquiv : ℝ^{k+l} ≃ ℝᵏ × ℝˡ` (inverse `appendVec`).
 * The universal product map `ρ_{x,y}` on `𝒮 ⊗̂ 𝒮` is not used: the vault's equivalent form
   `ρ_{x,y} Δ = b_x ⋆ t_y` (graded sum, `KTheory/Comultiplication.lean`) is the definition.
   The Clifford calculus `g ↦ g(c(x))` is the calculus of the Clifford system `c(e_j)` of
@@ -102,267 +102,8 @@ universe u
 namespace IndexTheory.Bott
 
 open HilbertModules KTheory KTheory.SpectralAlgebra
-open Analysis.Exterior (V stdVec)
-
-/-! ### The unitary `𝗃 : Λ_k ⊗ Λ_l ≅ Λ_{k+l}` (vault `exterior_algebra_of_a_sum`) -/
-
-section ExtSum
-
-variable {k l : ℕ}
-
-lemma cliffBottTmul_add_left (a a' : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.tmul (a + a') b =
-      Analysis.Exterior.tmul a b + Analysis.Exterior.tmul a' b := by
-  ext ⟨I, J⟩
-  simp only [Analysis.Exterior.tmul_apply, PiLp.add_apply, add_mul]
-
-lemma cliffBottTmul_add_right (a : Analysis.Exterior.Λ k) (b b' : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.tmul a (b + b') =
-      Analysis.Exterior.tmul a b + Analysis.Exterior.tmul a b' := by
-  ext ⟨I, J⟩
-  simp only [Analysis.Exterior.tmul_apply, PiLp.add_apply, mul_add]
-
-lemma cliffBottTmul_smul_left (c : ℂ) (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.tmul (c • a) b = c • Analysis.Exterior.tmul a b := by
-  ext ⟨I, J⟩
-  simp only [Analysis.Exterior.tmul_apply, PiLp.smul_apply, smul_eq_mul, mul_assoc]
-
-lemma cliffBottTmul_smul_right (c : ℂ) (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.tmul a (c • b) = c • Analysis.Exterior.tmul a b := by
-  ext ⟨I, J⟩
-  simp only [Analysis.Exterior.tmul_apply, PiLp.smul_apply, smul_eq_mul]
-  ring
-
-/-- `⟨a ⊗ b, a' ⊗ b'⟩ = ⟨a, a'⟩ ⟨b, b'⟩` in `Λ_k ⊗ Λ_l`. -/
-lemma cliffBottTmul_inner (a a' : Analysis.Exterior.Λ k) (b b' : Analysis.Exterior.Λ l) :
-    inner ℂ (Analysis.Exterior.tmul a b) (Analysis.Exterior.tmul a' b') =
-      inner ℂ a a' * inner ℂ b b' := by
-  simp only [PiLp.inner_apply, Analysis.Exterior.tmul_apply, RCLike.inner_apply,
-    Fintype.sum_prod_type, Finset.sum_mul_sum, map_mul]
-  refine Finset.sum_congr rfl fun I _ => Finset.sum_congr rfl fun J _ => ?_
-  ring
-
-/-- `∑_{I,J} z(I,J) e_I ⊗ e_J = z`. -/
-lemma cliffBottTmul_sum_basisVec (z : Analysis.Exterior.ΛTensor k l) :
-    ∑ p : Finset (Fin k) × Finset (Fin l),
-      z p • Analysis.Exterior.tmul (Analysis.Exterior.basisVec p.1)
-        (Analysis.Exterior.basisVec p.2) = z := by
-  ext q
-  simp only [Analysis.Exterior.tmul_basisVec, WithLp.ofLp_sum, WithLp.ofLp_smul,
-    Finset.sum_apply, Pi.smul_apply, PiLp.single_apply, smul_eq_mul, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-variable (k l) in
-/-- `(a, b) ↦ 𝗃(a ⊗ b)` on `Λ_k × Λ_l`. -/
-def cliffBottSumBilinΛ :
-    Analysis.Exterior.Λ k →ₗ[ℂ] Analysis.Exterior.Λ l →ₗ[ℂ] Analysis.Exterior.Λ (k + l) :=
-  LinearMap.mk₂ ℂ (fun a b => Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b))
-    (fun a a' b => by rw [cliffBottTmul_add_left, map_add])
-    (fun c a b => by rw [cliffBottTmul_smul_left, map_smul])
-    (fun a b b' => by rw [cliffBottTmul_add_right, map_add])
-    (fun c a b => by rw [cliffBottTmul_smul_right, map_smul])
-
-variable (k l) in
-/-- `(a, b) ↦ 𝗃(a ⊗ b)`. -/
-def cliffBottSumBilin : ExtH k →ₗ[ℂ] ExtH l →ₗ[ℂ] ExtH (k + l) :=
-  ((cliffBottSumBilinΛ k l).compl₁₂
-    (ScalarHilb.equiv (HilbGrading.exterior k)).symm.toLinearEquiv.toLinearMap
-    (ScalarHilb.equiv (HilbGrading.exterior l)).symm.toLinearEquiv.toLinearMap).compr₂
-    (ScalarHilb.equiv (HilbGrading.exterior (k + l))).toLinearEquiv.toLinearMap
-
-variable (k l) in
-/-- `𝗃` on the algebraic tensor product `Λ_k ⊗ Λ_l`. -/
-def cliffBottSumLinear : ExtH k ⊗[ℂ] ExtH l →ₗ[ℂ] ExtH (k + l) :=
-  TensorProduct.lift (cliffBottSumBilin k l)
-
-variable (k) in
-/-- The identification `Λ_k = ExtH k` (the identity of the underlying spaces). -/
-abbrev cliffBottExtEquiv : Analysis.Exterior.Λ k ≃ₗᵢ[ℂ] ExtH k :=
-  ScalarHilb.equiv (HilbGrading.exterior k)
-
-/-- The grading of `ExtH n` is `γ_Λ`. -/
-lemma cliffBottGradingOp_eq (n : ℕ) (x : ExtH n) : gradingOp (A := ℂ) x =
-    cliffBottExtEquiv n (Analysis.Exterior.grading n ((cliffBottExtEquiv n).symm x)) := by
-  rw [← exterior_toCLM n]; rfl
-
-lemma cliffBottSumLinear_tmul (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l) :
-    cliffBottSumLinear k l (cliffBottExtEquiv k a ⊗ₜ cliffBottExtEquiv l b) =
-      cliffBottExtEquiv (k + l) (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) := rfl
-
-lemma cliffBottSumLinear_hinner (z w : ExtH k ⊗[ℂ] ExtH l) :
-    ⟪cliffBottSumLinear k l z, cliffBottSumLinear k l w⟫_[ℂ] =
-      InteriorTensor.tinner (scalarHom ℂ (ExtH l)) z w := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => rw [map_add, hinner_add_left, hz, hz', InteriorTensor.tinner_add_left]
-  | tmul a b =>
-    induction w using TensorProduct.inductionOn with
-    | add w w' hw hw' =>
-      rw [map_add, hinner_add_right, hw, hw', InteriorTensor.tinner_add_right]
-    | tmul a' b' =>
-      rw [HilbTensor.tinner_tmul_tmul, smul_eq_mul]
-      have key : ∀ (a a' : Analysis.Exterior.Λ k) (b b' : Analysis.Exterior.Λ l),
-          inner ℂ (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b))
-            (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a' b')) =
-            inner ℂ a a' * inner ℂ b b' := fun a a' b b' => by
-        rw [LinearIsometryEquiv.inner_map_map, cliffBottTmul_inner]
-      exact key a a' b b'
-
-lemma cliffBottSumLinear_rightAct (c : ℂ) (z : ExtH k ⊗[ℂ] ExtH l) :
-    cliffBottSumLinear k l (InteriorTensor.rightAct c z) = cliffBottSumLinear k l z <• c := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => rw [map_add, map_add, hz, hz', map_add, smul_op_add]
-  | tmul a b =>
-    rw [InteriorTensor.rightAct_tmul, ScalarHilb.smul_op_def, ScalarHilb.smul_op_def]
-    have key : ∀ (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l),
-        Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a (c • b)) =
-          c • Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b) := fun a b => by
-      rw [cliffBottTmul_smul_right, map_smul]
-    exact key a b
-
-lemma cliffBottSumLinear_gradingTensor (z : ExtH k ⊗[ℂ] ExtH l) :
-    cliffBottSumLinear k l (InteriorTensor.gradingTensor ℂ ℂ z) =
-      gradingOp (A := ℂ) (cliffBottSumLinear k l z) := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' =>
-    rw [map_add, map_add, hz, hz', map_add]
-    exact ((gradingOp (A := ℂ) (E := ExtH (k + l))).map_add _ _).symm
-  | tmul a b =>
-    rw [InteriorTensor.gradingTensor_tmul]
-    have key : ∀ (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l),
-        Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.grading k a)
-          (Analysis.Exterior.grading l b)) =
-          Analysis.Exterior.grading (k + l)
-            (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) := fun a b => by
-      have h := congrArg (fun T => T (Analysis.Exterior.tmul a b))
-        Analysis.Exterior.sumOp_conj_grading
-      change Analysis.Exterior.sumOpInv k l (Analysis.Exterior.grading (k + l)
-          (Analysis.Exterior.sumOp k l (Analysis.Exterior.tmul a b))) =
-        Analysis.Exterior.opTensorOne (Analysis.Exterior.grading k)
-          (Analysis.Exterior.oneTensorOp (Analysis.Exterior.grading l)
-            (Analysis.Exterior.tmul a b)) at h
-      rw [Analysis.Exterior.oneTensorOp_tmul, Analysis.Exterior.opTensorOne_tmul] at h
-      rw [← h]
-      exact (Analysis.Exterior.sumMap k l).apply_symm_apply _
-    rw [cliffBottGradingOp_eq, cliffBottGradingOp_eq, cliffBottGradingOp_eq]
-    exact key ((cliffBottExtEquiv k).symm a) ((cliffBottExtEquiv l).symm b)
-
-lemma dense_range_cliffBottSumLinear : Dense (Set.range (cliffBottSumLinear k l)) := by
-  have : Set.range (cliffBottSumLinear k l) = Set.univ := by
-    refine Set.eq_univ_of_forall fun z => ?_
-    refine ⟨∑ p : Finset (Fin k) × Finset (Fin l),
-      cliffBottExtEquiv k (((Analysis.Exterior.sumMap k l).symm
-          ((cliffBottExtEquiv (k + l)).symm z) p) • Analysis.Exterior.basisVec p.1) ⊗ₜ
-        cliffBottExtEquiv l (Analysis.Exterior.basisVec p.2), ?_⟩
-    have key : ∀ w : Analysis.Exterior.Λ (k + l), ∑ p : Finset (Fin k) × Finset (Fin l),
-        Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul
-          (((Analysis.Exterior.sumMap k l).symm w p) • Analysis.Exterior.basisVec p.1)
-          (Analysis.Exterior.basisVec p.2)) = w := fun w => by
-      simp_rw [cliffBottTmul_smul_left]
-      rw [← map_sum, cliffBottTmul_sum_basisVec, LinearIsometryEquiv.apply_symm_apply]
-    rw [map_sum]
-    simp only [cliffBottSumLinear_tmul]
-    rw [← map_sum, key, LinearIsometryEquiv.apply_symm_apply]
-  rw [this]
-  exact dense_univ
-
-variable (k l) in
-/-- Vault `exterior_algebra_of_a_sum`: the even unitary `𝗃 : Λ_k ⊗ Λ_l → Λ_{k+l}`,
-`e_I ⊗ e_J ↦ e_I ∧ e_{k+J}` (`cliffBottSumUnitary_tmul`), of graded Hilbert spaces. -/
-def cliffBottSumUnitary : EvenUnitary ℂ (ExtH k ⊗ᴴ[ℂ] ExtH l) (ExtH (k + l)) :=
-  InteriorTensor.unitary (scalarHom ℂ (ExtH l)) (cliffBottSumLinear k l) cliffBottSumLinear_hinner
-    cliffBottSumLinear_rightAct cliffBottSumLinear_gradingTensor dense_range_cliffBottSumLinear
-
-@[simp] lemma cliffBottSumUnitary_tmul (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ l) :
-    cliffBottSumUnitary k l (HilbTensor.tmul ℂ (cliffBottExtEquiv k a) (cliffBottExtEquiv l b)) =
-      cliffBottExtEquiv (k + l) (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) :=
-  InteriorTensor.lift_tmul _ _ _ _ _
-
-lemma cliffBottSumUnitary_tmul' (a : ExtH k) (b : ExtH l) :
-    cliffBottSumUnitary k l (HilbTensor.tmul ℂ a b) =
-      cliffBottExtEquiv (k + l) (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul
-        ((cliffBottExtEquiv k).symm a) ((cliffBottExtEquiv l).symm b))) :=
-  InteriorTensor.lift_tmul _ _ _ _ _
-
-/-- `𝗃 (c₊(x) ⊗ 1 + 1 ⊗̂ c₊(y)) = c₊(x, y) 𝗃` on simple tensors (Mathlib level). -/
-lemma cliffBottSumMap_cPlus (x : V k) (y : V l) (a : Analysis.Exterior.Λ k)
-    (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.cPlus k x a) b) +
-      Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.grading k a)
-        (Analysis.Exterior.cPlus l y b)) =
-      Analysis.Exterior.cPlus (k + l) (Analysis.Exterior.appendVec x y)
-        (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) := by
-  have h := congrArg (fun T => T (Analysis.Exterior.tmul a b))
-    (Analysis.Exterior.sumOp_conj_cPlus x y)
-  change Analysis.Exterior.sumOpInv k l (Analysis.Exterior.cPlus (k + l)
-      (Analysis.Exterior.appendVec x y) (Analysis.Exterior.sumOp k l
-        (Analysis.Exterior.tmul a b))) =
-    Analysis.Exterior.opTensorOne (Analysis.Exterior.cPlus k x) (Analysis.Exterior.tmul a b) +
-      Analysis.Exterior.gradedOneTensorOp (Analysis.Exterior.cPlus l y)
-        (Analysis.Exterior.tmul a b) at h
-  rw [Analysis.Exterior.opTensorOne_tmul, Analysis.Exterior.gradedOneTensorOp_tmul] at h
-  rw [← map_add, ← h]
-  exact (Analysis.Exterior.sumMap k l).apply_symm_apply _
-
-/-- `𝗃 (c₋(x) ⊗ 1 + 1 ⊗̂ c₋(y)) = c₋(x, y) 𝗃` on simple tensors (Mathlib level). -/
-lemma cliffBottSumMap_cMinus (x : V k) (y : V l) (a : Analysis.Exterior.Λ k)
-    (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.cMinus k x a) b) +
-      Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.grading k a)
-        (Analysis.Exterior.cMinus l y b)) =
-      Analysis.Exterior.cMinus (k + l) (Analysis.Exterior.appendVec x y)
-        (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) := by
-  have h := congrArg (fun T => T (Analysis.Exterior.tmul a b))
-    (Analysis.Exterior.sumOp_conj_cMinus x y)
-  change Analysis.Exterior.sumOpInv k l (Analysis.Exterior.cMinus (k + l)
-      (Analysis.Exterior.appendVec x y) (Analysis.Exterior.sumOp k l
-        (Analysis.Exterior.tmul a b))) =
-    Analysis.Exterior.opTensorOne (Analysis.Exterior.cMinus k x) (Analysis.Exterior.tmul a b) +
-      Analysis.Exterior.gradedOneTensorOp (Analysis.Exterior.cMinus l y)
-        (Analysis.Exterior.tmul a b) at h
-  rw [Analysis.Exterior.opTensorOne_tmul, Analysis.Exterior.gradedOneTensorOp_tmul] at h
-  rw [← map_add, ← h]
-  exact (Analysis.Exterior.sumMap k l).apply_symm_apply _
-
-lemma cliffBott_isOdd_toAdjointable_cPlus (n : ℕ) (v : V n) :
-    IsOdd (ScalarHilb.toAdjointable (HilbGrading.exterior n) (Analysis.Exterior.cPlus n v)) := by
-  rw [IsOdd, ScalarHilb.grading_toAdjointable, exterior_toCLM,
-    Analysis.Exterior.grading_mul_cPlus, neg_mul, mul_assoc, Analysis.Exterior.grading_mul_self,
-    mul_one, map_neg]
-
-/-- Vault `exterior_algebra_of_a_sum`: `𝗃 (c₊(x) ⊗ 1 + 1 ⊗̂ c₊(y)) 𝗃⁻¹ = c₊(x, y)`. -/
-theorem cliffBottSumUnitary_conj_cPlus (x : V k) (y : V l) :
-    (cliffBottSumUnitary k l).conj
-        (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l)
-            (ScalarHilb.toAdjointable _ (Analysis.Exterior.cPlus k x)) +
-          HilbTensor.oneTensor ℂ (ExtH k) (ExtH l)
-            (ScalarHilb.toAdjointable _ (Analysis.Exterior.cPlus l y))) =
-      ScalarHilb.toAdjointable _ (Analysis.Exterior.cPlus (k + l)
-        (Analysis.Exterior.appendVec x y)) :=
-  InteriorTensor.conj_eq_of_tmul _ _ fun a b => by
-    rw [Adjointable.add_apply, HilbTensor.tensorOne_tmul,
-      HilbTensor.oneTensor_tmul_of_isOdd ℂ (cliffBott_isOdd_toAdjointable_cPlus l y),
-      EvenUnitary.map_add,
-      cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul',
-          cliffBottGradingOp_eq]
-    exact congrArg (cliffBottExtEquiv (k + l))
-      (cliffBottSumMap_cPlus x y ((cliffBottExtEquiv k).symm a) ((cliffBottExtEquiv l).symm b))
-
-/-- Vault `exterior_algebra_of_a_sum`: `𝗃 (c₋(x) ⊗ 1 + 1 ⊗̂ c₋(y)) 𝗃⁻¹ = c₋(x, y)`, i.e.
-`𝗃 (ĉ(x) ⊗ 1 + 1 ⊗̂ ĉ(y)) 𝗃⁻¹ = ĉ(x, y)`. -/
-theorem cliffBottSumUnitary_conj_cliffOp (x : V k) (y : V l) :
-    (cliffBottSumUnitary k l).conj
-        (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k x) +
-          HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l y)) =
-      cliffOp (k + l) (Analysis.Exterior.appendVec x y) :=
-  InteriorTensor.conj_eq_of_tmul _ _ fun a b => by
-    rw [Adjointable.add_apply, HilbTensor.tensorOne_tmul,
-      HilbTensor.oneTensor_tmul_of_isOdd ℂ (isOdd_cliffOp y), EvenUnitary.map_add,
-      cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul',
-          cliffBottGradingOp_eq]
-    exact congrArg (cliffBottExtEquiv (k + l))
-      (cliffBottSumMap_cMinus x y ((cliffBottExtEquiv k).symm a) ((cliffBottExtEquiv l).symm b))
-
-end ExtSum
+open Analysis.Exterior (V stdVec splitL splitR splitEquiv appendVec_split
+  splitL_appendVec splitR_appendVec splitEquiv_appendVec)
 
 /-! ### `𝗃_F : Λ_k ⊗ (Λ_l ⊗ F) ≅ Λ_{k+l} ⊗ F` (vault `clifford_bott_family`) -/
 
@@ -378,13 +119,13 @@ variable (k l : ℕ)
 (`cliffBottSumTensor_tmul_tmul`). -/
 def cliffBottSumTensor : EvenUnitary A (ExtH k ⊗ᴴ[A] (ExtH l ⊗ᴴ[A] F)) (ExtH (k + l) ⊗ᴴ[A] F) :=
   (HilbTensor.assoc A (ExtH k) (ExtH l) F).symm.trans
-    (InteriorTensor.unitaryTensor (scalarHom A F) (cliffBottSumUnitary k l))
+    (InteriorTensor.unitaryTensor (scalarHom A F) (extSumUnitary k l))
 
 variable {A F k l}
 
 @[simp] lemma cliffBottSumTensor_tmul_tmul (a : ExtH k) (b : ExtH l) (x : F) :
     cliffBottSumTensor A F k l (HilbTensor.tmul A a (HilbTensor.tmul A b x)) =
-      HilbTensor.tmul A (cliffBottSumUnitary k l (HilbTensor.tmul ℂ a b)) x := by
+      HilbTensor.tmul A (extSumUnitary k l (HilbTensor.tmul ℂ a b)) x := by
   rw [cliffBottSumTensor, EvenUnitary.trans_apply, HilbTensor.assoc_symm_tmul_tmul,
     InteriorTensor.unitaryTensor_tmul]
 
@@ -392,7 +133,7 @@ variable {A F k l}
 theorem cliffBottSumTensor_conj_tensorOne (X : 𝓛[ℂ](ExtH k)) :
     (cliffBottSumTensor A F k l).conj (HilbTensor.tensorOne A (ExtH k) (ExtH l ⊗ᴴ[A] F) X) =
       HilbTensor.tensorOne A (ExtH (k + l)) F
-        ((cliffBottSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) X)) := by
+        ((extSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) X)) := by
   rw [cliffBottSumTensor, EvenUnitary.conj_trans,
     EvenUnitary.symm_conj_eq_of_conj_eq _ (HilbTensor.assoc_conj_tensorOne_tensorOne A X),
     HilbTensor.unitaryTensor_conj_tensorOne]
@@ -402,7 +143,7 @@ theorem cliffBottSumTensor_conj_oneTensor_tensorOne (Y : 𝓛[ℂ](ExtH l)) :
     (cliffBottSumTensor A F k l).conj (HilbTensor.oneTensor A (ExtH k) (ExtH l ⊗ᴴ[A] F)
         (HilbTensor.tensorOne A (ExtH l) F Y)) =
       HilbTensor.tensorOne A (ExtH (k + l)) F
-        ((cliffBottSumUnitary k l).conj (HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) Y)) := by
+        ((extSumUnitary k l).conj (HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) Y)) := by
   rw [cliffBottSumTensor, EvenUnitary.conj_trans,
     EvenUnitary.symm_conj_eq_of_conj_eq _ (HilbTensor.assoc_conj_tensorOne_oneTensor A Y),
     HilbTensor.unitaryTensor_conj_tensorOne]
@@ -423,18 +164,18 @@ theorem cliffBottSumTensor_conj_cliffTensor (x : V k) (y : V l) :
         HilbTensor.oneTensor A (ExtH k) (ExtH l ⊗ᴴ[A] F) (cliffTensor A F l y)) =
       cliffTensor A F (k + l) (Analysis.Exterior.appendVec x y) := by
   calc _ = HilbTensor.tensorOne A (ExtH (k + l)) F
-          ((cliffBottSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k
+          ((extSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k
               x))) +
         HilbTensor.tensorOne A (ExtH (k + l)) F
-          ((cliffBottSumUnitary k l).conj (HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l
+          ((extSumUnitary k l).conj (HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l
               y))) :=
         (map_add _ _ _).trans (congrArg₂ (· + ·) (cliffBottSumTensor_conj_tensorOne _)
           (cliffBottSumTensor_conj_oneTensor_tensorOne _))
-    _ = HilbTensor.tensorOne A (ExtH (k + l)) F ((cliffBottSumUnitary k l).conj
+    _ = HilbTensor.tensorOne A (ExtH (k + l)) F ((extSumUnitary k l).conj
           (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k x) +
             HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l y))) := by
         rw [map_add, map_add]
-    _ = _ := congrArg (HilbTensor.tensorOne A (ExtH (k + l)) F) (cliffBottSumUnitary_conj_cliffOp
+    _ = _ := congrArg (HilbTensor.tensorOne A (ExtH (k + l)) F) (extSumUnitary_conj_cliffOp
         x y)
 
 end SumTensor
@@ -557,52 +298,6 @@ end Factors
 
 /-! ### Splitting `ℝ^{k+l} = ℝᵏ × ℝˡ` -/
 
-section Split
-
-variable {k l : ℕ}
-
-/-- The first `k` coordinates `x` of `(x, y) ∈ ℝ^{k+l}`. -/
-def cliffBottSplitL (z : V (k + l)) : V k := WithLp.toLp 2 fun i => z (Fin.castAdd l i)
-
-/-- The last `l` coordinates `y` of `(x, y) ∈ ℝ^{k+l}`. -/
-def cliffBottSplitR (z : V (k + l)) : V l := WithLp.toLp 2 fun j => z (Fin.natAdd k j)
-
-@[simp] lemma cliffBottSplitL_appendVec (x : V k) (y : V l) :
-    cliffBottSplitL (Analysis.Exterior.appendVec x y) = x := by
-  ext i; simp [cliffBottSplitL]
-
-@[simp] lemma cliffBottSplitR_appendVec (x : V k) (y : V l) :
-    cliffBottSplitR (Analysis.Exterior.appendVec x y) = y := by
-  ext i; simp [cliffBottSplitR]
-
-@[simp] lemma appendVec_cliffBottSplit (z : V (k + l)) :
-    Analysis.Exterior.appendVec (cliffBottSplitL z) (cliffBottSplitR z) = z := by
-  ext i
-  refine Fin.addCases (fun a => ?_) (fun b => ?_) i
-  · simp [cliffBottSplitL]
-  · simp [cliffBottSplitR]
-
-variable (k l) in
-/-- `ℝ^{k+l} ≅ ℝᵏ × ℝˡ`, `z ↦ (x, y)`, with inverse `(x, y) ↦ appendVec x y`. -/
-def cliffBottSplitEquiv : V (k + l) ≃L[ℝ] V k × V l :=
-  LinearEquiv.toContinuousLinearEquiv
-    { toFun := fun z => (cliffBottSplitL z, cliffBottSplitR z)
-      invFun := fun p => Analysis.Exterior.appendVec p.1 p.2
-      map_add' := fun z w => Prod.ext (by ext i; simp [cliffBottSplitL]) (by ext i; simp
-          [cliffBottSplitR])
-      map_smul' := fun c z => Prod.ext (by ext i; simp [cliffBottSplitL])
-        (by ext i; simp [cliffBottSplitR])
-      left_inv := appendVec_cliffBottSplit
-      right_inv := fun p => Prod.ext (cliffBottSplitL_appendVec _ _) (cliffBottSplitR_appendVec _
-          _) }
-
-@[simp] lemma cliffBottSplitEquiv_apply (z : V (k + l)) :
-    cliffBottSplitEquiv k l z = (cliffBottSplitL z, cliffBottSplitR z) := rfl
-
-lemma cliffBottSplitEquiv_appendVec (x : V k) (y : V l) :
-    cliffBottSplitEquiv k l (Analysis.Exterior.appendVec x y) = (x, y) := by simp
-
-end Split
 
 /-! ### The Clifford commutant of `Λ_k ⊗ (Λ_l ⊗ F)` -/
 
@@ -713,8 +408,8 @@ theorem cliffBottSumTensor_conj_mem {T : 𝓛[A](ExtH k ⊗ᴴ[A] (ExtH l ⊗ᴴ
     (cliffBottSumTensor A F k l).conj T ∈ cliffCompactsGen A F (k + l) := by
   refine ⟨GradedSubalgebra.map_mem_gradedCommutant (cliffBottSumTensor A F k l).conj ?_ hT.1, ?_⟩
   · rintro _ ⟨v, rfl⟩
-    refine ⟨cliffBottCliffPair A F k l (cliffBottSplitL v, cliffBottSplitR v), ⟨_, rfl⟩, ?_⟩
-    rw [cliffBottCliffPair, cliffBottSumTensor_conj_cliffTensor, appendVec_cliffBottSplit]
+    refine ⟨cliffBottCliffPair A F k l (splitL v, splitR v), ⟨_, rfl⟩, ?_⟩
+    rw [cliffBottCliffPair, cliffBottSumTensor_conj_cliffTensor, appendVec_split]
   · have h := ((cliffBottSumTensor A F k l).toIsometry.embCompacts ⟨T, hT.2⟩).2
     rwa [EvenUnitary.embCompacts_toIsometry] at h
 
@@ -766,12 +461,12 @@ lemma continuous_cliffBottValueAt (Θ : CliffFamily H A l) (f : 𝒮) :
   have hc : ∀ a b, Continuous fun p : V k × V l =>
       cliffBottLeft A (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) p.1 a *
         cliffBottRight A (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (cliffBottFiber Θ p.2) b := fun a b =>
-    ((gradedHom_continuous (HilbTensor.tensorOne A (ExtH k) _)).comp
+    ((GradedHom.continuous (HilbTensor.tensorOne A (ExtH k) _)).comp
       ((continuous_cliffBottCliffHom a).comp continuous_fst)).mul
-    ((gradedHom_continuous (HilbTensor.oneTensor A (ExtH k) _)).comp
-      ((gradedHom_continuous (cliffCompacts H A l).incl).comp
+    ((GradedHom.continuous (HilbTensor.oneTensor A (ExtH k) _)).comp
+      ((GradedHom.continuous (cliffCompacts H A l).incl).comp
         ((Θ b).continuous.comp continuous_snd)))
-  exact (gradedHom_continuous (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj).comp
+  exact (GradedHom.continuous (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj).comp
     (continuous_gradedSum_family (fun p : V k × V l => cliffBottLeft A _ p.1)
       (fun p => cliffBottRight A _ (cliffBottFiber Θ p.2)) (fun p => cliffBottLeft_gradedCommute _
           _) hc f)
@@ -786,7 +481,7 @@ lemma tendsto_cliffBottValueAt (Θ : CliffFamily H A l) (f : 𝒮) :
     rw [← Filter.coprod_cocompact, Filter.coprod, Filter.tendsto_sup]
     refine ⟨Filter.Tendsto.zero_mul_isBoundedUnder_le ?_ ?_,
       Filter.isBoundedUnder_le_mul_tendsto_zero ?_ ?_⟩
-    · have h0 := ((gradedHom_continuous (HilbTensor.tensorOne A (ExtH k)
+    · have h0 := ((GradedHom.continuous (HilbTensor.tensorOne A (ExtH k)
         (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)))).tendsto' 0 0 (map_zero _)).comp
         ((tendsto_cliffBottCliffHom a).comp
           (Filter.tendsto_comap (f := (Prod.fst : V k × V l → V k))))
@@ -797,13 +492,13 @@ lemma tendsto_cliffBottValueAt (Θ : CliffFamily H A l) (f : 𝒮) :
     · exact Filter.isBoundedUnder_of ⟨‖a‖, fun p =>
         NonUnitalStarAlgHom.norm_apply_le (cliffBottLeft A (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A))
           p.1).toNonUnitalStarAlgHom a⟩
-    · have h0 := ((gradedHom_continuous (HilbTensor.oneTensor A (ExtH k)
+    · have h0 := ((GradedHom.continuous (HilbTensor.oneTensor A (ExtH k)
         (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)))).tendsto' 0 0 (map_zero _)).comp
-        (((gradedHom_continuous (cliffCompacts H A l).incl).tendsto' 0 0 (map_zero _)).comp
+        (((GradedHom.continuous (cliffCompacts H A l).incl).tendsto' 0 0 (map_zero _)).comp
           (((Θ b).zero_at_infty').comp
             (Filter.tendsto_comap (f := (Prod.snd : V k × V l → V l)))))
       exact h0
-  exact ((gradedHom_continuous (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj).tendsto' 0 0
+  exact ((GradedHom.continuous (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj).tendsto' 0 0
     (map_zero _)).comp (tendsto_gradedSum_family (fun p : V k × V l => cliffBottLeft A _ p.1)
       (fun p => cliffBottRight A _ (cliffBottFiber Θ p.2)) (fun p => cliffBottLeft_gradedCommute _
           _) hc f)
@@ -823,7 +518,7 @@ variable (k) in
 `(β^k Θ)(f)(x, y) = 𝗃_H ((g ↦ g(c(x)) ⊗ 1) ⋆ (h ↦ 1 ⊗̂ Θ(h)(y)))(f) 𝗃_H⁻¹`
 (`incl_cliffBottFamily_apply`), `(x, y) = appendVec x y ∈ ℝ^{k+l}`. -/
 def cliffBottFamily (Θ : CliffFamily H A l) : CliffFamily H A (k + l) :=
-  (C0.pullbackHomeomorph _ (cliffBottSplitEquiv k l).toHomeomorph).comp (cliffBottProdFamily k Θ)
+  (C0.pullbackHomeomorph _ (splitEquiv k l).toHomeomorph).comp (cliffBottProdFamily k Θ)
 
 /-- The defining formula of the Bott family (vault `clifford_bott_family`). -/
 theorem incl_cliffBottFamily_apply (Θ : CliffFamily H A l) (f : 𝒮) (x : V k) (y : V l) :
@@ -831,14 +526,14 @@ theorem incl_cliffBottFamily_apply (Θ : CliffFamily H A l) (f : 𝒮) (x : V k)
       (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj
         (gradedSum (cliffBottLeft A _ x) (cliffBottRight A _ (cliffBottFiber Θ y))
           (cliffBottLeft_gradedCommute x (cliffBottFiber Θ y)) f) := by
-  change cliffBottValueAt k Θ (cliffBottSplitEquiv k l (Analysis.Exterior.appendVec x y)).1
-    (cliffBottSplitEquiv k l (Analysis.Exterior.appendVec x y)).2 f = _
-  rw [cliffBottSplitEquiv_appendVec]
+  change cliffBottValueAt k Θ (splitEquiv k l (Analysis.Exterior.appendVec x y)).1
+    (splitEquiv k l (Analysis.Exterior.appendVec x y)).2 f = _
+  rw [splitEquiv_appendVec]
   rfl
 
 lemma incl_cliffBottFamily_apply' (Θ : CliffFamily H A l) (f : 𝒮) (z : V (k + l)) :
     (cliffCompacts H A (k + l)).incl (cliffBottFamily k Θ f z) =
-      cliffBottValueAt k Θ (cliffBottSplitL z) (cliffBottSplitR z) f := rfl
+      cliffBottValueAt k Θ (splitL z) (splitR z) f := rfl
 
 end Family
 
@@ -941,8 +636,8 @@ lemma cliffBottSumHom_zero {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G
 theorem cliffBottFamily_zero : cliffBottFamily k (0 : CliffFamily H A l) = 0 := by
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun z => ?_
   apply GradedSubalgebra.incl_injective (S := cliffCompacts H A (k + l))
-  change (cliffBottSumTensor A _ k l).conj (cliffBottSumHom (cliffBottSplitL z)
-      (cliffBottFiber (0 : CliffFamily H A l) (cliffBottSplitR z)) f) = (cliffCompacts H A (k +
+  change (cliffBottSumTensor A _ k l).conj (cliffBottSumHom (splitL z)
+      (cliffBottFiber (0 : CliffFamily H A l) (splitR z)) f) = (cliffCompacts H A (k +
           l)).incl 0
   rw [cliffBottSumHom_zero _ _ fun g => (map_zero (cliffCompacts H A l).incl :)]
   exact (map_zero _).trans (map_zero _).symm
@@ -954,24 +649,24 @@ theorem cliffBottFamily_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A l)
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun z => ?_
   apply GradedSubalgebra.incl_injective (S := cliffCompacts H' A (k + l))
   set U := InteriorTensor.unitaryTensor (scalarHom A A) w
-  have hfib : cliffBottFiber (cliffFamilyConj w Θ) (cliffBottSplitR z) =
-      (HilbTensor.moduleUnitary A (ExtH l) U).conj.comp (cliffBottFiber Θ (cliffBottSplitR z)) :=
-    GradedHom.ext fun g => incl_cliffFamilyConj_apply w Θ g (cliffBottSplitR z)
+  have hfib : cliffBottFiber (cliffFamilyConj w Θ) (splitR z) =
+      (HilbTensor.moduleUnitary A (ExtH l) U).conj.comp (cliffBottFiber Θ (splitR z)) :=
+    GradedHom.ext fun g => incl_cliffFamilyConj_apply w Θ g (splitR z)
   have h1 := incl_cliffFamilyConj_apply w (cliffBottFamily k Θ) f z
   have h2 := DFunLike.congr_fun (cliffBottSumHom_conj (HilbTensor.moduleUnitary A (ExtH l) U)
-    (cliffBottSplitL z) (cliffBottFiber Θ (cliffBottSplitR z))) f
+    (splitL z) (cliffBottFiber Θ (splitR z))) f
   rw [h1]
-  change (cliffBottSumTensor A _ k l).conj (cliffBottSumHom (cliffBottSplitL z)
-      (cliffBottFiber (cliffFamilyConj w Θ) (cliffBottSplitR z)) f) =
+  change (cliffBottSumTensor A _ k l).conj (cliffBottSumHom (splitL z)
+      (cliffBottFiber (cliffFamilyConj w Θ) (splitR z)) f) =
     (HilbTensor.moduleUnitary A (ExtH (k + l)) U).conj ((cliffBottSumTensor A _ k l).conj
-      (cliffBottSumHom (cliffBottSplitL z) (cliffBottFiber Θ (cliffBottSplitR z)) f))
-  have h3 : cliffBottSumHom (cliffBottSplitL z)
-      (cliffBottFiber (cliffFamilyConj w Θ) (cliffBottSplitR z)) f =
+      (cliffBottSumHom (splitL z) (cliffBottFiber Θ (splitR z)) f))
+  have h3 : cliffBottSumHom (splitL z)
+      (cliffBottFiber (cliffFamilyConj w Θ) (splitR z)) f =
       (HilbTensor.moduleUnitary A (ExtH k) (HilbTensor.moduleUnitary A (ExtH l) U)).conj
-        (cliffBottSumHom (cliffBottSplitL z) (cliffBottFiber Θ (cliffBottSplitR z)) f) :=
-    (congrArg (fun φ => cliffBottSumHom (cliffBottSplitL z) φ f) hfib).trans h2.symm
-  have h4 := evenUnitary_conj_conj_of_comm _ _ _ _ (cliffBottSumTensor_moduleUnitary
-    (k := k) (l := l) U) (cliffBottSumHom (cliffBottSplitL z) (cliffBottFiber Θ (cliffBottSplitR
+        (cliffBottSumHom (splitL z) (cliffBottFiber Θ (splitR z)) f) :=
+    (congrArg (fun φ => cliffBottSumHom (splitL z) φ f) hfib).trans h2.symm
+  have h4 := EvenUnitary.conj_conj_of_comm _ _ _ _ (cliffBottSumTensor_moduleUnitary
+    (k := k) (l := l) U) (cliffBottSumHom (splitL z) (cliffBottFiber Θ (splitR
         z)) f)
   exact (congrArg (cliffBottSumTensor A _ k l).conj h3).trans h4
 
@@ -1011,7 +706,7 @@ def cliffBottLeftCb (H : GHilb ℂ) (A : Type u) [NonUnitalCStarAlgebra A] [Part
     [StarOrderedRing A] [Grading A] (l : ℕ) :
     𝒮 →⋆ᵍ (V k × V l →ᵇ 𝓛[A](ExtH k ⊗ᴴ[A] (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)))) :=
   Cb.ofHomFamily (fun p : V k × V l => cliffBottLeft A (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) p.1)
-    fun a => (gradedHom_continuous (HilbTensor.tensorOne A (ExtH k) _)).comp
+    fun a => (GradedHom.continuous (HilbTensor.tensorOne A (ExtH k) _)).comp
       ((continuous_cliffBottCliffHom a).comp continuous_fst)
 
 variable (k) in
@@ -1020,8 +715,8 @@ def cliffBottRightCb (Θ : CliffFamily H A l) :
     𝒮 →⋆ᵍ (V k × V l →ᵇ 𝓛[A](ExtH k ⊗ᴴ[A] (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)))) :=
   Cb.ofHomFamily (fun p : V k × V l =>
       cliffBottRight A (ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (cliffBottFiber Θ p.2))
-    fun b => (gradedHom_continuous (HilbTensor.oneTensor A (ExtH k) _)).comp
-      ((gradedHom_continuous (cliffCompacts H A l).incl).comp ((Θ b).continuous.comp
+    fun b => (GradedHom.continuous (HilbTensor.oneTensor A (ExtH k) _)).comp
+      ((GradedHom.continuous (cliffCompacts H A l).incl).comp ((Θ b).continuous.comp
           continuous_snd))
 
 lemma cliffBottCb_gradedCommute (Θ : CliffFamily H A l) :
@@ -1047,14 +742,14 @@ lemma dist_cliffBottFamily_le (Θ Θ' : CliffFamily H A l) (f : 𝒮) :
   refine (BoundedContinuousFunction.dist_le dist_nonneg).2 fun z => ?_
   have e : ∀ Θ₀ : CliffFamily H A l,
       gradedSum (cliffBottLeftCb k H A l) (cliffBottRightCb k Θ₀)
-        (cliffBottCb_gradedCommute Θ₀) f (cliffBottSplitL z, cliffBottSplitR z) =
-      cliffBottSumHom (cliffBottSplitL z) (cliffBottFiber Θ₀ (cliffBottSplitR z)) f := fun Θ₀ =>
+        (cliffBottCb_gradedCommute Θ₀) f (splitL z, splitR z) =
+      cliffBottSumHom (splitL z) (cliffBottFiber Θ₀ (splitR z)) f := fun Θ₀ =>
     Cb.gradedSum_ofHomFamily_apply _ _ (fun _ => cliffBottLeft_gradedCommute _ _) f _
   change dist (cliffBottFamily k Θ f z) (cliffBottFamily k Θ' f z) ≤ _
   refine (cliffBott_dist_carrier (cliffCompacts H A (k + l)) _ _).le.trans ?_
   refine (cliffBott_dist_gradedHom_le (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj
-    (cliffBottSumHom (cliffBottSplitL z) (cliffBottFiber Θ (cliffBottSplitR z)) f)
-    (cliffBottSumHom (cliffBottSplitL z) (cliffBottFiber Θ' (cliffBottSplitR z)) f)).trans ?_
+    (cliffBottSumHom (splitL z) (cliffBottFiber Θ (splitR z)) f)
+    (cliffBottSumHom (splitL z) (cliffBottFiber Θ' (splitR z)) f)).trans ?_
   exact (le_of_eq (congrArg₂ dist (e Θ) (e Θ')).symm).trans
     (BoundedContinuousFunction.dist_coe_le_dist _)
 
@@ -1193,11 +888,11 @@ theorem cliffBottFamily_sum (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) 
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun z => ?_
   apply GradedSubalgebra.incl_injective (S := cliffCompacts (H.sum H') A (k + l))
   obtain ⟨x, y, rfl⟩ : ∃ x y, z = Analysis.Exterior.appendVec x y :=
-    ⟨_, _, (appendVec_cliffBottSplit z).symm⟩
+    ⟨_, _, (appendVec_split z).symm⟩
   have hφ : ∀ g, (cliffSumUnitary H H' A l).conj (cliffBottFiber (cliffFamilySum Θ Θ') y g) =
       (cliffBottFiber Θ y g).blockDiag (cliffBottFiber Θ' y g) := fun g =>
     (congrArg (cliffSumUnitary H H' A l).conj (incl_cliffFamilySum_apply Θ Θ' g y)).trans
-      (evenUnitary_conj_symm_conj _ _)
+      (EvenUnitary.conj_conj_symm _ _)
   have hS := cliffBottSumHom_blockDiag (k := k) (cliffSumUnitary H H' A l) x
     (cliffBottFiber (cliffFamilySum Θ Θ') y) (cliffBottFiber Θ y) (cliffBottFiber Θ' y) hφ f
   have hS' := EvenUnitary.symm_conj_eq_of_conj_eq _ hS
@@ -1206,7 +901,7 @@ theorem cliffBottFamily_sum (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) 
       (cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).sumMap (cliffBottSumTensor A (H' ⊗ᴴ[A] A) k l)
         (tensorSumUnitary' (ExtH k) (cliffSumUnitary H H' A l) e) :=
     cliffBottSumTensor_sum (k := k) (l := l) (InteriorTensor.sumUnitary (scalarHom A A))
-  have h4 := evenUnitary_conj_conj_of_comm
+  have h4 := EvenUnitary.conj_conj_of_comm
     (tensorSumUnitary' (ExtH k) (cliffSumUnitary H H' A l)).symm
     (cliffBottSumTensor A ((H.sum H' : GHilb ℂ) ⊗ᴴ[A] A) k l)
     ((cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).sumMap (cliffBottSumTensor A (H' ⊗ᴴ[A] A) k l))
@@ -1290,6 +985,8 @@ theorem cliffBottHom_unique (J : K (cliffCoeffAlg A l) →+ K (cliffCoeffAlg A (
 
 /-! #### The case `l = 0`: `β^n_{0,A} : K(A) → K(𝒞_n ⊗̂ A)` -/
 
+set_option synthInstance.maxHeartbeats 40000 in
+-- the search for `AddZero (K (cliffCoeffAlg A (k + 0)))` in the statement is slow
 variable (k A) in
 /-- Vault `clifford_bott_family_properties`, item 2, for `l = 0` with the class `[Θ]_0 ∈ K(A)`:
 a unique group homomorphism `β^k_{0,A} : K(A) → K(𝒞_k ⊗̂ A)` with
@@ -1340,20 +1037,20 @@ lemma cliffBott_norm_sq_appendVec (x : V k) (y : V l) :
 variable (k) in
 /-- `1 ⊕ r ∈ O(k + l)` for `r ∈ O(l)`: `(x, y) ↦ (x, r y)`. -/
 def cliffBottOplus (r : V l ≃ₗᵢ[ℝ] V l) : V (k + l) ≃ₗᵢ[ℝ] V (k + l) where
-  toLinearEquiv := ((cliffBottSplitEquiv k l).toLinearEquiv.trans
+  toLinearEquiv := ((splitEquiv k l).toLinearEquiv.trans
     ((LinearEquiv.refl ℝ (V k)).prodCongr r.toLinearEquiv)).trans
-    (cliffBottSplitEquiv k l).symm.toLinearEquiv
+    (splitEquiv k l).symm.toLinearEquiv
   norm_map' z := by
-    change ‖Analysis.Exterior.appendVec (cliffBottSplitL z) (r (cliffBottSplitR z))‖ = ‖z‖
+    change ‖Analysis.Exterior.appendVec (splitL z) (r (splitR z))‖ = ‖z‖
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), cliffBott_norm_sq_appendVec, r.norm_map,
-      ← cliffBott_norm_sq_appendVec, appendVec_cliffBottSplit]
+      ← cliffBott_norm_sq_appendVec, appendVec_split]
 
 @[simp] lemma cliffBottOplus_appendVec (r : V l ≃ₗᵢ[ℝ] V l) (x : V k) (y : V l) :
     cliffBottOplus k r (Analysis.Exterior.appendVec x y) =
       Analysis.Exterior.appendVec x (r y) := by
-  change Analysis.Exterior.appendVec (cliffBottSplitL (Analysis.Exterior.appendVec x y))
-    (r (cliffBottSplitR (Analysis.Exterior.appendVec x y))) = _
-  rw [cliffBottSplitL_appendVec, cliffBottSplitR_appendVec]
+  change Analysis.Exterior.appendVec (splitL (Analysis.Exterior.appendVec x y))
+    (r (splitR (Analysis.Exterior.appendVec x y))) = _
+  rw [splitL_appendVec, splitR_appendVec]
 
 @[simp] lemma cliffBottOplus_symm_appendVec (r : V l ≃ₗᵢ[ℝ] V l) (x : V k) (y : V l) :
     (cliffBottOplus k r).symm (Analysis.Exterior.appendVec x y) =
@@ -1365,7 +1062,7 @@ def cliffBottOplus (r : V l ≃ₗᵢ[ℝ] V l) : V (k + l) ≃ₗᵢ[ℝ] V (k 
 lemma cliffBottTensor_ext {S T : Analysis.Exterior.ΛTensor k l →L[ℂ] Analysis.Exterior.ΛTensor k l}
     (h : ∀ a b, S (Analysis.Exterior.tmul a b) = T (Analysis.Exterior.tmul a b)) : S = T := by
   ext1 z
-  rw [← cliffBottTmul_sum_basisVec z, map_sum, map_sum]
+  rw [← exteriorTmul_sum_basisVec z, map_sum, map_sum]
   simp only [map_smul, h]
 
 /-- An operator intertwining `ε(v)` with `ε(g v)` and fixing the vacuum `e_∅` is `Λ(g)`. -/
@@ -1430,7 +1127,7 @@ def cliffBottOplusOp (r : V l ≃ₗᵢ[ℝ] V l) :
 theorem extMapOp_cliffBottOplus (r : V l ≃ₗᵢ[ℝ] V l) :
     Analysis.Exterior.extMapOp (cliffBottOplus k r) = cliffBottOplusOp k r := by
   refine (cliffBott_eq_extMapOp _ _ (fun v => ?_) ?_).symm
-  · rw [← appendVec_cliffBottSplit v, cliffBottOplus_appendVec]
+  · rw [← appendVec_split v, cliffBottOplus_appendVec]
     have hP : ∀ (x : V k) (y : V l) (z : Analysis.Exterior.ΛTensor k l),
         Analysis.Exterior.eps (k + l) (Analysis.Exterior.appendVec x y)
             (Analysis.Exterior.sumMap k l z) =
@@ -1447,16 +1144,16 @@ theorem extMapOp_cliffBottOplus (r : V l ≃ₗᵢ[ℝ] V l) :
     obtain ⟨z, rfl⟩ := (Analysis.Exterior.sumMap k l).surjective w
     change Analysis.Exterior.sumMap k l (Analysis.Exterior.oneTensorOp
         (Analysis.Exterior.extMapOp r) ((Analysis.Exterior.sumMap k l).symm
-          (Analysis.Exterior.eps (k + l) (Analysis.Exterior.appendVec (cliffBottSplitL v)
-            (cliffBottSplitR v)) (Analysis.Exterior.sumMap k l z)))) =
-      Analysis.Exterior.eps (k + l) (Analysis.Exterior.appendVec (cliffBottSplitL v)
-        (r (cliffBottSplitR v))) (Analysis.Exterior.sumMap k l (Analysis.Exterior.oneTensorOp
+          (Analysis.Exterior.eps (k + l) (Analysis.Exterior.appendVec (splitL v)
+            (splitR v)) (Analysis.Exterior.sumMap k l z)))) =
+      Analysis.Exterior.eps (k + l) (Analysis.Exterior.appendVec (splitL v)
+        (r (splitR v))) (Analysis.Exterior.sumMap k l (Analysis.Exterior.oneTensorOp
           (Analysis.Exterior.extMapOp r) ((Analysis.Exterior.sumMap k l).symm
             (Analysis.Exterior.sumMap k l z))))
     rw [hP, LinearIsometryEquiv.symm_apply_apply, LinearIsometryEquiv.symm_apply_apply, hP]
     exact congrArg (Analysis.Exterior.sumMap k l)
-      (congrArg (fun T => T z) (cliffBott_oneTensorOp_comm r (cliffBottSplitL v)
-        (cliffBottSplitR v)))
+      (congrArg (fun T => T z) (cliffBott_oneTensorOp_comm r (splitL v)
+        (splitR v)))
   · have h0 : Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul
         (Analysis.Exterior.basisVec ∅) (Analysis.Exterior.basisVec ∅)) =
         Analysis.Exterior.basisVec ∅ := by
@@ -1497,10 +1194,10 @@ section Orthogonal
 variable {k l : ℕ}
 
 /-- `𝗃 (a ⊗ Λ(r) b) = Λ(1 ⊕ r) 𝗃(a ⊗ b)`. -/
-lemma cliffBottSumUnitary_extUnitary (r : V l ≃ₗᵢ[ℝ] V l) (a : ExtH k) (b : ExtH l) :
-    cliffBottSumUnitary k l (HilbTensor.tmul ℂ a (extUnitary r b)) =
-      extUnitary (cliffBottOplus k r) (cliffBottSumUnitary k l (HilbTensor.tmul ℂ a b)) := by
-  rw [cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul']
+lemma extSumUnitary_extUnitary (r : V l ≃ₗᵢ[ℝ] V l) (a : ExtH k) (b : ExtH l) :
+    extSumUnitary k l (HilbTensor.tmul ℂ a (extUnitary r b)) =
+      extUnitary (cliffBottOplus k r) (extSumUnitary k l (HilbTensor.tmul ℂ a b)) := by
+  rw [extSumUnitary_tmul', extSumUnitary_tmul']
   exact congrArg (cliffBottExtEquiv (k + l))
     (extMap_cliffBottOplus_sumMap r ((cliffBottExtEquiv k).symm a)
       ((cliffBottExtEquiv l).symm b)).symm
@@ -1527,7 +1224,7 @@ lemma cliffBottSumTensor_extTensor (r : V l ≃ₗᵢ[ℝ] V l) (u : ExtH k ⊗�
         extTensor A F (cliffBottOplus k r)
           (cliffBottSumTensor A F k l (HilbTensor.tmul A a (HilbTensor.tmul A b x)))
       rw [HilbTensor.moduleUnitary_tmul, extTensor_tmul, cliffBottSumTensor_tmul_tmul,
-        cliffBottSumTensor_tmul_tmul, extTensor_tmul, cliffBottSumUnitary_extUnitary]) u
+        cliffBottSumTensor_tmul_tmul, extTensor_tmul, extSumUnitary_extUnitary]) u
 
 variable {H : GHilb ℂ}
 
@@ -1539,7 +1236,7 @@ theorem cliffBottFamily_cliffFamilyRho (r : V l ≃ₗᵢ[ℝ] V l) (Θ : CliffF
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun z => ?_
   apply GradedSubalgebra.incl_injective (S := cliffCompacts H A (k + l))
   obtain ⟨x, y, rfl⟩ : ∃ x y, z = Analysis.Exterior.appendVec x y :=
-    ⟨_, _, (appendVec_cliffBottSplit z).symm⟩
+    ⟨_, _, (appendVec_split z).symm⟩
   have hfib : cliffBottFiber (cliffFamilyRho r Θ) y =
       (extTensor A (H ⊗ᴴ[A] A) r).conj.comp (cliffBottFiber Θ (r.symm y)) :=
     GradedHom.ext fun g => incl_cliffFamilyRho_apply r Θ g y
@@ -1549,7 +1246,7 @@ theorem cliffBottFamily_cliffFamilyRho (r : V l ≃ₗᵢ[ℝ] V l) (Θ : CliffF
       (HilbTensor.moduleUnitary A (ExtH k) (extTensor A (H ⊗ᴴ[A] A) r)).conj
         (cliffBottSumHom x (cliffBottFiber Θ (r.symm y)) f) :=
     (congrArg (fun φ => cliffBottSumHom x φ f) hfib).trans h2.symm
-  have h4 := evenUnitary_conj_conj_of_comm _ _ _ _ (cliffBottSumTensor_extTensor
+  have h4 := EvenUnitary.conj_conj_of_comm _ _ _ _ (cliffBottSumTensor_extTensor
     (k := k) (l := l) (F := H ⊗ᴴ[A] A) r) (cliffBottSumHom x (cliffBottFiber Θ (r.symm y)) f)
   have h5 : (cliffBottOplus k r).symm (Analysis.Exterior.appendVec x y) =
       Analysis.Exterior.appendVec x (r.symm y) := cliffBottOplus_symm_appendVec r x y
@@ -1620,7 +1317,7 @@ lemma cliffBott_V_zero_eq (a b : V 0) : a = b := by
   ext i
   exact i.elim0
 
-lemma cliffBottSplitL_zero (z : V (k + 0)) : cliffBottSplitL z = z := by
+lemma splitL_zero (z : V (k + 0)) : splitL z = z := by
   ext i
   rfl
 
@@ -1706,10 +1403,10 @@ theorem extMapOp_eq_cliffBottLeftOp (g : V k ≃ₗᵢ[ℝ] V k) :
     rw [LinearIsometryEquiv.symm_apply_apply, Analysis.Exterior.opTensorOne_tmul, he]
 
 /-- `𝗃 (Λ(g) a ⊗ b) = Λ(g) 𝗃(a ⊗ b)` for `l = 0`. -/
-lemma cliffBottSumUnitary_extUnitary_left (g : V k ≃ₗᵢ[ℝ] V k) (a : ExtH k) (b : ExtH 0) :
-    cliffBottSumUnitary k 0 (HilbTensor.tmul ℂ (extUnitary g a) b) =
-      extUnitary (m := k + 0) g (cliffBottSumUnitary k 0 (HilbTensor.tmul ℂ a b)) := by
-  rw [cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul']
+lemma extSumUnitary_extUnitary_left (g : V k ≃ₗᵢ[ℝ] V k) (a : ExtH k) (b : ExtH 0) :
+    extSumUnitary k 0 (HilbTensor.tmul ℂ (extUnitary g a) b) =
+      extUnitary (m := k + 0) g (extSumUnitary k 0 (HilbTensor.tmul ℂ a b)) := by
+  rw [extSumUnitary_tmul', extSumUnitary_tmul']
   have h := congrArg (fun T => T (Analysis.Exterior.sumMap k 0 (Analysis.Exterior.tmul
     ((cliffBottExtEquiv k).symm a) ((cliffBottExtEquiv 0).symm b))))
     (extMapOp_eq_cliffBottLeftOp g)
@@ -1742,7 +1439,7 @@ lemma cliffBottSumTensor_extTensor_left (g : V k ≃ₗᵢ[ℝ] V k)
         extTensor (m := k + 0) A F g
           (cliffBottSumTensor A F k 0 (HilbTensor.tmul A a (HilbTensor.tmul A b x)))
       rw [extTensor_tmul, cliffBottSumTensor_tmul_tmul, cliffBottSumTensor_tmul_tmul,
-        extTensor_tmul, cliffBottSumUnitary_extUnitary_left]) u
+        extTensor_tmul, extSumUnitary_extUnitary_left]) u
 
 /-- `Λ(g) 1 Λ(g)⁻¹ = 1`. -/
 lemma cliffBott_extUnitary_conj_one (g : V k ≃ₗᵢ[ℝ] V k) :
@@ -1790,22 +1487,6 @@ variable {K : Type*} [NormedAddCommGroup K] [NormedSpace ℂ K] [SMul ℂᵐᵒ�
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [SMul Bᵐᵒᵖ G]
   [CStarModule Bᵐᵒᵖ G] [CompleteSpace G] [GradedHilbertModule B G]
 
-/-- Finite sums of operators are evaluated termwise. -/
-lemma cliffBott_adjointable_sum_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] {ι : Type*} (s : Finset ι) (T : ι → 𝓛[B](E)) (x : E) :
-    (∑ i ∈ s, T i) x = ∑ i ∈ s, T i x := by
-  induction s using Finset.cons_induction with
-  | empty => simp only [Finset.sum_empty]; rfl
-  | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, Adjointable.add_apply, ih]
-
-/-- Operators commute with finite sums. -/
-lemma cliffBott_adjointable_apply_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] {ι : Type*} (s : Finset ι) (T : 𝓛[B](E)) (x : ι → E) :
-    T (∑ i ∈ s, x i) = ∑ i ∈ s, T (x i) := by
-  induction s using Finset.cons_induction with
-  | empty => simp only [Finset.sum_empty]; exact map_zero T.toLinearMap
-  | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, Adjointable.map_add, ih]
-
 /-- `(θ_{ξ,η} ⊗ 1)(1 ⊗̂ θ_{p,q}) = θ_{ξ ⊗ p, η₀ ⊗ q} + θ_{ξ ⊗ γp, η₁ ⊗ γq}`. -/
 lemma cliffBott_tensorOne_θ_mul_oneTensor_θ (ξ η : K) (p q : G) :
     HilbTensor.tensorOne B K G (θ ℂ ξ η) * HilbTensor.oneTensor B K G (θ B p q) =
@@ -1833,7 +1514,7 @@ lemma cliffBott_sum_θ_basis {k : ℕ} (X : 𝓛[ℂ](ExtH k)) :
     simp only [ScalarHilb.smul_op_def, ScalarHilb.hinner_eq_inner]
     exact key ((cliffBottExtEquiv k).symm x)
   conv_rhs => rw [← hx]
-  rw [cliffBott_adjointable_sum_apply, cliffBott_adjointable_apply_sum]
+  rw [Adjointable.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
   rw [θ_apply, Adjointable.map_smul_op]
 
@@ -2072,23 +1753,23 @@ theorem cliffFamilyRho_cliffBottFamily (g : V k ≃ₗᵢ[ℝ] V k) (Θ : CliffF
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun z => ?_
   apply GradedSubalgebra.incl_injective (S := cliffCompacts H A (k + 0))
   have h1 := incl_cliffFamilyRho_apply g (cliffBottFamily k Θ) f z
-  have h3 := evenUnitary_conj_conj_of_comm (extTensor A (ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A)) g)
+  have h3 := EvenUnitary.conj_conj_of_comm (extTensor A (ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A)) g)
     (cliffBottSumTensor A (H ⊗ᴴ[A] A) k 0) (cliffBottSumTensor A (H ⊗ᴴ[A] A) k 0)
     (extTensor (m := k + 0) A (H ⊗ᴴ[A] A) g) (cliffBottSumTensor_extTensor_left g)
-    (cliffBottSumHom (cliffBottSplitL (k := k) (l := 0) (g.symm z)) (cliffBottFiber Θ
-        (cliffBottSplitR (k := k) (l := 0) (g.symm z))) f)
-  have h4 := DFunLike.congr_fun (cliffBottSumHom_extTensor (A := A) g (cliffBottSplitL (k := k) (l
+    (cliffBottSumHom (splitL (k := k) (l := 0) (g.symm z)) (cliffBottFiber Θ
+        (splitR (k := k) (l := 0) (g.symm z))) f)
+  have h4 := DFunLike.congr_fun (cliffBottSumHom_extTensor (A := A) g (splitL (k := k) (l
       := 0) (g.symm z))
-    (cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) (g.symm z)))) f
-  have h5 : g (cliffBottSplitL (k := k) (l := 0) (g.symm z)) = cliffBottSplitL (k := k) (l := 0) z
+    (cliffBottFiber Θ (splitR (k := k) (l := 0) (g.symm z)))) f
+  have h5 : g (splitL (k := k) (l := 0) (g.symm z)) = splitL (k := k) (l := 0) z
       := by
-    rw [cliffBottSplitL_zero, cliffBottSplitL_zero]
+    rw [splitL_zero, splitL_zero]
     exact g.apply_symm_apply z
-  have h6 : cliffBottSplitR (k := k) (l := 0) (g.symm z) = cliffBottSplitR (k := k) (l := 0) z :=
+  have h6 : splitR (k := k) (l := 0) (g.symm z) = splitR (k := k) (l := 0) z :=
       cliffBott_V_zero_eq _ _
-  have h7 : cliffBottSumHom (g (cliffBottSplitL (k := k) (l := 0) (g.symm z)))
-      (cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) (g.symm z))) f =
-      cliffBottSumHom (cliffBottSplitL (k := k) (l := 0) z) (cliffBottFiber Θ (cliffBottSplitR (k
+  have h7 : cliffBottSumHom (g (splitL (k := k) (l := 0) (g.symm z)))
+      (cliffBottFiber Θ (splitR (k := k) (l := 0) (g.symm z))) f =
+      cliffBottSumHom (splitL (k := k) (l := 0) z) (cliffBottFiber Θ (splitR (k
           := k) (l := 0) z)) f := by
     rw [h5, h6]
   exact h1.trans (h3.symm.trans (congrArg (cliffBottSumTensor A (H ⊗ᴴ[A] A) k 0).conj
@@ -2100,28 +1781,28 @@ theorem cliffFamilyHom_cliffBottFamily (ψ : A →⋆ᵍ A') (Θ : CliffFamily H
     cliffFamilyHom ψ (cliffBottFamily k Θ) = cliffBottFamily k (cliffFamilyHom ψ Θ) := by
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun z => ?_
   apply GradedSubalgebra.incl_injective (S := cliffCompacts H A' (k + 0))
-  have hφ : ∀ g, cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) z) g ∈
-      𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A)) := fun g => (Θ g (cliffBottSplitR (k := k) (l := 0) z)).2.2
-  have hφ' : ∀ g, cliffBottFiber (cliffFamilyHom ψ Θ) (cliffBottSplitR (k := k) (l := 0) z) g =
+  have hφ : ∀ g, cliffBottFiber Θ (splitR (k := k) (l := 0) z) g ∈
+      𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A)) := fun g => (Θ g (splitR (k := k) (l := 0) z)).2.2
+  have hφ' : ∀ g, cliffBottFiber (cliffFamilyHom ψ Θ) (splitR (k := k) (l := 0) z) g =
       (((coeffTwisted ψ H).tensorLeft (ExtH 0)).compacts
-        ⟨cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) z) g, hφ g⟩ :
+        ⟨cliffBottFiber Θ (splitR (k := k) (l := 0) z) g, hφ g⟩ :
           𝓛[A'](ExtH 0 ⊗ᴴ[A'] (H ⊗ᴴ[A'] A'))) := fun g =>
-    incl_cliffCompactsHom ψ (Θ g (cliffBottSplitR (k := k) (l := 0) z))
+    incl_cliffCompactsHom ψ (Θ g (splitR (k := k) (l := 0) z))
   have h2 := cliffBott_compacts_sumHom (k := k) ((coeffTwisted ψ H).tensorLeft (ExtH 0))
-    (cliffBottSplitL (k := k) (l := 0) z) _ hφ _ hφ' f
+    (splitL (k := k) (l := 0) z) _ hφ _ hφ' f
   have h1 := DFunLike.congr_fun (cliffBott_compacts_comp_sumTensor (k := k) (l := 0)
-    (coeffTwisted ψ H)) ⟨cliffBottSumHom (cliffBottSplitL (k := k) (l := 0) z)
-      (cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) z)) f,
+    (coeffTwisted ψ H)) ⟨cliffBottSumHom (splitL (k := k) (l := 0) z)
+      (cliffBottFiber Θ (splitR (k := k) (l := 0) z)) f,
       cliffBottSumHom_mem_compacts _ _ hφ f⟩
   have hK : GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) (k + 0))
       𝒦[A](ExtH (k + 0) ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (cliffBottFamily k Θ f z) =
       (cliffBottSumTensor A (H ⊗ᴴ[A] A) k 0).toIsometry.embCompacts
-        ⟨cliffBottSumHom (cliffBottSplitL (k := k) (l := 0) z)
-          (cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) z)) f,
+        ⟨cliffBottSumHom (splitL (k := k) (l := 0) z)
+          (cliffBottFiber Θ (splitR (k := k) (l := 0) z)) f,
           cliffBottSumHom_mem_compacts _ _ hφ f⟩ :=
     Subtype.ext (EvenUnitary.embCompacts_toIsometry (cliffBottSumTensor A (H ⊗ᴴ[A] A) k 0)
-      ⟨cliffBottSumHom (cliffBottSplitL (k := k) (l := 0) z)
-        (cliffBottFiber Θ (cliffBottSplitR (k := k) (l := 0) z)) f,
+      ⟨cliffBottSumHom (splitL (k := k) (l := 0) z)
+        (cliffBottFiber Θ (splitR (k := k) (l := 0) z)) f,
         cliffBottSumHom_mem_compacts _ _ hφ f⟩).symm
   refine (incl_cliffCompactsHom ψ (cliffBottFamily k Θ f z)).trans ?_
   refine (congrArg (fun K => (cliffCompactsPsi ψ H (k + 0) K :

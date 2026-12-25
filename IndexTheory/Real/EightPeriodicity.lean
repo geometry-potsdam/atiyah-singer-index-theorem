@@ -117,9 +117,9 @@ lemma realConj_list_prod_extH {n : ℕ} (l : List 𝓛[ℂ](ExtH n)) (h : ∀ a 
 
 lemma cliffSpinor8L_cliffProdElt (I : Finset (Fin 8)) :
     cliffSpinor8L (cliffProdElt 8 I) = ((I.sort (· ≤ ·)).map spin8Gen).prod := by
-  have e : cliffProdElt 8 I = cspEquiv8 (cspProdF 8 I) :=
+  have e : cliffProdElt 8 I = cspEquivF 8 (cspProdF 8 I) :=
     GradedSubalgebra.ext (cspLA_cspProdF I).symm
-  rw [e, cliffSpinor8L_cspEquiv8, cspS8, cspLiftF_cspProdF]
+  rw [e, cliffSpinor8L_cspEquivF, cspS8, cspLiftF_cspProdF]
 
 lemma realConj_cliffProdElt (I : Finset (Fin 8)) :
     realConj (cliffProdElt 8 I) = cliffProdElt 8 I :=

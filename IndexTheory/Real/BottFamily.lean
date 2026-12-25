@@ -37,7 +37,7 @@ set_option linter.unusedSectionVars false
 namespace IndexTheory.Real
 
 open HilbertModules KTheory Conj IndexTheory.Bott
-open Analysis.Exterior (V stdVec)
+open Analysis.Exterior (V stdVec splitL splitR)
 open Exterior (conjΛ isRealOp_cPlus)
 
 universe u
@@ -98,13 +98,13 @@ lemma conjΛ_sumMap_tmul (a : Analysis.Exterior.Λ k) (b : Analysis.Exterior.Λ 
 
 variable (k l) in
 /-- `𝗃 : Λ_k ⊗ Λ_l ≅ Λ_{k+l}` is Real. -/
-lemma isReal_cliffBottSumUnitary : (cliffBottSumUnitary k l).IsReal :=
+lemma isReal_extSumUnitary : (extSumUnitary k l).IsReal :=
   InteriorTensor.realOp_comm_of_tmul (scalarHom ℂ (ExtH l))
-    (cliffBottSumUnitary k l).toLinearMap (cliffBottSumUnitary k l).toIsometry.continuous
+    (extSumUnitary k l).toLinearMap (extSumUnitary k l).toIsometry.continuous
     fun a b => by
-      change cliffBottSumUnitary k l (HilbTensor.tmul ℂ _ _) =
-        realOp (A := ℂ) (cliffBottSumUnitary k l (HilbTensor.tmul ℂ a b))
-      rw [cliffBottSumUnitary_tmul', cliffBottSumUnitary_tmul']
+      change extSumUnitary k l (HilbTensor.tmul ℂ _ _) =
+        realOp (A := ℂ) (extSumUnitary k l (HilbTensor.tmul ℂ a b))
+      rw [extSumUnitary_tmul', extSumUnitary_tmul']
       exact (conjΛ_sumMap_tmul _ _).symm
 
 variable (k l) in
@@ -114,7 +114,7 @@ lemma isReal_cliffBottSumTensor (A : Type u) [NonUnitalCStarAlgebra A] [PartialO
     [GradedHilbertModule A F] [RealHilbertModule A F] :
     (cliffBottSumTensor A F k l).IsReal :=
   (isReal_hilbAssoc A (ExtH k) (ExtH l) F).symm.trans
-    (InteriorTensor.isReal_unitaryTensor (scalarHom A F) (isReal_cliffBottSumUnitary k l))
+    (InteriorTensor.isReal_unitaryTensor (scalarHom A F) (isReal_extSumUnitary k l))
 
 end Ext
 
@@ -152,7 +152,7 @@ theorem isReal_cliffBottFamily {Θ : CliffFamily H.toGHilb A l} (hΘ : Θ.IsReal
     (cliffBottFamily k Θ).IsReal := fun f =>
   ZeroAtInftyContinuousMap.ext fun z => GradedSubalgebra.incl_injective <|
     (incl_cliffBottFamily_apply' Θ (realConj f) z).trans
-      (isReal_cliffBottValueAt hΘ (cliffBottSplitL z) (cliffBottSplitR z) f)
+      (isReal_cliffBottValueAt hΘ (splitL z) (splitR z) f)
 
 end Family
 
@@ -165,14 +165,14 @@ variable (k l : ℕ) (A : Type u) [NonUnitalCStarAlgebra A] [PartialOrder A] [St
 
 variable {l} in
 /-- `Θ ↦ [β^k Θ]`, the assignment to be descended. -/
-def rbottJ (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H] (Θ : CliffFamily H.toGHilb A l)
-    (hΘ : Θ.IsReal) : KR (cliffCoeffAlg A (k + l)) :=
+def rbottJ (H : RGHilb ℂ) (Θ : CliffFamily H.toGHilb A l) (hΘ : Θ.IsReal) :
+    KR (cliffCoeffAlg A (k + l)) :=
   rcliffFamilyClass H (isReal_cliffBottFamily k hΘ)
 
 variable {k l A}
 
-lemma rbottJ_congr {H : RGHilb ℂ} [TopologicalSpace.SeparableSpace H]
-    {Θ Θ' : CliffFamily H.toGHilb (A := A) l} (h : Θ = Θ') (hΘ : Θ.IsReal) (hΘ' : Θ'.IsReal) :
+lemma rbottJ_congr {H : RGHilb ℂ} {Θ Θ' : CliffFamily H.toGHilb (A := A) l} (h : Θ = Θ')
+    (hΘ : Θ.IsReal) (hΘ' : Θ'.IsReal) :
     rbottJ k A H Θ hΘ = rbottJ k A H Θ' hΘ' := by subst h; rfl
 
 lemma rcliffFamilyClass_congr {H : RGHilb ℂ} {m : ℕ}
@@ -181,8 +181,7 @@ lemma rcliffFamilyClass_congr {H : RGHilb ℂ} {m : ℕ}
 
 set_option maxHeartbeats 1000000 in
 -- unfolds the Real cycle on the transported family
-lemma rbottJ_conj {H H' : RGHilb ℂ} [TopologicalSpace.SeparableSpace H]
-    [TopologicalSpace.SeparableSpace H'] {w : EvenUnitary ℂ H H'} (hw : w.IsReal)
+lemma rbottJ_conj {H H' : RGHilb ℂ} {w : EvenUnitary ℂ H H'} (hw : w.IsReal)
     {Θ : CliffFamily H.toGHilb A l} (hΘ : Θ.IsReal)
     (hΘ' : (cliffFamilyConj (H := H.toGHilb) (H' := H'.toGHilb) w Θ).IsReal) :
     rbottJ k A H' _ hΘ' = rbottJ k A H Θ hΘ := by
@@ -193,7 +192,7 @@ lemma rbottJ_conj {H H' : RGHilb ℂ} [TopologicalSpace.SeparableSpace H]
   exact (rcliffFamilyClass_congr e _ h1).trans
     (rcliffFamilyClass_conj hw (isReal_cliffBottFamily k hΘ) h1)
 
-lemma rbottJ_homotopy (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H]
+lemma rbottJ_homotopy (H : RGHilb ℂ)
     (Θ : unitInterval → CliffFamily H.toGHilb A l) (hΘ : ∀ f, Continuous fun s => Θ s f)
     (hr : ∀ s, (Θ s).IsReal) : rbottJ k A H (Θ 0) (hr 0) = rbottJ k A H (Θ 1) (hr 1) :=
   rcliffFamilyClass_eq_of_homotopy H (fun s => cliffBottFamily k (Θ s))
@@ -201,9 +200,7 @@ lemma rbottJ_homotopy (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H]
 
 set_option maxHeartbeats 4000000 in
 -- the defeq checks between `H.sum H'` and the direct-sum module structures are slow
-lemma rbottJ_sum {H H' : RGHilb ℂ} [TopologicalSpace.SeparableSpace H]
-    [TopologicalSpace.SeparableSpace H'] [TopologicalSpace.SeparableSpace (H.sum H')]
-    {Θ : CliffFamily H.toGHilb A l} (hΘ : Θ.IsReal)
+lemma rbottJ_sum {H H' : RGHilb ℂ} {Θ : CliffFamily H.toGHilb A l} (hΘ : Θ.IsReal)
     {Θ' : CliffFamily H'.toGHilb A l} (hΘ' : Θ'.IsReal)
     (hs : (cliffFamilySum (H := H.toGHilb) (H' := H'.toGHilb) Θ Θ').IsReal) :
     rbottJ k A (H.sum H') _ hs = rbottJ k A H Θ hΘ + rbottJ k A H' Θ' hΘ' := by
@@ -216,7 +213,7 @@ lemma rbottJ_sum {H H' : RGHilb ℂ} [TopologicalSpace.SeparableSpace H]
   unfold rbottJ
   exact h2.trans h3
 
-lemma rbottJ_zero (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H] :
+lemma rbottJ_zero (H : RGHilb ℂ) :
     rbottJ k A H (0 : CliffFamily H.toGHilb A l) isReal_zeroHom = 0 :=
   (rcliffFamilyClass_congr (cliffBottFamily_zero (k := k) (H := H.toGHilb) (A := A) (l := l)) _
     isReal_zeroHom).trans (rcliffFamilyClass_zero H)
@@ -227,7 +224,8 @@ theorem existsUnique_rcliffBottHom :
     ∃! J : KR (cliffCoeffAlg A l) →+ KR (cliffCoeffAlg A (k + l)),
       ∀ (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H] (Θ : CliffFamily H.toGHilb A l)
         (hΘ : Θ.IsReal), J (rcliffFamilyClass H hΘ) = rbottJ k A H Θ hΘ :=
-  rcliffFamilyClass_descent (rbottJ k A) (fun _ _ _ _ _ hw _ hΘ hΘ' => rbottJ_conj hw hΘ hΘ')
+  rcliffFamilyClass_descent (fun H _ Θ hΘ => rbottJ k A H Θ hΘ)
+    (fun _ _ _ _ _ hw _ hΘ hΘ' => rbottJ_conj hw hΘ hΘ')
     (fun H _ Θ hΘ hr => rbottJ_homotopy H Θ hΘ hr)
     (fun _ _ _ _ _ _ hΘ _ hΘ' hs => rbottJ_sum hΘ hΘ' hs) (fun H _ => rbottJ_zero H)
 
@@ -243,12 +241,15 @@ theorem rcliffBottHom_rcliffFamilyClass {H : RGHilb ℂ} [TopologicalSpace.Separ
       rcliffFamilyClass H (isReal_cliffBottFamily k hΘ) :=
   (existsUnique_rcliffBottHom k l A).exists.choose_spec H Θ hΘ
 
+set_option synthInstance.maxHeartbeats 40000 in
+-- the search for `AddZero (KR (cliffCoeffAlg A (k + 0)))` in the statement is slow
 variable (k A) in
 theorem existsUnique_rcliffBottHom0 :
     ∃! J : KR A →+ KR (cliffCoeffAlg A (k + 0)),
       ∀ (H : RGHilb ℂ) [TopologicalSpace.SeparableSpace H] (Θ : CliffFamily H.toGHilb A 0)
         (hΘ : Θ.IsReal), J (rcliffFamilyClass0 H hΘ) = rbottJ k A H Θ hΘ :=
-  rcliffFamilyClass0_descent (rbottJ k A) (fun _ _ _ _ _ hw _ hΘ hΘ' => rbottJ_conj hw hΘ hΘ')
+  rcliffFamilyClass0_descent (fun H _ Θ hΘ => rbottJ k A H Θ hΘ)
+    (fun _ _ _ _ _ hw _ hΘ hΘ' => rbottJ_conj hw hΘ hΘ')
     (fun H _ Θ hΘ hr => rbottJ_homotopy H Θ hΘ hr)
     (fun _ _ _ _ _ _ hΘ _ hΘ' hs => rbottJ_sum hΘ hΘ' hs) (fun H _ => rbottJ_zero H)
 

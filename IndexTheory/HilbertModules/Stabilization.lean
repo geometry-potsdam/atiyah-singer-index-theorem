@@ -99,9 +99,17 @@ variable (A E) in
 def CountablyGenerated : Prop :=
   ∃ z : ℕ → E, Dense (Submodule.span ℂ (Set.range fun q : ℕ × A => z q.1 <• q.2) : Set E)
 
-namespace Adjointable
+open scoped ComplexOrder in
+/-- A separable Hilbert space is a countably generated Hilbert `ℂ`-module. -/
+lemma CountablyGenerated.of_separableSpace (H : Type*) [NormedAddCommGroup H] [NormedSpace ℂ H]
+    [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H] [TopologicalSpace.SeparableSpace H] :
+    CountablyGenerated ℂ H := by
+  refine ⟨TopologicalSpace.denseSeq H, (TopologicalSpace.denseRange_denseSeq H).mono ?_⟩
+  rintro _ ⟨n, rfl⟩
+  exact Submodule.subset_span
+    ⟨(n, 1), hinner_ext (A := ℂ) fun z => by rw [hinner_smul_op_right, mul_one]⟩
 
-lemma apply_zero (t : 𝓛[A](H, G)) : t 0 = 0 := t.toLinearMap.map_zero
+namespace Adjointable
 
 variable (A) in
 /-- `j_z : A → E`, `a ↦ z a`, with adjoint `x ↦ ⟨z, x⟩`. -/
@@ -417,7 +425,7 @@ lemma op_coord (q : Bool × ℕ) (a : A) :
     op c m (c.coord q a) =
       weight m q • (inl A E H (gen m q a) + (2⁻¹ : ℂ) ^ q.2 • inr A E H (c.coord q a)) := by
   have h : ∀ p, p ≠ q → summand c m p (c.coord q a) = 0 := fun p hp => by
-    rw [summand_apply, c.adjoint_coord_of_ne hp, apply_zero, apply_zero, apply_zero, apply_zero,
+    rw [summand_apply, c.adjoint_coord_of_ne hp, map_zero, map_zero, map_zero, map_zero,
       smul_zero, add_zero, smul_zero]
   have h1 := (hasSum_op_apply c m (c.coord q a)).unique (hasSum_single q h)
   rw [h1, summand_apply, c.adjoint_coord_self]

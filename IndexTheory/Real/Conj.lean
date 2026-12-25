@@ -322,6 +322,11 @@ lemma _root_.IndexTheory.HilbertModules.GradedHom.IsReal.comp {g : B →⋆ᵍ C
     (hg : g.IsReal) (hf : f.IsReal) :
     (g.comp f).IsReal := fun a => by simp [hf a, hg (f a)]
 
+/-- The inverse of a bijective Real graded ⋆-homomorphism is Real. -/
+lemma isReal_gradedHomInv {φ : A →⋆ᵍ B} (hφ : Function.Bijective φ) (hr : φ.IsReal) :
+    (gradedHomInv φ hφ).IsReal := fun d =>
+  hφ.1 <| by rw [apply_gradedHomInv, hr, apply_gradedHomInv]
+
 /-- A type-class version of `f.IsReal`, for instance search: Real structures on kernels, mapping
 cones and interior tensor products depend on the Realness of a homomorphism, and Realness of
 composites, suspensions, `C₀(Y, -)`, … is found by instances (in the style of

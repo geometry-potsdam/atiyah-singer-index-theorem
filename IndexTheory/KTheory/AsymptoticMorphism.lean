@@ -5,6 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
+public import IndexTheory.HilbertModules.HilbertSpaceTensorIdentities
 public import IndexTheory.KTheory.Amplification
 public import IndexTheory.KTheory.CayleyClass
 public import IndexTheory.KTheory.ComultiplicationLaws
@@ -24,7 +25,7 @@ Vault: `definitions/asymptotic_morphism.md`,
 Let `A, B` be graded C⋆-algebras and `F` a graded Hilbert `B`-module.
 
 * An (unsuspended) **asymptotic morphism** `ρ : A ⇢ 𝒦_B(F)` is `ρ : A →⋆ᵍ 𝔄 𝒦[B](F)`
-  (`AsymptoticHom`, in `KTheory/AsymptoticAlgebra.lean`).
+  (`AsymptoticHom`, in `CStarAlgebra/AsymptoticAlgebra.lean`).
 * A **suspended asymptotic morphism** `d : 𝒮 ⊗̂ A ⇢ 𝒦_B(F)` is `d : 𝒮 ⊗̂ A →⋆ᵍ 𝔄 𝒦[B](F)`
   (`SuspAsymptoticHom`). The counit extension `counitExt ρ` of an unsuspended morphism is one.
 * `suspKMap d : K A →+ K B` is the homomorphism of the vault's *unified construction*: for every
@@ -168,29 +169,6 @@ theorem maxGradedTensor_map_id_add {C D : Type*} [NonUnitalCStarAlgebra C] [Grad
         (congrArg₂ (· + ·) (MaxGradedTensor.map_tmul (GradedHom.id C) Φ₁ c f).symm
           (MaxGradedTensor.map_tmul (GradedHom.id C) Φ₂ c f).symm)))
 
-/-! ### The direct sum of homomorphisms as a sum of transports -/
-
-/-- `φ ⊕ φ' = (ι₁)_* ∘ φ + (ι₂)_* ∘ φ'` pointwise, for the summand inclusions `ι₁, ι₂`. -/
-theorem directSum_apply_eq_add {C : Type*} [NonUnitalCStarAlgebra C] [Grading C] {E E' : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Aᵐᵒᵖ E] [CStarModule Aᵐᵒᵖ E] [CompleteSpace E]
-    [GradedHilbertModule A E]
-    [NormedAddCommGroup E'] [NormedSpace ℂ E'] [SMul Aᵐᵒᵖ E'] [CStarModule Aᵐᵒᵖ E']
-    [CompleteSpace E'] [GradedHilbertModule A E']
-    (φ : C →⋆ᵍ 𝒦[A](E)) (φ' : C →⋆ᵍ 𝒦[A](E')) (f : C) :
-    φ.directSum φ' f = (EvenIsometry.inl A E E').embCompacts (φ f) +
-      (EvenIsometry.inr A E E').embCompacts (φ' f) := by
-  refine Subtype.ext ?_
-  change (φ f : 𝓛[A](E)).blockDiag (φ' f : 𝓛[A](E')) =
-    ((EvenIsometry.inl A E E').embCompacts (φ f) : 𝓛[A](E ⊕[A] E')) +
-      ((EvenIsometry.inr A E E').embCompacts (φ' f) : 𝓛[A](E ⊕[A] E'))
-  rw [EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inl (F := E') (φ f : 𝓛[A](E))),
-    EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inr (E := E) (φ' f : 𝓛[A](E')))]
-  ext x
-  · change (φ f : 𝓛[A](E)) x.1 = (φ f : 𝓛[A](E)) x.1 + 0
-    rw [add_zero]
-  · change (φ' f : 𝓛[A](E')) x.2 = 0 + (φ' f : 𝓛[A](E')) x.2
-    rw [zero_add]
-
 /-! ### Sums in the Hilbert space variable -/
 
 section TensorSum
@@ -319,13 +297,8 @@ theorem nonempty_evenIsometry_stdHilb (H : Type)
     [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H]
     [GradedHilbertModule ℂ H] [TopologicalSpace.SeparableSpace H] :
     Nonempty (EvenIsometry ℂ H StdHilb) := by
-  have hone : ∀ x : H, x <• (1 : ℂ) = x := fun x =>
-    hinner_ext (A := ℂ) fun z => by rw [hinner_smul_op_right, mul_one]
-  have hcg : CountablyGenerated ℂ H := by
-    refine ⟨TopologicalSpace.denseSeq H, (TopologicalSpace.denseRange_denseSeq H).mono ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact Submodule.subset_span ⟨(n, 1), hone _⟩
-  obtain ⟨W⟩ := StandardModule.stabilization_of_countablyGenerated hcg
+  obtain ⟨W⟩ := StandardModule.stabilization_of_countablyGenerated
+    (CountablyGenerated.of_separableSpace H)
   exact ⟨W.toIsometry.comp (EvenIsometry.inl ℂ H (StandardModule ℂ))⟩
 
 /-! ### The unified construction -/
@@ -337,14 +310,14 @@ variable {F : GHilb B}
 /-- The graded ⋆-homomorphism `χ_Φ = d_H ∘ (id_𝒮 ⊗̂ Φ) ∘ Δ : 𝒮 → 𝔄 𝒦_B(H ⊗ F)` of a
 suspended asymptotic morphism `d` and a cycle `(H ⊗ A, Φ)`. -/
 def suspCycleHom (d : SuspAsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
+    (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
     𝒮 →⋆ᵍ 𝔄 𝒦[B](H ⊗ᴴ[B] F) :=
   (ampSusp H d).comp ((MaxGradedTensor.map (GradedHom.id 𝒮) Φ).comp Δ)
 
 /-- The unified formula on elements: `χ_Φ(f) = d_H((id ⊗̂ Φ)(Δ f))`. (This is the only place
 where `suspCycleHom` is unfolded; see the performance note in the module docstring.) -/
 theorem suspCycleHom_apply (d : SuspAsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) (f : 𝒮) :
+    (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) (f : 𝒮) :
     suspCycleHom d H Φ f = ampSusp H d (MaxGradedTensor.map (GradedHom.id 𝒮) Φ (Δ f)) := by
   unfold suspCycleHom
   -- name the abstracted instance proofs first: this avoids comparing them inside `ampSusp`
@@ -353,7 +326,7 @@ theorem suspCycleHom_apply (d : SuspAsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
 
 /-- `s ↦ χ_{Φ_s}(f)` is norm-continuous for a fixed-carrier homotopy `(Φ_s)`. -/
 theorem continuous_suspCycleHom (d : SuspAsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] (Φ : unitInterval → 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A))
+    (Φ : unitInterval → 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A))
     (hΦ : ∀ f, Continuous fun s => Φ s f) (f : 𝒮) :
     Continuous fun s => suspCycleHom d H (Φ s) f := by
   have h : (fun s => suspCycleHom d H (Φ s) f) =
@@ -369,7 +342,6 @@ theorem continuous_suspCycleHom (d : SuspAsymptoticHom A 𝒦[B](F)) (H : GHilb 
 /-- Naturality of `χ_Φ` for even isometries of the Hilbert space:
 `χ_{Ad(V ⊗ 1_A) ∘ Φ} = 𝔄(Ad(V ⊗ 1_F)) ∘ χ_Φ`. -/
 theorem suspCycleHom_isometryTensor (d : SuspAsymptoticHom A 𝒦[B](F)) {H H' : GHilb ℂ}
-    [TopologicalSpace.SeparableSpace H] [TopologicalSpace.SeparableSpace H']
     (V : EvenIsometry ℂ H H') (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
     suspCycleHom d H' ((HilbTensor.isometryTensor A A V).embCompacts.comp Φ) =
       (AsymptoticAlgebra.map (HilbTensor.isometryTensor B F V).embCompacts).comp
@@ -402,7 +374,7 @@ theorem suspCycleHom_isometryTensor (d : SuspAsymptoticHom A 𝒦[B](F)) {H H' :
 /-- Additivity of `χ_Φ` in `Φ`: if `Ψ = Φ₁ + Φ₂` pointwise then `χ_Ψ = χ_{Φ₁} + χ_{Φ₂}`
 pointwise. -/
 theorem suspCycleHom_add (d : SuspAsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] (Ψ Φ₁ Φ₂ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A))
+    (Ψ Φ₁ Φ₂ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A))
     (h : ∀ f, Ψ f = Φ₁ f + Φ₂ f) (f : 𝒮) :
     suspCycleHom d H Ψ f = suspCycleHom d H Φ₁ f + suspCycleHom d H Φ₂ f :=
   (suspCycleHom_apply d H Ψ f).trans
@@ -501,7 +473,7 @@ theorem stdTransport_sum (U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModul
         (U.symm.toIsometry.embCompacts (φ' f))
   exact (congrArg (fun K : 𝒦[A](StandardModule A ⊕[A] StandardModule A) =>
       U.symm.toIsometry.embCompacts ((stdSumUnitary U w).toIsometry.embCompacts K))
-      (directSum_apply_eq_add φ φ' f)).trans
+      (directSum_eq_add φ φ' f)).trans
     ((congrArg U.symm.toIsometry.embCompacts
       (map_add (stdSumUnitary U w).toIsometry.embCompacts _ _)).trans
       ((map_add U.symm.toIsometry.embCompacts _ _).trans
@@ -515,27 +487,26 @@ theorem stdTransport_sum (U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModul
               (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb)))
             (stdSumUnitary_inr U w) (φ' f)))))
 
-/-- Additivity of `R` for the unitary `stdSumUnitary U w`. -/
-theorem stdClass_add (d : SuspAsymptoticHom A 𝒦[B](F))
+/-- The homomorphism `χ` of the transported orthogonal sum `V (φ ⊕ φ') V⁻¹` is the sum of the
+homomorphisms of `φ` and `φ'`, moved to the two summands of `ℓ̂² ≅ ℓ̂² ⊕ ℓ̂²`. -/
+theorem suspCycleHom_stdTransport_sum (d : SuspAsymptoticHom A 𝒦[B](F))
     (U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModule A))
-    (w : EvenUnitary ℂ (StdHilb ⊕[ℂ] StdHilb) StdHilb) (φ φ' : StandardHom A) :
-    stdClass d U ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')) =
-      stdClass d U φ + stdClass d U φ' := by
-  have hn : ∀ (v : EvenIsometry ℂ StdHilb StdHilb) (Φ : 𝒮 →⋆ᵍ 𝒦[A](StdHilb ⊗ᴴ[A] A)) (f : 𝒮),
-      suspCycleHom d (GHilb.of StdHilb) ((HilbTensor.isometryTensor A A v).embCompacts.comp Φ) f =
-        AsymptoticAlgebra.map (HilbTensor.isometryTensor B F v).embCompacts
-          (suspCycleHom d (GHilb.of StdHilb) Φ f) := fun v Φ f =>
-    (DFunLike.congr_fun (suspCycleHom_isometryTensor d (H := GHilb.of StdHilb)
-      (H' := GHilb.of StdHilb) v Φ) f).trans (GradedHom.comp_apply _ _ f)
-  have hσ : ∀ f, suspCycleHom d (GHilb.of StdHilb) (stdTransport U
+    (w : EvenUnitary ℂ (StdHilb ⊕[ℂ] StdHilb) StdHilb) (φ φ' : StandardHom A) (f : 𝒮) :
+    suspCycleHom d (GHilb.of StdHilb) (stdTransport U
         ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ'))) f =
       AsymptoticAlgebra.map (HilbTensor.isometryTensor B F
           (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb))).embCompacts
         (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ) f) +
       AsymptoticAlgebra.map (HilbTensor.isometryTensor B F
           (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb))).embCompacts
-        (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ') f) := fun f =>
-    (suspCycleHom_add d (GHilb.of StdHilb)
+        (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ') f) := by
+  have hn : ∀ (v : EvenIsometry ℂ StdHilb StdHilb) (Φ : 𝒮 →⋆ᵍ 𝒦[A](StdHilb ⊗ᴴ[A] A)) (f : 𝒮),
+      suspCycleHom d (GHilb.of StdHilb) ((HilbTensor.isometryTensor A A v).embCompacts.comp Φ) f =
+        AsymptoticAlgebra.map (HilbTensor.isometryTensor B F v).embCompacts
+          (suspCycleHom d (GHilb.of StdHilb) Φ f) := fun v Φ f =>
+    (DFunLike.congr_fun (suspCycleHom_isometryTensor d (H := GHilb.of StdHilb)
+      (H' := GHilb.of StdHilb) v Φ) f).trans (GradedHom.comp_apply _ _ f)
+  exact (suspCycleHom_add d (GHilb.of StdHilb)
       (stdTransport U ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')))
       ((HilbTensor.isometryTensor A A
         (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb))).embCompacts.comp
@@ -547,6 +518,13 @@ theorem stdClass_add (d : SuspAsymptoticHom A 𝒦[B](F))
       (congrArg₂ (· + ·)
         (hn (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb)) (stdTransport U φ) f)
         (hn (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb)) (stdTransport U φ') f))
+
+/-- Additivity of `R` for the unitary `stdSumUnitary U w`. -/
+theorem stdClass_add (d : SuspAsymptoticHom A 𝒦[B](F))
+    (U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModule A))
+    (w : EvenUnitary ℂ (StdHilb ⊕[ℂ] StdHilb) StdHilb) (φ φ' : StandardHom A) :
+    stdClass d U ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')) =
+      stdClass d U φ + stdClass d U φ' := by
   exact cayleyClass_add_of_unitary (G := GHilb.of (StdHilb ⊗ᴴ[B] F)) (tensorSumUnitary B F w)
     (HilbTensor.isometryTensor B F (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb)))
     (HilbTensor.isometryTensor B F (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb)))
@@ -554,31 +532,32 @@ theorem stdClass_add (d : SuspAsymptoticHom A 𝒦[B](F))
     (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ))
     (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ'))
     (suspCycleHom d (GHilb.of StdHilb) (stdTransport U
-      ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')))) hσ
+      ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ'))))
+    (suspCycleHom_stdTransport_sum d U w φ φ')
+
+/-- For a cycle on `H ⊗ A` moved to `ℓ̂² ⊗ A` along an even isometry `v : H → ℓ̂²` (and to
+`Ĥ_A` by `U`), the homomorphism `χ` is `𝔄(Ad(v ⊗ 1_F)) ∘ χ_Φ`. -/
+theorem suspCycleHom_stdTransport_isometryTensor (d : SuspAsymptoticHom A 𝒦[B](F))
+    (U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModule A)) (H : GHilb ℂ)
+    (v : EvenIsometry ℂ H StdHilb)
+    (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
+    suspCycleHom d (GHilb.of StdHilb) (stdTransport U
+      ((U.toIsometry.comp (HilbTensor.isometryTensor A A v)).embCompacts.comp Φ)) =
+      (AsymptoticAlgebra.map (HilbTensor.isometryTensor B F v).embCompacts).comp
+        (suspCycleHom d H Φ) :=
+  (congrArg (suspCycleHom d (GHilb.of StdHilb))
+    (U.symm_embCompacts_comp_comp (HilbTensor.isometryTensor A A v) Φ)).trans
+    (suspCycleHom_isometryTensor d (H := H) (H' := GHilb.of StdHilb) v Φ)
 
 /-- The formula for `R` on a cycle with carrier `H ⊗ A`, moved to a standard cycle along an even
 isometry `v : H → ℓ̂²` and `U`. -/
 theorem stdClass_isometryTensor (d : SuspAsymptoticHom A 𝒦[B](F))
     (U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModule A)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] (v : EvenIsometry ℂ H StdHilb)
-    (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
+    (v : EvenIsometry ℂ H StdHilb) (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
     stdClass d U ((U.toIsometry.comp (HilbTensor.isometryTensor A A v)).embCompacts.comp Φ) =
       cayleyClass (GHilb.of (H ⊗ᴴ[B] F)) (suspCycleHom d H Φ) := by
-  have e : U.symm.toIsometry.comp (U.toIsometry.comp (HilbTensor.isometryTensor A A v)) =
-      HilbTensor.isometryTensor A A v := EvenIsometry.ext fun x => U.symm_apply_apply _
-  have ht : stdTransport U
-      ((U.toIsometry.comp (HilbTensor.isometryTensor A A v)).embCompacts.comp Φ) =
-      (HilbTensor.isometryTensor A A v).embCompacts.comp Φ := GradedHom.ext fun f =>
-    (DFunLike.congr_fun (EvenIsometry.embCompacts_comp U.symm.toIsometry
-      (U.toIsometry.comp (HilbTensor.isometryTensor A A v))) (Φ f)).symm.trans
-      (congrArg (fun k : EvenIsometry A (H ⊗ᴴ[A] A) (StdHilb ⊗ᴴ[A] A) => k.embCompacts (Φ f)) e)
-  have h1 : suspCycleHom d (GHilb.of StdHilb) (stdTransport U
-      ((U.toIsometry.comp (HilbTensor.isometryTensor A A v)).embCompacts.comp Φ)) =
-      (AsymptoticAlgebra.map (HilbTensor.isometryTensor B F v).embCompacts).comp
-        (suspCycleHom d H Φ) :=
-    (congrArg (suspCycleHom d (GHilb.of StdHilb)) ht).trans
-      (suspCycleHom_isometryTensor d (H := H) (H' := GHilb.of StdHilb) v Φ)
-  exact (congrArg (cayleyClass (GHilb.of (StdHilb ⊗ᴴ[B] F))) h1).trans
+  exact (congrArg (cayleyClass (GHilb.of (StdHilb ⊗ᴴ[B] F)))
+      (suspCycleHom_stdTransport_isometryTensor d U H v Φ)).trans
     (cayleyClass_embCompacts (G := GHilb.of (H ⊗ᴴ[B] F)) (G' := GHilb.of (StdHilb ⊗ᴴ[B] F))
       (HilbTensor.isometryTensor B F v) (suspCycleHom d H Φ))
 
@@ -643,8 +622,7 @@ variable {F : GHilb B}
 
 /-- The counit extension commutes with amplification: `(ρ^ε)_H = (ρ_H)^ε`, i.e.
 `(ρ^ε)_H = ρ_H ∘ (ε ⊗̂ id)` under the scalar-unit identification. -/
-theorem ampSusp_counitExt (ρ : AsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] :
+theorem ampSusp_counitExt (ρ : AsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ) :
     ampSusp H (counitExt ρ) = counitExt (amp H ρ) := by
   refine (ampSusp_unique H (counitExt ρ) (counitExt (amp H ρ)) fun f k a => ?_).symm
   have h1 : counitExt (amp H ρ) (MaxGradedTensor.tmul f (ampJ H A (MaxGradedTensor.tmul k a))) =
@@ -674,7 +652,7 @@ theorem ampSusp_counitExt (ρ : AsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
 
 /-- For a counit extension the unified formula reduces to `ρ_H ∘ Φ`. -/
 theorem suspCycleHom_counitExt (ρ : AsymptoticHom A 𝒦[B](F)) (H : GHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
+    (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
     suspCycleHom (counitExt ρ) H Φ = (amp H ρ).comp Φ :=
   GradedHom.ext fun f =>
     (suspCycleHom_apply (counitExt ρ) H Φ f).trans

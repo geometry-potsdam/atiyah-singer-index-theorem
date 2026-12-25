@@ -14,7 +14,10 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continu
 /-!
 # Cayley elements and graded ⋆-homomorphisms out of the spectral algebra
 
-Vault: `definitions/cayley_elements.md`, `statements/cayley_correspondence.md`.
+Vault: `definitions/cayley_elements.md`, `statements/cayley_correspondence.md`, adapted from
+Lemma 3.1 of Datta, *The spectral model of (Real) K-theory*,
+[arXiv:2410.21606v1](https://arxiv.org/abs/2410.21606v1). The proof there uses the universal
+property of `C(𝕊¹)`, the proof here the continuous functional calculus.
 
 The vault describes graded ⋆-homomorphisms `φ : 𝒮 → D` by their Cayley elements
 `w_φ = 1 + φ(κ - 1)`, unitaries in the unitization with `ε(w) = w⋆`, where

@@ -57,13 +57,6 @@ lemma isReal_compactsAlgTo : (CompactsAlg.to B E).IsReal := fun _ => rfl
 lemma isReal_leftMulCompacts : (leftMulCompacts (A := B)).IsReal := fun b =>
   Subtype.ext (isReal_leftMulHom b)
 
-lemma isReal_gradedHomInverse {D D' : Type*} [NonUnitalCStarAlgebra D] [Grading D]
-    [RealStructure D] [NonUnitalCStarAlgebra D'] [Grading D'] [RealStructure D']
-    {f : D →⋆ᵍ D'} (hf : Function.Bijective f) (hr : f.IsReal) :
-    (gradedHomInverse f hf).IsReal := fun d => by
-  obtain ⟨a, rfl⟩ := hf.2 d
-  rw [gradedHomInverse_apply, ← hr, gradedHomInverse_apply]
-
 /-- `x ⊗ (y ⊗ z)`-free form: the coefficient change unitary `(H ⊗ F) ⊗_ρ C ≅ H ⊗ (F ⊗_ρ C)` is
 Real for Real `ρ`. -/
 lemma isReal_coeffUnitary {C : Type u} [NonUnitalCStarAlgebra C] [PartialOrder C]
@@ -140,31 +133,11 @@ lemma isReal_csGamma [(csEta J hJ hJg).IsRealHom] [(csι J hJ hJg).IsRealHom] :
     (isReal_pushforwardHom (csEta J hJ hJg) GradedHom.isReal_id)
 
 omit hJr in
-lemma isReal_csAmp [TopologicalSpace.SeparableSpace H] : (csAmp B F H).IsReal :=
+lemma isReal_csAmp : (csAmp B F H).IsReal :=
   (isReal_ampQ H B F).comp ((MaxGradedTensor.isReal_map GradedHom.isReal_id
-    isReal_compactsAlgTo).comp (isReal_gradedHomInverse _ (isReal_ampJ H (CompactsAlg B F))))
+    isReal_compactsAlgTo).comp (isReal_gradedHomInv _ (isReal_ampJ H (CompactsAlg B F))))
 
 end Generic
-
-section ModIsom
-
-variable {B : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
-  [RealStructure B]
-variable (H : Type*) [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H]
-  [CompleteSpace H] [GradedHilbertModule ℂ H] [RealHilbertModule ℂ H]
-variable {E F : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
-  [CompleteSpace E] [GradedHilbertModule B E] [RealHilbertModule B E]
-  [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
-  [CompleteSpace F] [GradedHilbertModule B F] [RealHilbertModule B F]
-
-lemma isReal_csModIsom {w : EvenIsometry B E F} (hw : w.IsReal) : (csModIsom H w).IsReal :=
-  InteriorTensor.realOp_comm_of_tmul (scalarHom B E) (csModIsom H w).toLinearMap
-    (csModIsom H w).continuous fun ξ x => by
-      change csModIsom H w (HilbTensor.tmul B _ _) =
-        realOp (A := B) (csModIsom H w (HilbTensor.tmul B ξ x))
-      rw [csModIsom_tmul, csModIsom_tmul, hw, realOp_hilbTensor_tmul]
-
-end ModIsom
 
 /-! ### The Real Morita map -/
 
@@ -256,9 +229,10 @@ theorem rKR_map_csEta_mk [(csEta J hJ hJg).IsRealHom]
 theorem rcsR_KR_map_csEta (x : KR B) : rcsR B F (KR.map (rcsEta hJr) x) = x := by
   have : (csEta J hJ hJg).IsRealHom := ⟨isReal_csEta hJr⟩
   obtain ⟨Φ, hΦ, rfl⟩ := KR.exists_mk_stdHilbTensor x
-  have hj := isReal_csModIsom StdHilb (w := csIsom J hJ hJg) hJr
+  have hj := isReal_moduleIsometry StdHilb (W := csIsom J hJ hJg) hJr
   have hx : KR.mk ⟨RGHilb.of (StdHilb ⊗ᴴ[B] B), Φ, hΦ⟩ =
-      KR.mk ⟨RGHilb.of (StdHilb ⊗ᴴ[B] F), (csModIsom StdHilb (csIsom J hJ hJg)).embCompacts.comp Φ,
+      KR.mk ⟨RGHilb.of (StdHilb ⊗ᴴ[B] F),
+        (HilbTensor.moduleIsometry B StdHilb (csIsom J hJ hJg)).embCompacts.comp Φ,
         (isReal_embCompacts hj).comp hΦ⟩ :=
     KR.mk_eq_mk.2 (RCycle.EssEmb.equiv (RCycle.EssEmb.refl _) ⟨_, hj, fun _ => rfl⟩)
   rw [hx, rKR_map_csEta_mk hJr]

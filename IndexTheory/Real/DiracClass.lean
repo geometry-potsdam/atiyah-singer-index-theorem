@@ -115,6 +115,16 @@ section Conj
 variable {F' : Type u} [NormedAddCommGroup F'] [NormedSpace ℂ F'] [SMul Cᵐᵒᵖ F']
   [CStarModule Cᵐᵒᵖ F'] [CompleteSpace F'] [GradedHilbertModule C F'] [RealHilbertModule C F']
 
+/-- `1 ⊗ W` is Real for a Real even isometry `W`. -/
+lemma isReal_moduleIsometry (H : Type*) [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H]
+    [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H] [GradedHilbertModule ℂ H] [RealHilbertModule ℂ H]
+    {W : EvenIsometry C F F'} (hW : W.IsReal) : (moduleIsometry C H W).IsReal :=
+  InteriorTensor.realOp_comm_of_tmul (scalarHom C F) (moduleIsometry C H W).toLinearMap
+    (moduleIsometry C H W).continuous fun ξ x => by
+      change moduleIsometry C H W (HilbTensor.tmul C _ _) =
+        realOp (A := C) (moduleIsometry C H W (HilbTensor.tmul C ξ x))
+      rw [moduleIsometry_tmul, moduleIsometry_tmul, hW, realOp_hilbTensor_tmul]
+
 lemma isReal_moduleUnitary (H : Type*) [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H]
     [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H] [GradedHilbertModule ℂ H] [RealHilbertModule ℂ H]
     {W : EvenUnitary C F F'} (hW : W.IsReal) : (moduleUnitary C H W).IsReal :=

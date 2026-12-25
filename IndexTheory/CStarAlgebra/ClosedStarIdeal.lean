@@ -5,7 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.HilbertModules.GradedAlgebra
+public import IndexTheory.CStarAlgebra.GradedAlgebra
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.RingTheory.TwoSidedIdeal.Basic
 public import Mathlib.Topology.Algebra.Module.Basic

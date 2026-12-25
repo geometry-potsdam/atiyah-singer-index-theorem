@@ -24,8 +24,8 @@ Vault: `statements/bott_periodicity.md`, `statements/bott_periodicity_for_coordi
   `rcliffKRho_blockSwap` (`R_h = R_{1 ⊕ (-1)}`), `rcliffBottHom_comp_rcliffKRho`;
 * **`rbott_periodicity_for_coordinate_spaces`**: `β^n_{0,A} : KR(A) → KR(𝒞_n ⊗̂ A)` and
   `α^n_{0,A} = (d_{n,A})_*` are mutually inverse (from the plain group-theoretic core
-  `bp_rightInverse_of`); `rbottEquivCoord : KR(A) ≃+ KR(𝒞_n ⊗̂ A)`, compatible with `KR → K`
-  (`forget_rbottEquivCoord`).
+  `bp_rightInverse_of`); `rbottEquivCoord : KR(A) ≃+ KR(𝒞_n ⊗̂ A)`, whose inverse is
+  compatible with `KR → K` (`forget_rbottEquivCoord_symm`).
 -/
 
 noncomputable section

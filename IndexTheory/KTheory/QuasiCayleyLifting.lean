@@ -416,7 +416,7 @@ lemma cfcₙ_argFun_qconjFun_star {q : D} (hS : IsQuasiUnitary S) (hq : IsQuasiU
   have hqs2 : ‖star q‖ < 2 := by rw [norm_star]; exact hq2
   have h2 : qconj S hS (cfcₙ argFun (star q)) = cfcₙ argFun (qconj S hS (star q)) :=
     (qconj S hS).map_cfcₙ argFun _ (hqs.continuousOn_argFun hqs2) argFun_zero
-      (qconj S hS).continuous_of_cstar' hqs.isStarNormal (hqs.map (qconj S hS)).isStarNormal
+      (qconj S hS).continuous_of_cstar hqs.isStarNormal (hqs.map (qconj S hS)).isStarNormal
   rw [← qconj_apply S hS, ← h2, qconj_apply, hq.cfcₙ_argFun_star hq2, qconjFun_neg]
 
 /-- `ε(k) = -(1 + S) k (1 + S)⋆`. -/
@@ -505,7 +505,7 @@ lemma cfcₙ_expFun_neg_qconjFun (hR : IsQuasiUnitary R) (hk : IsSelfAdjoint k) 
   have hneg : IsSelfAdjoint (-k) := hk.neg
   have h2 : qconj R hR (cfcₙ expFun (-k)) = cfcₙ expFun (qconj R hR (-k)) :=
     (qconj R hR).map_cfcₙ expFun (-k) continuous_expFun.continuousOn expFun_zero
-      (qconj R hR).continuous_of_cstar' hneg.isStarNormal (hneg.map (qconj R hR)).isStarNormal
+      (qconj R hR).continuous_of_cstar hneg.isStarNormal (hneg.map (qconj R hR)).isStarNormal
   rw [← qconjFun_neg, ← qconj_apply R hR, ← h2, qconj_apply, cfcₙ_expFun_neg hk]
 
 /-- `ε(ê) = (1 + R) ê⋆ (1 + R)⋆` for `1 + ê = exp(i k)`, if `ε(k) = -(1 + R) k (1 + R)⋆`. -/

@@ -5,9 +5,8 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.KTheory.KGroup
-public import IndexTheory.KTheory.Comultiplication
-public import IndexTheory.KTheory.QuasiCayley
+public import IndexTheory.CStarAlgebra.GradedAlgebra
+public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Topology.ContinuousMap.Bounded.Star
 public import Mathlib.Topology.Algebra.SeparationQuotient.Basic
 public import Mathlib.Analysis.Normed.Ring.Lemmas
@@ -663,11 +662,6 @@ theorem AsymptoticAlgebra.const_injective : Function.Injective (AsymptoticAlgebr
   intro d d' h
   have h' : Tendsto (fun _ : Ray => ‖d - d'‖) atTop (𝓝 0) := AsymptoticAlgebra.mk_eq_mk_iff.1 h
   exact sub_eq_zero.1 (norm_eq_zero.1 (tendsto_const_nhds_iff.1 h'))
-
-/-- Asymptotic graded sums need no new construction: `𝔄 D` is a graded C⋆-algebra, so the graded
-sum of vault `graded_sum_of_homomorphisms` applies to homomorphisms `𝒮 → 𝔄 D` with
-graded-commuting images (as in vault `dirac_class_well_defined`). -/
-example (φ ψ : 𝒮 →⋆ᵍ 𝔄 D) (h : GradedHom.GradedCommute φ ψ) : 𝒮 →⋆ᵍ 𝔄 D := gradedSum φ ψ h
 
 end AsymptoticMorphisms
 

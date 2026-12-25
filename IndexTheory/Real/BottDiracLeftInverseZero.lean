@@ -64,24 +64,15 @@ theorem rcliffDiracClass_rcliffBottFamily (k : ℕ) {Θ : CliffFamily H.toGHilb 
   let U := li0Unitary A (H ⊗ᴴ[A] A) k
   let θ := cliffFamilyHom0 H.toGHilb A Θ
   have hθ : θ.IsReal := isReal_cliffFamilyHom0 hΘ
-  have hΨ : (C0.map U.conj).comp (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) =
-      cliffNatForm (cliffBottFamily k Θ) :=
-    GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun x => li0_conj_bottFamily k Θ f x
-  have hc' : ∀ f x, (C0.map U.conj).comp (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) f x ∈
-      ((cliffSystemOf k A (H ⊗ᴴ[A] A)).map U.conj (EvenUnitary.conj_one' _)).commutant :=
-    fun f x => (cliffSystemOf k A (H ⊗ᴴ[A] A)).map_mem_commutant U.conj _
-      (bottFamily_mem_commutant (F' := GHilb.of (H ⊗ᴴ[A] A)) θ f x)
-  have hK' : ∀ f x, (C0.map U.conj).comp (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) f x ∈
-      𝒦[A](ExtH (k + 0) ⊗ᴴ[A] (H ⊗ᴴ[A] A)) := fun f x => by
-    have h := (U.toIsometry.embCompacts
-      ⟨_, bottFamily_mem_compacts (F' := GHilb.of (H ⊗ᴴ[A] A)) θ f x⟩).2
-    rwa [EvenUnitary.embCompacts_toIsometry] at h
+  have hc' := li0_bottFamily_mem_commutant k θ
+  have hK' := li0_bottFamily_mem_compacts k θ
   have e1 := rdiracClass_conj (isAntiReal_cliffSystemOf (F' := RGHilb.of (H ⊗ᴴ[A] A)) k)
     (isReal_li0Unitary A H k) (isReal_bottFamily k hθ)
     (bottFamily_mem_commutant (F' := GHilb.of (H ⊗ᴴ[A] A)) θ)
     (bottFamily_mem_compacts (F' := GHilb.of (H ⊗ᴴ[A] A)) θ) hc' hK'
   have e2 := rdiracClass_bottFamily (k := k) (F' := RGHilb.of (H ⊗ᴴ[A] A)) hθ
-  exact (rdiracClass_congr₂ _ _ (li0_map_cliffSystemOf k).symm hΨ.symm _ _ _ _ hc' hK').trans
+  exact (rdiracClass_congr₂ _ _ (li0_map_cliffSystemOf k).symm (li0_map_bottFamily k Θ).symm
+    _ _ _ _ hc' hK').trans
     (e1.trans e2)
 
 theorem rdiracKMap_rcliffBottHom0_rcliffFamilyClass0 (n : ℕ) [TopologicalSpace.SeparableSpace H]

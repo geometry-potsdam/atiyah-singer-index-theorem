@@ -29,13 +29,24 @@ The proof does not use the vault's argument through closed images of ⋆-homomor
   `g ∈ C(X, A)` with `‖f - π ∘ g‖ ≤ ‖f‖ / 2` and `‖g‖ ≤ C ‖f‖` (`exists_approx_lift`);
 * the iteration of the open mapping theorem turns approximate lifts with norm control into
   lifts (`AddMonoidHom.surjective_of_approx`).
+
+## Attribution
+
+The proof of `AddMonoidHom.surjective_of_approx` is taken, with small changes, from the second step
+of the proof of Mathlib's `ContinuousLinearMap.exists_preimage_norm_le`
+(`Mathlib/Analysis/Normed/Operator/Banach.lean`, copyright (c) 2019 Sébastien Gouëzel, released
+under the Apache 2.0 license).
 -/
 
 open Function Filter Topology
 
 /-- If every `y` has an approximate preimage `x`, `‖y - f x‖ ≤ ‖y‖ / 2`, of controlled norm
-`‖x‖ ≤ C ‖y‖`, then the continuous additive map `f` out of a Banach space is surjective. (The
-second step of the proof of the open mapping theorem.) -/
+`‖x‖ ≤ C ‖y‖`, then the continuous additive map `f` out of a Banach space is surjective.
+
+This is the second step of the proof of the open mapping theorem. The proof is that of Mathlib's
+`ContinuousLinearMap.exists_preimage_norm_le` (by Sébastien Gouëzel), with two changes: the
+approximate preimages are a hypothesis, so that `f` need only be additive and continuous, and the
+norm bound for the preimage is omitted. -/
 theorem AddMonoidHom.surjective_of_approx {E F : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] [NormedAddCommGroup F] (f : E →+ F) (hf : Continuous f)
     (C : ℝ) (hC0 : 0 ≤ C) (hC : ∀ y, ∃ x, ‖y - f x‖ ≤ 1 / 2 * ‖y‖ ∧ ‖x‖ ≤ C * ‖y‖) :

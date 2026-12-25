@@ -5,7 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.HilbertModules.GradedAlgebra
+public import IndexTheory.CStarAlgebra.GradedAlgebra
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.Hom
 

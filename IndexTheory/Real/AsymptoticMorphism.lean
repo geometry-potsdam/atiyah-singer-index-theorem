@@ -202,14 +202,8 @@ theorem exists_isReal_evenIsometry_stdHilb (H : Type)
     [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H]
     [GradedHilbertModule ℂ H] [TopologicalSpace.SeparableSpace H] [RealHilbertModule ℂ H] :
     ∃ V : EvenIsometry ℂ H StdHilb, V.IsReal := by
-  have hone : ∀ x : H, x <• (1 : ℂ) = x := fun x =>
-    hinner_ext (A := ℂ) fun z => by rw [hinner_smul_op_right, mul_one]
-  have hcg : CountablyGenerated ℂ H := by
-    refine ⟨TopologicalSpace.denseSeq H, (TopologicalSpace.denseRange_denseSeq H).mono ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact Submodule.subset_span ⟨(n, 1), hone _⟩
   obtain ⟨W, hW⟩ := exists_isReal_stabilization (E := H) (StandardModule.coordinates ℂ)
-    StandardModule.isReal_coordinates hcg.inMultiplier
+    StandardModule.isReal_coordinates (CountablyGenerated.of_separableSpace H).inMultiplier
   exact ⟨W.toIsometry.comp (EvenIsometry.inl ℂ H (StandardModule ℂ)),
     hW.toIsometry.comp isReal_isometry_inl⟩
 
@@ -270,7 +264,7 @@ variable {F : RGHilb B}
 
 /-- `χ_Φ = d_H ∘ (id ⊗̂ Φ) ∘ Δ` is Real for Real `d` and `Φ`. -/
 lemma isReal_suspCycleHom {d : SuspAsymptoticHom A 𝒦[B](F)} (hd : d.IsReal) (H : RGHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] {Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)} (hΦ : Φ.IsReal) :
+    {Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)} (hΦ : Φ.IsReal) :
     (suspCycleHom d H.toGHilb Φ).IsReal := fun f =>
   -- term mode: `rw` under `ampSusp` is slow (keyed matching unfolds the tensor instances)
   (suspCycleHom_apply d H.toGHilb Φ (realConj f)).trans
@@ -323,60 +317,22 @@ theorem rstdClass_add {d : SuspAsymptoticHom A 𝒦[B](F)} (hd : d.IsReal)
     {φ φ' : StandardHom A} (hφ : φ.IsReal) (hφ' : φ'.IsReal) :
     rstdClass hd hU (isReal_conjSum (isReal_stdSumUnitary hU hw) hφ hφ') =
       rstdClass hd hU hφ + rstdClass hd hU hφ' := by
-  have hn : ∀ (v : EvenIsometry ℂ StdHilb StdHilb) (Φ : 𝒮 →⋆ᵍ 𝒦[A](StdHilb ⊗ᴴ[A] A)) (f : 𝒮),
-      suspCycleHom d (GHilb.of StdHilb) ((HilbTensor.isometryTensor A A v).embCompacts.comp Φ) f =
-        AsymptoticAlgebra.map (HilbTensor.isometryTensor B F v).embCompacts
-          (suspCycleHom d (GHilb.of StdHilb) Φ f) := fun v Φ f =>
-    (DFunLike.congr_fun (suspCycleHom_isometryTensor d (H := GHilb.of StdHilb)
-      (H' := GHilb.of StdHilb) v Φ) f).trans (GradedHom.comp_apply _ _ f)
-  have hσ : ∀ f, suspCycleHom d (GHilb.of StdHilb) (stdTransport U
-        ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ'))) f =
-      AsymptoticAlgebra.map (HilbTensor.isometryTensor B F
-          (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb))).embCompacts
-        (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ) f) +
-      AsymptoticAlgebra.map (HilbTensor.isometryTensor B F
-          (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb))).embCompacts
-        (suspCycleHom d (GHilb.of StdHilb) (stdTransport U φ') f) := fun f =>
-    (suspCycleHom_add d (GHilb.of StdHilb)
-      (stdTransport U ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')))
-      ((HilbTensor.isometryTensor A A
-        (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb))).embCompacts.comp
-          (stdTransport U φ))
-      ((HilbTensor.isometryTensor A A
-        (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb))).embCompacts.comp
-          (stdTransport U φ'))
-      (stdTransport_sum U w φ φ') f).trans
-      (congrArg₂ (· + ·)
-        (hn (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb)) (stdTransport U φ) f)
-        (hn (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb)) (stdTransport U φ') f))
   exact rcayleyClass_add_of_unitary (G := RGHilb.of (StdHilb ⊗ᴴ[B] F))
     (isReal_tensorSumUnitary B F hw)
     (HilbTensor.isometryTensor B F (w.toIsometry.comp (EvenIsometry.inl ℂ StdHilb StdHilb)))
     (HilbTensor.isometryTensor B F (w.toIsometry.comp (EvenIsometry.inr ℂ StdHilb StdHilb)))
-    (tensorSumUnitary_inl B F w) (tensorSumUnitary_inr B F w) _ _ _ hσ
+    (tensorSumUnitary_inl B F w) (tensorSumUnitary_inr B F w) _ _ _
+    (suspCycleHom_stdTransport_sum d U w φ φ')
 
 /-- Real version of `stdClass_isometryTensor`. -/
 theorem rstdClass_isometryTensor {d : SuspAsymptoticHom A 𝒦[B](F)} (hd : d.IsReal)
     {U : EvenUnitary A (StdHilb ⊗ᴴ[A] A) (StandardModule A)} (hU : U.IsReal) (H : RGHilb ℂ)
-    [TopologicalSpace.SeparableSpace H] {v : EvenIsometry ℂ H StdHilb} (hv : v.IsReal)
+    {v : EvenIsometry ℂ H StdHilb} (hv : v.IsReal)
     {Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)} (hΦ : Φ.IsReal) :
     rstdClass hd hU ((isReal_embCompacts
         (hU.toIsometry.comp (isReal_isometryTensor A A hv))).comp hΦ) =
       rcayleyClass (RGHilb.of (H ⊗ᴴ[B] F)) (isReal_suspCycleHom hd H hΦ) := by
-  have e : U.symm.toIsometry.comp (U.toIsometry.comp (HilbTensor.isometryTensor A A v)) =
-      HilbTensor.isometryTensor A A v := EvenIsometry.ext fun x => U.symm_apply_apply _
-  have ht : stdTransport U
-      ((U.toIsometry.comp (HilbTensor.isometryTensor A A v)).embCompacts.comp Φ) =
-      (HilbTensor.isometryTensor A A v).embCompacts.comp Φ := GradedHom.ext fun f =>
-    (DFunLike.congr_fun (EvenIsometry.embCompacts_comp U.symm.toIsometry
-      (U.toIsometry.comp (HilbTensor.isometryTensor A A v))) (Φ f)).symm.trans
-      (congrArg (fun k : EvenIsometry A (H ⊗ᴴ[A] A) (StdHilb ⊗ᴴ[A] A) => k.embCompacts (Φ f)) e)
-  have h1 : suspCycleHom d (GHilb.of StdHilb) (stdTransport U
-      ((U.toIsometry.comp (HilbTensor.isometryTensor A A v)).embCompacts.comp Φ)) =
-      (AsymptoticAlgebra.map (HilbTensor.isometryTensor B F v).embCompacts).comp
-        (suspCycleHom d H.toGHilb Φ) :=
-    (congrArg (suspCycleHom d (GHilb.of StdHilb)) ht).trans
-      (suspCycleHom_isometryTensor d (H := H.toGHilb) (H' := GHilb.of StdHilb) v Φ)
+  have h1 := suspCycleHom_stdTransport_isometryTensor d U H.toGHilb v Φ
   have key := rcayleyClass_embCompacts (G := RGHilb.of (H ⊗ᴴ[B] F))
     (G' := RGHilb.of (StdHilb ⊗ᴴ[B] F)) (isReal_isometryTensor B F hv)
     (isReal_suspCycleHom hd H hΦ)

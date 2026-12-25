@@ -5,8 +5,9 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.KTheory.AsymptoticAlgebra
+public import IndexTheory.CStarAlgebra.AsymptoticAlgebra
 public import IndexTheory.KTheory.FunctionAlgebras
+public import IndexTheory.KTheory.Functoriality
 public import IndexTheory.KTheory.StandardPath
 
 @[expose] public section
@@ -233,23 +234,21 @@ theorem dense_span_smul_const :
         Set C(unitInterval, 𝔄 D)) :=
   dense_span_smul_const_aux D
 
+/-- For a homotopy `(χ_s)` of graded ⋆-homomorphisms `C → 𝔄 D`, the homomorphism
+`ν ∘ χ : C → 𝔄 C([0,1], D)` evaluates to `χ_s` at `s`. -/
+theorem map_ev_comp_nu_comp_toPath {C : Type*} [NonUnitalCStarAlgebra C] [Grading C]
+    {χ₀ χ₁ : C →⋆ᵍ 𝔄 D} (h : GradedHom.Homotopy χ₀ χ₁) (s : unitInterval) :
+    (AsymptoticAlgebra.map (ev s)).comp ((nu D).comp h.toPath) = h.toFun s :=
+  GradedHom.ext fun c => DFunLike.congr_fun (map_ev_comp_nu s) (h.toPath c)
+
 /-- Vault `compact_operator_amplification`, part 3 ("in particular"): a pointwise norm-continuous
 path of graded ⋆-homomorphisms `χ_s : C → 𝔄 D` assembles to a graded ⋆-homomorphism
 `C → 𝔄 C([0,1], D)` whose evaluations are the `χ_s`. -/
 theorem exists_assemble {C : Type*} [NonUnitalCStarAlgebra C] [Grading C]
     (χ : unitInterval → C →⋆ᵍ 𝔄 D) (hχ : ∀ c, Continuous fun s => χ s c) :
     ∃ χ' : C →⋆ᵍ 𝔄 C(unitInterval, D), ∀ s, (AsymptoticAlgebra.map (ev s)).comp χ' = χ s := by
-  -- the path as a graded ⋆-homomorphism `C → C([0,1], 𝔄 D)`
-  let ψ : C →⋆ᵍ C(unitInterval, 𝔄 D) :=
-    { toFun := fun c => ⟨fun s => χ s c, hχ c⟩
-      map_smul' := fun a c => by ext s; exact map_smul (χ s) a c
-      map_zero' := by ext s; exact map_zero (χ s)
-      map_add' := fun c c' => by ext s; exact map_add (χ s) c c'
-      map_mul' := fun c c' => by ext s; exact map_mul (χ s) c c'
-      map_star' := fun c => by ext s; exact map_star (χ s) c
-      map_grading' := fun c => by ext s; exact (χ s).map_grading c }
-  refine ⟨(nu D).comp ψ, fun s => GradedHom.ext fun c => ?_⟩
-  exact DFunLike.congr_fun (map_ev_comp_nu s) (ψ c)
+  let h : GradedHom.Homotopy (χ 0) (χ 1) := ⟨χ, hχ, rfl, rfl⟩
+  exact ⟨(nu D).comp h.toPath, map_ev_comp_nu_comp_toPath h⟩
 
 end Parameters
 

@@ -5,7 +5,9 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.KTheory.AsymptoticAlgebra
+public import IndexTheory.CStarAlgebra.AsymptoticAlgebra
+public import IndexTheory.KTheory.Comultiplication
+public import IndexTheory.KTheory.KGroup
 public import IndexTheory.HilbertModules.HilbertSpaceTensor
 
 @[expose] public section
@@ -19,7 +21,8 @@ Vault: `statements/compact_operator_amplification.md`.
 `MaxGradedTensor.leftComm` (its formula `leftComm_tmul`); the construction of `d_H` itself
 (`exists_ampSusp`) does not use nested-product isomorphisms.
 
-Throughout, `H` is a separable graded Hilbert space (a graded Hilbert `ℂ`-module in `Type`),
+Throughout, `H` is a graded Hilbert space (a graded Hilbert `ℂ`-module in `Type`; separability is
+not needed),
 `A, B` are graded C⋆-algebras in `Type u` and `F` is a graded Hilbert `B`-module in `Type u`.
 All tensor products `⊗̂` are `MaxGradedTensor`.
 
@@ -64,9 +67,9 @@ universe u
 
 variable (H H' : Type)
   [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H]
-  [GradedHilbertModule ℂ H] [TopologicalSpace.SeparableSpace H]
+  [GradedHilbertModule ℂ H]
   [NormedAddCommGroup H'] [NormedSpace ℂ H'] [SMul ℂᵐᵒᵖ H'] [CStarModule ℂᵐᵒᵖ H']
-  [CompleteSpace H'] [GradedHilbertModule ℂ H'] [TopologicalSpace.SeparableSpace H']
+  [CompleteSpace H'] [GradedHilbertModule ℂ H']
 variable (A B : Type u)
   [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]
   [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
@@ -88,32 +91,6 @@ lemma gradedHom_map_evenPart (f : A₁ →⋆ᵍ D) (a : A₁) :
 lemma gradedHom_map_oddPart (f : A₁ →⋆ᵍ D) (a : A₁) :
     f (Grading.oddPart a) = Grading.oddPart (f a) := by
   simp only [Grading.oddPart, map_smul, map_sub, GradedHom.map_grading]
-
-/-- The inverse of a bijective graded ⋆-homomorphism. -/
-def gradedHomInverse (f : A₁ →⋆ᵍ D) (hf : Function.Bijective f) : D →⋆ᵍ A₁ where
-  toFun := (Equiv.ofBijective f hf).symm
-  map_smul' c x := hf.1 (by
-    rw [Equiv.ofBijective_apply_symm_apply f hf, map_smul,
-      Equiv.ofBijective_apply_symm_apply f hf]; rfl)
-  map_zero' := hf.1 (by rw [Equiv.ofBijective_apply_symm_apply f hf, map_zero])
-  map_add' x y := hf.1 (by
-    rw [Equiv.ofBijective_apply_symm_apply f hf, map_add,
-      Equiv.ofBijective_apply_symm_apply f hf, Equiv.ofBijective_apply_symm_apply f hf])
-  map_mul' x y := hf.1 (by
-    rw [Equiv.ofBijective_apply_symm_apply f hf, map_mul,
-      Equiv.ofBijective_apply_symm_apply f hf, Equiv.ofBijective_apply_symm_apply f hf])
-  map_star' x := hf.1 (by
-    rw [Equiv.ofBijective_apply_symm_apply f hf, map_star,
-      Equiv.ofBijective_apply_symm_apply f hf])
-  map_grading' x := hf.1 (by
-    rw [Equiv.ofBijective_apply_symm_apply f hf, GradedHom.map_grading,
-      Equiv.ofBijective_apply_symm_apply f hf])
-
-lemma apply_gradedHomInverse (f : A₁ →⋆ᵍ D) (hf : Function.Bijective f) (x : D) :
-    f (gradedHomInverse f hf x) = x := Equiv.ofBijective_apply_symm_apply f hf x
-
-lemma gradedHomInverse_apply (f : A₁ →⋆ᵍ D) (hf : Function.Bijective f) (a : A₁) :
-    gradedHomInverse f hf (f a) = a := Equiv.ofBijective_symm_apply_apply f hf a
 
 /-- Graded commutation from the Koszul rule `ψ(b) φ(a) = φ(a) ψ(b₀) + φ(ε(a)) ψ(b₁)`. -/
 lemma gradedCommute_of_mul_comm' {φ : A₁ →⋆ᵍ D} {ψ : A₂ →⋆ᵍ D}
@@ -199,58 +176,14 @@ open MaxGradedTensor
 variable {A₁ A₂ : Type*} [NonUnitalCStarAlgebra A₁] [Grading A₁] [NonUnitalCStarAlgebra A₂]
   [Grading A₂]
 
-/-- `(a ⊗̂ 1) z ∈ A₁ ⊗̂ A₂` for `z ∈ A₁ ⊗̂ A₂`. -/
-lemma amp_left_mul_mem (a : A₁) (z : MaxGradedTensor A₁ A₂) :
-    left A₁ A₂ a * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂ := by
-  refine dense_span_tmul.induction
-    (P := fun z : MaxGradedTensor A₁ A₂ => left A₁ A₂ a * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂)
-    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtypeVal)) z
-  induction hy using Submodule.span_induction with
-  | mem y hy =>
-    obtain ⟨⟨a', b'⟩, rfl⟩ := hy
-    change left A₁ A₂ a * (left A₁ A₂ a' * right A₁ A₂ b') ∈ subalgebra A₁ A₂
-    rw [← mul_assoc, ← map_mul]
-    exact tmul_mem _ _
-  | zero =>
-    change left A₁ A₂ a * 0 ∈ subalgebra A₁ A₂
-    rw [mul_zero]; exact zero_mem _
-  | add y z _ _ hy hz =>
-    change left A₁ A₂ a * ((y : Amb A₁ A₂) + z) ∈ subalgebra A₁ A₂
-    rw [mul_add]; exact add_mem hy hz
-  | smul c y _ hy =>
-    change left A₁ A₂ a * (c • (y : Amb A₁ A₂)) ∈ subalgebra A₁ A₂
-    rw [mul_smul_comm]; exact SMulMemClass.smul_mem c hy
-
-/-- `(1 ⊗̂ b) z ∈ A₁ ⊗̂ A₂` for `z ∈ A₁ ⊗̂ A₂`. -/
-lemma amp_right_mul_mem (b : A₂) (z : MaxGradedTensor A₁ A₂) :
-    right A₁ A₂ b * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂ := by
-  refine dense_span_tmul.induction
-    (P := fun z : MaxGradedTensor A₁ A₂ => right A₁ A₂ b * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂)
-    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtypeVal)) z
-  induction hy using Submodule.span_induction with
-  | mem y hy =>
-    obtain ⟨⟨a', b'⟩, rfl⟩ := hy
-    change right A₁ A₂ b * (left A₁ A₂ a' * right A₁ A₂ b') ∈ subalgebra A₁ A₂
-    rw [← mul_assoc, gradedCommute_left_right.mul_comm' a' b, add_mul, mul_assoc, mul_assoc,
-      ← map_mul, ← map_mul]
-    exact add_mem (tmul_mem _ _) (tmul_mem _ _)
-  | zero =>
-    change right A₁ A₂ b * 0 ∈ subalgebra A₁ A₂
-    rw [mul_zero]; exact zero_mem _
-  | add y z _ _ hy hz =>
-    change right A₁ A₂ b * ((y : Amb A₁ A₂) + z) ∈ subalgebra A₁ A₂
-    rw [mul_add]; exact add_mem hy hz
-  | smul c y _ hy =>
-    change right A₁ A₂ b * (c • (y : Amb A₁ A₂)) ∈ subalgebra A₁ A₂
-    rw [mul_smul_comm]; exact SMulMemClass.smul_mem c hy
-
 variable [PartialOrder (MaxGradedTensor A₁ A₂)] [StarOrderedRing (MaxGradedTensor A₁ A₂)]
 
 /-- Left multiplication by `a ⊗̂ 1` as an adjointable operator on the Hilbert module
 `A₁ ⊗̂ A₂` over itself. -/
 def ampMulLeftOp (a : A₁) : 𝓛[MaxGradedTensor A₁ A₂](MaxGradedTensor A₁ A₂) :=
-  ⟨fun z => ⟨left A₁ A₂ a * z, amp_left_mul_mem a z⟩,
-    fun w => ⟨left A₁ A₂ (star a) * w, amp_left_mul_mem (star a) w⟩, fun z w => Subtype.ext (by
+  ⟨fun z => ⟨left A₁ A₂ a * z, MaxGradedTensor.left_mul_mem a z⟩,
+    fun w => ⟨left A₁ A₂ (star a) * w, MaxGradedTensor.left_mul_mem (star a) w⟩,
+    fun z w => Subtype.ext (by
       change star (left A₁ A₂ a * (z : Amb A₁ A₂)) * (w : Amb A₁ A₂) =
         star (z : Amb A₁ A₂) * (left A₁ A₂ (star a) * w)
       rw [star_mul, map_star, mul_assoc])⟩
@@ -258,8 +191,9 @@ def ampMulLeftOp (a : A₁) : 𝓛[MaxGradedTensor A₁ A₂](MaxGradedTensor A�
 /-- Left multiplication by `1 ⊗̂ b` as an adjointable operator on the Hilbert module
 `A₁ ⊗̂ A₂` over itself. -/
 def ampMulRightOp (b : A₂) : 𝓛[MaxGradedTensor A₁ A₂](MaxGradedTensor A₁ A₂) :=
-  ⟨fun z => ⟨right A₁ A₂ b * z, amp_right_mul_mem b z⟩,
-    fun w => ⟨right A₁ A₂ (star b) * w, amp_right_mul_mem (star b) w⟩, fun z w => Subtype.ext (by
+  ⟨fun z => ⟨right A₁ A₂ b * z, MaxGradedTensor.right_mul_mem b z⟩,
+    fun w => ⟨right A₁ A₂ (star b) * w, MaxGradedTensor.right_mul_mem (star b) w⟩,
+    fun z w => Subtype.ext (by
       change star (right A₁ A₂ b * (z : Amb A₁ A₂)) * (w : Amb A₁ A₂) =
         star (z : Amb A₁ A₂) * (right A₁ A₂ (star b) * w)
       rw [star_mul, map_star, mul_assoc])⟩
@@ -544,7 +478,7 @@ open scoped RightActions
 
 variable {H}
 
-omit [CompleteSpace H] [TopologicalSpace.SeparableSpace H] in
+omit [CompleteSpace H] in
 /-- To prove an additive property for all vectors of a graded Hilbert space it suffices to prove
 it for even and for odd vectors. -/
 lemma hilb_parity_induction {P : H → Prop} (h0 : ∀ ξ, gradingOp (A := ℂ) ξ = ξ → P ξ)
@@ -557,7 +491,6 @@ lemma hilb_parity_induction {P : H → Prop} (h0 : ∀ ξ, gradingOp (A := ℂ) 
   · simp only [map_smul, map_add, GradedHilbertModule.gradingOp_gradingOp, add_comm]
   · simp only [map_smul, map_sub, GradedHilbertModule.gradingOp_gradingOp, ← smul_neg, neg_sub]
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma θ_mul_mul_θ (ξ ξ' η' η : H) (k : 𝓛[ℂ](H)) :
     θ ℂ ξ ξ' * k * θ ℂ η' η = ⟪ξ', k η'⟫_[ℂ] • θ ℂ ξ η := by
   ext v
@@ -567,7 +500,6 @@ lemma θ_mul_mul_θ (ξ ξ' η' η : H) (k : 𝓛[ℂ](H)) :
 
 end HilbParity
 
-omit [TopologicalSpace.SeparableSpace H] in
 /-- Adjointable operators on `H ⊗ F` that agree on simple tensors are equal. -/
 lemma hilbTensor_adjointable_ext {S T : 𝓛[B](H ⊗ᴴ[B] F)}
     (h : ∀ (ξ : H) (x : F), S (HilbTensor.tmul B ξ x) = T (HilbTensor.tmul B ξ x)) : S = T :=
@@ -581,7 +513,6 @@ section JSurjective
 
 open InteriorTensor
 
-omit [TopologicalSpace.SeparableSpace H] in
 /-- `C_ξ T C_η⋆ = (1 ⊗̂ T)(θ_{ξ,η} ⊗ 1)` for even `ξ`. -/
 lemma creation_comp_of_even (T : 𝓛[A](A)) {ξ : H} (hξ : gradingOp (A := ℂ) ξ = ξ) (η : H) :
     (creation (scalarHom A A) ξ).comp (T.comp (creation (scalarHom A A) η).adj) =
@@ -594,7 +525,6 @@ lemma creation_comp_of_even (T : 𝓛[A](A)) {ξ : H} (hξ : gradingOp (A := ℂ
     rw [creation_adjoint_tmul, HilbTensor.tensorOne_tmul, θ_apply, e,
       HilbTensor.oneTensor_tmul_of_even A T hξ]
 
-omit [TopologicalSpace.SeparableSpace H] in
 /-- `C_ξ T C_η⋆ = (1 ⊗̂ ε(T))(θ_{ξ,η} ⊗ 1)` for odd `ξ`. -/
 lemma creation_comp_of_odd (T : 𝓛[A](A)) {ξ : H} (hξ : gradingOp (A := ℂ) ξ = -ξ) (η : H) :
     (creation (scalarHom A A) ξ).comp (T.comp (creation (scalarHom A A) η).adj) =
@@ -612,7 +542,6 @@ lemma creation_comp_of_odd (T : 𝓛[A](A)) {ξ : H} (hξ : gradingOp (A := ℂ)
 def ampJRange : NonUnitalStarSubalgebra ℂ 𝓛[A](H ⊗ᴴ[A] A) :=
   NonUnitalStarAlgHom.range (ampJAux H A).toNonUnitalStarAlgHom
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma tensorOne_mul_oneTensor_mem_ampJRange (k : 𝒦[ℂ](H)) (a : A) :
     HilbTensor.tensorOne A H A (k : 𝓛[ℂ](H)) * HilbTensor.oneTensor A H A (leftMul a) ∈
       ampJRange H A :=
@@ -620,7 +549,6 @@ lemma tensorOne_mul_oneTensor_mem_ampJRange (k : 𝒦[ℂ](H)) (a : A) :
     MaxGradedTensor.lift_tmul ((HilbTensor.tensorOne A H A).comp (𝒦[ℂ](H)).incl)
       ((HilbTensor.oneTensor A H A).comp leftMulHom) _ k a⟩
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma oneTensor_mul_tensorOne_mem_ampJRange (k : 𝒦[ℂ](H)) (a : A) :
     HilbTensor.oneTensor A H A (leftMul a) * HilbTensor.tensorOne A H A (k : 𝓛[ℂ](H)) ∈
       ampJRange H A := by
@@ -633,7 +561,6 @@ lemma oneTensor_mul_tensorOne_mem_ampJRange (k : 𝒦[ℂ](H)) (a : A) :
     exact (map_star leftMulHom (star a)).symm.trans (congrArg leftMul (star_star a))
   rwa [e] at h
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma creation_comp_mem_ampJRange (c : A) (ξ η : H) :
     (creation (scalarHom A A) ξ).comp ((leftMul c).comp (creation (scalarHom A A) η).adj) ∈
       ampJRange H A := by
@@ -655,7 +582,6 @@ lemma creation_comp_mem_ampJRange (c : A) (ξ η : H) :
     rw [e]
     exact add_mem h h'
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma θ_tmul_tmul_mem_ampJRange (ξ η : H) (a b : A) :
     θ A (HilbTensor.tmul A ξ a) (HilbTensor.tmul A η b) ∈ ampJRange H A := by
   have e1 : θ A a b = leftMul (a * star b) := Adjointable.ext fun z => by
@@ -667,14 +593,12 @@ lemma θ_tmul_tmul_mem_ampJRange (ξ η : H) (a b : A) :
   rw [e2, e1]
   exact creation_comp_mem_ampJRange H A _ ξ η
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma mem_closure_span_tmul (x : H ⊗ᴴ[A] A) :
     x ∈ (Submodule.span ℂ (Set.range fun p : H × A =>
       HilbTensor.tmul A p.1 p.2)).topologicalClosure := by
   rw [← SetLike.mem_coe, Submodule.topologicalClosure_coe]
   exact (dense_span_tmul (scalarHom A A)) x
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma θ_mem_closure_ampJRange (x y : H ⊗ᴴ[A] A) :
     θ A x y ∈ (ampJRange H A).topologicalClosure := by
   have hcl : IsClosed (((ampJRange H A).topologicalClosure :
@@ -699,7 +623,6 @@ lemma θ_mem_closure_ampJRange (x y : H ⊗ᴴ[A] A) :
       (mem_closure_span_tmul H A y)
   exact star_mem h2
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma compacts_le_closure_ampJRange {T : 𝓛[A](H ⊗ᴴ[A] A)} (hT : T ∈ 𝒦[A](H ⊗ᴴ[A] A)) :
     T ∈ (ampJRange H A).topologicalClosure :=
   map_mem_of_mem_closure_span
@@ -760,12 +683,10 @@ def ampCornerₗ (ξ η : H) : 𝒦[A](H ⊗ᴴ[A] A) →ₗ[ℂ] 𝒦[A](A) whe
     Adjointable.map_smul (creation (scalarHom A A) ξ).adj c
       ((T : 𝓛[A](H ⊗ᴴ[A] A)) (creation (scalarHom A A) η x)))
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma coe_ampCornerₗ (ξ η : H) (T : 𝒦[A](H ⊗ᴴ[A] A)) :
     (ampCornerₗ H A ξ η T : 𝓛[A](A)) = (creation (scalarHom A A) ξ).adj.comp
       ((T : 𝓛[A](H ⊗ᴴ[A] A)).comp (creation (scalarHom A A) η)) := rfl
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma norm_ampCornerₗ_le (ξ η : H) (T : 𝒦[A](H ⊗ᴴ[A] A)) :
     ‖ampCornerₗ H A ξ η T‖ ≤
       ‖(creation (scalarHom A A) ξ).adj‖ * ‖creation (scalarHom A A) η‖ * ‖T‖ :=
@@ -787,7 +708,6 @@ operator on `A`. -/
 def ampCorner (ξ η : H) : 𝒦[A](H ⊗ᴴ[A] A) →L[ℂ] 𝒦[A](A) :=
   (ampCornerₗ H A ξ η).mkContinuous _ (norm_ampCornerₗ_le H A ξ η)
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma ampCorner_apply (ξ η : H) (T : 𝒦[A](H ⊗ᴴ[A] A)) (b : A) :
     (ampCorner H A ξ η T : 𝓛[A](A)) b =
       (creation (scalarHom A A) ξ).adjoint ((T : 𝓛[A](H ⊗ᴴ[A] A)) (HilbTensor.tmul A η b)) := rfl
@@ -815,7 +735,6 @@ local notation "lf" => MaxGradedTensor.left 𝒦[ℂ](H) A
 local notation "rt" => MaxGradedTensor.right 𝒦[ℂ](H) A
 local notation "Amb" => MaxGradedTensor.Amb 𝒦[ℂ](H) A
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma corner_algebra {D : Type*} [NonUnitalRing D] [Module ℂ D] [IsScalarTower ℂ D D]
     (P K R M Re T : D) (c : ℂ) (hm : R * M = M * Re) (h3 : P * (K * M) = c • T) :
     P * ((K * R) * M) = c • (T * Re) := by
@@ -829,17 +748,17 @@ theorem ampJ_corner_tmul (e e' : A →L[ℂ] A) (he' : ∀ a, e' (e' a) = a) (ξ
     (hm : ∀ a : A, rt a * lf (θK η' η) = lf (θK η' η) * rt (e a))
     (k : 𝒦[ℂ](H)) (a : A) :
     lf (θK ξ ξ') * ((lf k * rt a) * lf (θK η' η)) =
-      lf (θK ξ η) * rt (e (e' (gradedHomInverse (leftMulCompacts A)
+      lf (θK ξ η) * rt (e (e' (gradedHomInv (leftMulCompacts A)
         (leftMulCompacts_bijective A)
           (ampCorner H A ξ' η' (ampJ H A (MaxGradedTensor.tmul k a)))))) := by
-  have h1 : gradedHomInverse (leftMulCompacts A) (leftMulCompacts_bijective A)
+  have h1 : gradedHomInv (leftMulCompacts A) (leftMulCompacts_bijective A)
       (ampCorner H A ξ' η' (ampJ H A (MaxGradedTensor.tmul k a))) =
       ⟪ξ', (k : 𝓛[ℂ](H)) η'⟫_[ℂ] • e' a :=
-    (congrArg _ (hE k a)).trans (gradedHomInverse_apply _ _ _)
+    (congrArg _ (hE k a)).trans (gradedHomInv_apply _ _ _)
   have h2 : e (e' (⟪ξ', (k : 𝓛[ℂ](H)) η'⟫_[ℂ] • e' a)) =
       ⟪ξ', (k : 𝓛[ℂ](H)) η'⟫_[ℂ] • e a := by
     rw [map_smul, he', map_smul]
-  have hR : e (e' (gradedHomInverse (leftMulCompacts A) (leftMulCompacts_bijective A)
+  have hR : e (e' (gradedHomInv (leftMulCompacts A) (leftMulCompacts_bijective A)
       (ampCorner H A ξ' η' (ampJ H A (MaxGradedTensor.tmul k a))))) =
       ⟪ξ', (k : 𝓛[ℂ](H)) η'⟫_[ℂ] • e a := (congrArg (fun w => e (e' w)) h1).trans h2
   have h3 : θK (A₀ := ℂ) ξ ξ' * (k * θK η' η) =
@@ -852,7 +771,7 @@ theorem ampJ_corner_tmul (e e' : A →L[ℂ] A) (he' : ∀ a, e' (e' a) = a) (ξ
       ((congrArg lf h3).trans (map_smul lf _ _))
   have hL := corner_algebra (lf (θK ξ ξ')) (lf k) (rt a) (lf (θK η' η)) (rt (e a))
     (lf (θK ξ η)) ⟪ξ', (k : 𝓛[ℂ](H)) η'⟫_[ℂ] (hm a) h3'
-  have hR' : lf (θK ξ η) * rt (e (e' (gradedHomInverse (leftMulCompacts A)
+  have hR' : lf (θK ξ η) * rt (e (e' (gradedHomInv (leftMulCompacts A)
       (leftMulCompacts_bijective A)
         (ampCorner H A ξ' η' (ampJ H A (MaxGradedTensor.tmul k a)))))) =
       ⟪ξ', (k : 𝓛[ℂ](H)) η'⟫_[ℂ] • (lf (θK ξ η) * rt (e a)) :=
@@ -872,7 +791,7 @@ theorem ampJ_corner_zero (e e' : A →L[ℂ] A) (he' : ∀ a, e' (e' a) = a) (ξ
     lf (θK ξ ξ') * ((z : Amb) * lf (θK η' η)) = 0 := by
   let G : 𝒦[A](H ⊗ᴴ[A] A) →L[ℂ] Amb :=
     ampVal.comp ((ampTmulRight (A₁ := 𝒦[ℂ](H)) (A₂ := A) (θK ξ η)).comp (e.comp (e'.comp
-      ((gradedHomCLM (gradedHomInverse (leftMulCompacts A) (leftMulCompacts_bijective A))).comp
+      ((gradedHomCLM (gradedHomInv (leftMulCompacts A) (leftMulCompacts_bijective A))).comp
         (ampCorner H A ξ' η')))))
   let L1 : MaxGradedTensor 𝒦[ℂ](H) A →L[ℂ] Amb :=
     ((ContinuousLinearMap.mul ℂ Amb (lf (θK ξ ξ'))).comp
@@ -968,7 +887,6 @@ theorem ampJ_left_mul_mul_left (z : MaxGradedTensor 𝒦[ℂ](H) A) (hz : ampJ H
       exact h1 p.1 p.2 k₂)
   exact DFunLike.congr_fun h2 k₁
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma tmul_algebra {D : Type*} [NonUnitalRing D] (L R R' L0 L1 W : D)
     (e0 : L * R = R * L0 + R' * L1) (h0 : L0 * W = 0) (h1 : L1 * W = 0) : L * R * W = 0 := by
   rw [e0, add_mul, mul_assoc, mul_assoc, h0, h1, mul_zero, mul_zero, add_zero]
@@ -1008,7 +926,6 @@ theorem ampJ_mul_mul_eq_zero (z : MaxGradedTensor 𝒦[ℂ](H) A) (hz : ampJ H A
   simp only [ContinuousLinearMap.mul_apply', zero_apply] at h1
   exact (mul_assoc _ _ _).symm.trans h1
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma cstar_eq_zero_of_star_mul_mul {D : Type*} [NonUnitalCStarAlgebra D] (z : D)
     (h : star z * (z * (star z * z)) = 0) : z = 0 := by
   have h5 : star z * z = 0 := by
@@ -1106,7 +1023,6 @@ def ampRight : 𝔄 𝒦[B](F) →⋆ᵍ 𝔄 𝓛[B](H ⊗ᴴ[B] F) :=
 def ampIncl : 𝔄 𝒦[B](H ⊗ᴴ[B] F) →⋆ᵍ 𝔄 𝓛[B](H ⊗ᴴ[B] F) :=
   AsymptoticAlgebra.map (𝒦[B](H ⊗ᴴ[B] F)).incl
 
-omit [TopologicalSpace.SeparableSpace H] in
 theorem ampIncl_injective : Function.Injective (ampIncl H B F) :=
   AsymptoticAlgebra.map_injective _ (ClosedStarIdeal.incl_injective _)
 
@@ -1174,7 +1090,6 @@ theorem ampIncl_map_embCompacts (V : EvenIsometry ℂ H H') (k : 𝒦[ℂ](H)) (
     ampIncl_injective H B F (hy.trans (ampIncl_mk_ampPath H B F k R).symm)
   rw [hy', map_embCompacts_mk_ampPath, ampIncl_mk_ampPath]
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma isClosed_range_ampIncl : IsClosed (Set.range (ampIncl H B F)) :=
   ((ampIncl H B F).isometry (ampIncl_injective H B F)).isClosedEmbedding.isClosed_range
 
@@ -1228,14 +1143,14 @@ theorem exists_amp (ρ : A →⋆ᵍ 𝔄 𝒦[B](F)) :
   have h0 : ∃ χ : MaxGradedTensor 𝒦[ℂ](H) A →⋆ᵍ 𝔄 𝒦[B](H ⊗ᴴ[B] F),
       (ampIncl H B F).comp χ = ampAux H ρ := exists_ampAux_factor (A' := A) H ρ
   obtain ⟨χ, hχ⟩ := h0
-  refine ⟨χ.comp (gradedHomInverse (ampJ H A) (ampJ_bijective H A)), GradedHom.ext fun z => ?_⟩
-  have h1 : gradedHomInverse (ampJ H A) (ampJ_bijective H A) (ampJ H A z) = z :=
-    gradedHomInverse_apply _ _ z
+  refine ⟨χ.comp (gradedHomInv (ampJ H A) (ampJ_bijective H A)), GradedHom.ext fun z => ?_⟩
+  have h1 : gradedHomInv (ampJ H A) (ampJ_bijective H A) (ampJ H A z) = z :=
+    gradedHomInv_apply _ _ z
   have h2 : ampIncl H B F (χ z) = ampAux H ρ z :=
     (GradedHom.comp_apply (ampIncl H B F) χ z).symm.trans (DFunLike.congr_fun hχ z)
-  have h3 : ((ampIncl H B F).comp ((χ.comp (gradedHomInverse (ampJ H A)
+  have h3 : ((ampIncl H B F).comp ((χ.comp (gradedHomInv (ampJ H A)
       (ampJ_bijective H A))).comp (ampJ H A))) z = ampIncl H B F (χ
-        (gradedHomInverse (ampJ H A) (ampJ_bijective H A) (ampJ H A z))) := rfl
+        (gradedHomInv (ampJ H A) (ampJ_bijective H A) (ampJ H A z))) := rfl
   exact h3.trans ((congrArg (fun w => ampIncl H B F (χ w)) h1).trans h2)
 
 /-- The **amplification** `ρ_H : 𝒦_A(H ⊗ A) → 𝔄 𝒦_B(H ⊗ F)` of an asymptotic morphism
@@ -1321,15 +1236,15 @@ def suspα : 𝒦[ℂ](H) →⋆ᵍ 𝓛[𝒮A](H ⊗ᴴ[𝒮A] 𝒮A) :=
 def suspβ : A →⋆ᵍ 𝓛[𝒮A](H ⊗ᴴ[𝒮A] 𝒮A) :=
   (HilbTensor.oneTensor 𝒮A H 𝒮A).comp (ampMulRight 𝒮 A)
 
-omit [TopologicalSpace.SeparableSpace H] [PartialOrder A] [StarOrderedRing A] in
+omit [PartialOrder A] [StarOrderedRing A] in
 lemma gradedCommute_suspα_suspβ : GradedHom.GradedCommute (suspα H A) (suspβ H A) :=
   (HilbTensor.gradedCommute_tensorOne_oneTensor 𝒮A H 𝒮A).comp (𝒦[ℂ](H)).incl (ampMulRight 𝒮 A)
 
-omit [TopologicalSpace.SeparableSpace H] [PartialOrder A] [StarOrderedRing A] in
+omit [PartialOrder A] [StarOrderedRing A] in
 lemma gradedCommute_suspα_suspφ : GradedHom.GradedCommute (suspα H A) (suspφ H A) :=
   (HilbTensor.gradedCommute_tensorOne_oneTensor 𝒮A H 𝒮A).comp (𝒦[ℂ](H)).incl (ampMulLeft 𝒮 A)
 
-omit [TopologicalSpace.SeparableSpace H] [PartialOrder A] [StarOrderedRing A] in
+omit [PartialOrder A] [StarOrderedRing A] in
 lemma gradedCommute_suspφ_suspβ : GradedHom.GradedCommute (suspφ H A) (suspβ H A) :=
   (gradedCommute_ampMulLeft_ampMulRight (A₁ := 𝒮) (A₂ := A)).map (HilbTensor.oneTensor 𝒮A H 𝒮A)
 
@@ -1343,13 +1258,12 @@ def suspΓ₀ : MaxGradedTensor 𝒮 (MaxGradedTensor 𝒦[ℂ](H) A) →⋆ᵍ 
     (gradedCommute_lift_right (suspφ H A) (suspα H A) (suspβ H A) (gradedCommute_suspα_suspβ H A)
       (gradedCommute_suspα_suspφ H A).symm (gradedCommute_suspφ_suspβ H A))
 
-omit [TopologicalSpace.SeparableSpace H] in
 lemma susp_algebra {D : Type*} [NonUnitalRing D] (Φ Φ' K K0 K1 Bt L L' : D)
     (hc : Φ * K = K0 * Φ + K1 * Φ') (h : Φ * Bt = L) (h' : Φ' * Bt = L') :
     Φ * (K * Bt) = K0 * L + K1 * L' := by
   rw [← mul_assoc, hc, add_mul, mul_assoc, mul_assoc, h, h']
 
-omit [TopologicalSpace.SeparableSpace H] [PartialOrder A] [StarOrderedRing A] in
+omit [PartialOrder A] [StarOrderedRing A] in
 lemma suspφ_mul_suspβ (f : 𝒮) (a : A) :
     suspφ H A f * suspβ H A a =
       HilbTensor.oneTensor 𝒮A H 𝒮A (leftMul (MaxGradedTensor.tmul f a)) :=
@@ -1429,14 +1343,14 @@ theorem exists_ampSusp_aux (d : MaxGradedTensor 𝒮 A →⋆ᵍ 𝔄 𝒦[B](F)
             ampLeft H B F (Grading.oddPart k) *
               ampRight H B F (d (MaxGradedTensor.tmul (grading f) a)) := by
   refine ⟨((amp H d).comp (suspΓ H A)).comp (MaxGradedTensor.map (GradedHom.id 𝒮)
-    (gradedHomInverse (ampJ H A) (ampJ_bijective H A))), fun f k a => ?_⟩
+    (gradedHomInv (ampJ H A) (ampJ_bijective H A))), fun f k a => ?_⟩
   have e1 : MaxGradedTensor.map (GradedHom.id 𝒮)
-      (gradedHomInverse (ampJ H A) (ampJ_bijective H A))
+      (gradedHomInv (ampJ H A) (ampJ_bijective H A))
         (MaxGradedTensor.tmul f (ampJ H A (MaxGradedTensor.tmul k a))) =
       MaxGradedTensor.tmul f (MaxGradedTensor.tmul k a) :=
     (MaxGradedTensor.map_tmul (GradedHom.id 𝒮)
-      (gradedHomInverse (ampJ H A) (ampJ_bijective H A)) f _).trans
-      (congrArg (MaxGradedTensor.tmul f) (gradedHomInverse_apply _ _ _))
+      (gradedHomInv (ampJ H A) (ampJ_bijective H A)) f _).trans
+      (congrArg (MaxGradedTensor.tmul f) (gradedHomInv_apply _ _ _))
   have e2 : amp H d (suspΓ H A (MaxGradedTensor.tmul f (MaxGradedTensor.tmul k a))) =
       amp H d (ampJ H 𝒮A (MaxGradedTensor.tmul (Grading.evenPart k)
         (MaxGradedTensor.tmul f a))) +

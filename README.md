@@ -50,9 +50,10 @@ cohomological formula then follows from Bott periodicity and a Chern character c
 
 The development in the Blueprint uses
 
-- the **spectral model of K-theory** of graded C\*-algebras of S. Datta,
-  [arXiv:2410.21606](https://arxiv.org/abs/2410.21606), in which a cycle is a graded Hilbert module
-  with a graded \*-homomorphism from $C_0(\mathbb R)$ into its compact operators;
+- the **spectral model of K-theory** of graded C\*-algebras, which goes back to J. Trout,
+  [arXiv:math/9906106](https://arxiv.org/abs/math/9906106), partly in the formulation of S. Datta,
+  [arXiv:2410.21606](https://arxiv.org/abs/2410.21606); a cycle is a graded Hilbert module with a
+  graded \*-homomorphism from $C_0(\mathbb R)$ into its compact operators;
 - **Bott periodicity** proved inside this model by the Dirac and harmonic-oscillator argument;
 - a generalisation of Higson's third property to elliptic operators of **arbitrary order**;
 - an explicit comparison with **bundle K-theory** and an intrinsic compactly supported
@@ -98,13 +99,13 @@ is ready to be formalised.
   theorem. The arguments have been checked by automated reviews only; human verification is
   outstanding. Items whose latest recorded review is not positive carry a tag in the Blueprint.
 - **Formalisation.** The Lean library [`IndexTheory/`](IndexTheory) is Rudolf Zeidler's
-  formalisation (about 74,000 lines in 158 modules, free of `sorry`, using only the standard
+  formalisation (about 74,000 lines in 169 modules, free of `sorry`, using only the standard
   axioms), incorporated from his IndexTheory project with his permission and ported to Mathlib
   `v4.37.1`. It formalises graded Hilbert C\*-modules and Kasparov stabilisation, spectral
   K-theory, half-exactness and the long exact sequence, the K-homomorphisms induced by asymptotic
   morphisms, the harmonic oscillator, and complex, Real and eightfold Real Bott periodicity. Of the
-  320 Blueprint items, 102 are formalised completely (linked to their declarations, whose status
-  Verso Blueprint checks), 56 partially (tagged `lean-partial`, with the declarations and a note on
+  320 Blueprint items, 86 are formalised completely (linked to their declarations, whose status
+  Verso Blueprint checks), 72 partially (tagged `lean-partial`, with the declarations and a note on
   what is missing) and 8 have related declarations only (tagged `lean-related`). Further Lean
   development happens in this library.
 
@@ -133,8 +134,8 @@ is not copied into this repository. The Lean library `IndexTheory/` is **Rudolf 
 incorporated from his IndexTheory project with his permission; its provenance and the changes made
 in porting it are recorded in [`IndexTheory/README.md`](IndexTheory/README.md). The Blueprint is generated from the notes by
 [`scripts/vault_to_verso`](scripts/vault_to_verso). The mathematical sources of the vault
-are, above all, Higson's paper and Datta's spectral model of K-theory; all sources are cited in the
-Blueprint.
+are, above all, Higson's paper and Datta's paper on the spectral model of K-theory, which goes back
+to Trout; all sources are cited in the Blueprint.
 
 ## Repository layout
 

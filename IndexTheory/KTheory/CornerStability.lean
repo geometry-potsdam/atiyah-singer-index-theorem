@@ -50,7 +50,7 @@ Write `D = 𝒦_B(F)` and `η = csEta J …`.
 * `Γ_H ∘ ψ_H = id` is checked on the generators `k ⊗̂ L_d` (`csV_conj_tensorOne_mul_oneTensor`);
   `Γ_H` is injective because `η` is faithful, so also `ψ_H ∘ Γ_H = id`.
 * `η_* R = id` is then immediate on standard cycles `[ℓ̂² ⊗ D, Φ]`, and `R η_* = id` on
-  `[ℓ̂² ⊗ B, Φ] = [ℓ̂² ⊗ F, (1 ⊗ J)_* Φ]` (`csModIsom`, the even isometry `1 ⊗ J`).
+  `[ℓ̂² ⊗ B, Φ] = [ℓ̂² ⊗ F, (1 ⊗ J)_* Φ]` (`HilbTensor.moduleIsometry`, the even isometry `1 ⊗ J`).
 
 ## Deviations
 
@@ -61,9 +61,8 @@ Write `D = 𝒦_B(F)` and `η = csEta J …`.
   well-definedness is already proved. The vault's identities `η_* R = 1` (multiplication unitary)
   and `R η_* = 1` become `Γ_H ψ_H = id` and `ψ_H Γ_H = id`; the zero-summand argument of the vault
   is replaced by the isometry `1 ⊗ J : ℓ̂² ⊗ B → ℓ̂² ⊗ F` and `K.mk_embCompacts`.
-* "Even unit vector" is `gradingOp e = e` and `‖e‖ = 1`. Separability of `S` is not used; the
-  instance argument is kept in the statements of `K_map_cornerHom_bijective` and `cornerKEquiv`
-  only to match the design contract.
+* "Even unit vector" is `gradingOp e = e` and `‖e‖ = 1`. The vault assumes `S` separable; this is
+  not needed and not assumed here.
 -/
 
 open scoped ComplexOrder RightActions TensorProduct
@@ -77,104 +76,6 @@ universe u
 namespace IndexTheory.KTheory
 
 open HilbertModules MulOpposite
-
-/-! ### Faithful actions -/
-
-section Faithful
-
-variable {A D : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]
-  [NonUnitalCStarAlgebra D] [PartialOrder D] [StarOrderedRing D] [Grading D]
-variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [SMul Aᵐᵒᵖ G] [CStarModule Aᵐᵒᵖ G]
-  [CompleteSpace G] [GradedHilbertModule A G]
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Dᵐᵒᵖ E] [CStarModule Dᵐᵒᵖ E]
-  [CompleteSpace E] [GradedHilbertModule D E]
-
-/-- For a faithful action `ι : D → 𝓛_A(G)`, `S ⊗ 1 = 0` forces `S = 0`: if `S ⊗ 1 = 0` then
-`⟨g, ι⟨Sz, x'⟩ g'⟩ = ⟨(S ⊗ 1)(z ⊗ g), x' ⊗ g'⟩ = 0`. -/
-lemma cs_tensorOne_eq_zero (ι : D →⋆ᵍ 𝓛[A](G)) (hιinj : Function.Injective ι) {S : 𝓛[D](E)}
-    (h : InteriorTensor.tensorOne ι S = 0) : S = 0 := by
-  refine Adjointable.ext fun z => ?_
-  rw [Adjointable.zero_apply]
-  refine hinner_ext (A := D) fun x' => ?_
-  rw [hinner_zero_right, ← star_hinner]
-  have hd : ι ⟪S z, x'⟫_[D] = 0 := by
-    refine Adjointable.ext fun g' => hinner_ext (A := A) fun g => ?_
-    have h1 := InteriorTensor.hinner_tmul ι (S z) x' g g'
-    rw [← InteriorTensor.tensorOne_tmul ι S z g, h, Adjointable.zero_apply,
-      hinner_zero_left] at h1
-    rw [← h1, Adjointable.zero_apply, hinner_zero_right]
-  rw [hιinj (hd.trans (map_zero ι).symm), star_zero]
-
-end Faithful
-
-/-! ### Module isometries `1 ⊗ w : H ⊗ E → H ⊗ F` -/
-
-section ModIsom
-
-variable {B : Type*} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
-variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H]
-  [CompleteSpace H] [GradedHilbertModule ℂ H]
-variable {E F : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] [CompleteSpace E]
-  [GradedHilbertModule B E]
-  [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F] [CompleteSpace F]
-  [GradedHilbertModule B F]
-variable (w : EvenIsometry B E F)
-
-variable (H) in
-/-- `ξ ⊗ x ↦ ξ ⊗ w x` on the algebraic tensor product. -/
-def csModLinear : H ⊗[ℂ] E →ₗ[ℂ] H ⊗ᴴ[B] F :=
-  TensorProduct.lift ((InteriorTensor.tmulₗ (scalarHom B F)).compl₂ w.toLinearMap)
-
-lemma csModLinear_tmul (ξ : H) (x : E) :
-    csModLinear H w (ξ ⊗ₜ x) = HilbTensor.tmul B ξ (w x) := rfl
-
-lemma csModLinear_hinner (z z' : H ⊗[ℂ] E) :
-    ⟪csModLinear H w z, csModLinear H w z'⟫_[B] =
-      InteriorTensor.tinner (scalarHom B E) z z' := by
-  induction z using TensorProduct.inductionOn with
-  | add z z₁ hz hz₁ => rw [map_add, hinner_add_left, hz, hz₁, InteriorTensor.tinner_add_left]
-  | tmul ξ x =>
-    induction z' using TensorProduct.inductionOn with
-    | add w₀ w₁ hw hw₁ =>
-      rw [map_add, hinner_add_right, hw, hw₁, InteriorTensor.tinner_add_right]
-    | tmul η y =>
-      rw [csModLinear_tmul, csModLinear_tmul, HilbTensor.hinner_tmul_tmul,
-        HilbTensor.tinner_tmul_tmul, w.hinner_map]
-
-lemma csModLinear_rightAct (b : B) (z : H ⊗[ℂ] E) :
-    csModLinear H w (InteriorTensor.rightAct b z) = csModLinear H w z <• b := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => simp only [map_add, hz, hz', smul_op_add]
-  | tmul ξ x =>
-    rw [InteriorTensor.rightAct_tmul, csModLinear_tmul, csModLinear_tmul, w.map_smul_op,
-      InteriorTensor.tmul_smul_op]
-
-lemma csModLinear_gradingTensor (z : H ⊗[ℂ] E) :
-    csModLinear H w (InteriorTensor.gradingTensor ℂ B z) =
-      gradingOp (A := B) (csModLinear H w z) := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => simp only [map_add, hz, hz']
-  | tmul ξ x =>
-    rw [InteriorTensor.gradingTensor_tmul, csModLinear_tmul, csModLinear_tmul,
-      HilbTensor.gradingOp_tmul, w.map_gradingOp]
-
-variable (H) in
-/-- The even isometry `1 ⊗ w : H ⊗ E → H ⊗ F`, `ξ ⊗ x ↦ ξ ⊗ w x`, of an even isometry
-`w : E → F` (`HilbTensor.moduleUnitary` is the case of a unitary). -/
-def csModIsom : EvenIsometry B (H ⊗ᴴ[B] E) (H ⊗ᴴ[B] F) where
-  toLinearMap := (InteriorTensor.lift (scalarHom B E) (csModLinear H w)
-    (csModLinear_hinner w)).toLinearMap
-  map_smul_op' u b := InteriorTensor.lift_smul_op _ _ _ (csModLinear_rightAct w) u b
-  hinner_map' := InteriorTensor.hinner_lift _ _ _
-  map_gradingOp' := InteriorTensor.lift_gradingOp _ _ _ (csModLinear_gradingTensor w)
-
-variable {w} in
-lemma csModIsom_tmul (ξ : H) (x : E) :
-    csModIsom H w (HilbTensor.tmul B ξ x) = HilbTensor.tmul B ξ (w x) :=
-  InteriorTensor.lift_tmul _ _ _ ξ x
-
-end ModIsom
 
 /-! ### The generic corner of an even isometry `J : B → F` -/
 
@@ -498,17 +399,16 @@ lemma csι_injective : Function.Injective (csι J hJ hJg) := fun _ _ h =>
 lemma csGamma_injective : Function.Injective (csGamma J hJ hJg H) :=
   (EvenIsometry.embCompacts_injective _).comp ((injective_iff_map_eq_zero
     (pushforwardHom (csEta J hJ hJg) (GradedHom.id 𝒦[B](H ⊗ᴴ[B] F)))).2 fun _ hS =>
-    Subtype.ext (cs_tensorOne_eq_zero (csι J hJ hJg) (csι_injective J hJ hJg)
+    Subtype.ext (InteriorTensor.tensorOne_eq_zero_of_injective (csι J hJ hJg)
+      (csι_injective J hJ hJg)
       (congrArg Subtype.val hS)))
-
-variable [TopologicalSpace.SeparableSpace H]
 
 variable (B F) in
 /-- `ψ_H : 𝒦_D(H ⊗ D) → 𝒦_B(H ⊗ F)`, `k ⊗̂ L_d ↦ k ⊗̂ d` (the amplification of the inclusion
 `D = 𝒦_B(F)`), defined as `Q ∘ (id ⊗̂ incl) ∘ J⁻¹`. -/
 def csAmp : 𝒦[CompactsAlg B F](H ⊗ᴴ[CompactsAlg B F] CompactsAlg B F) →⋆ᵍ 𝒦[B](H ⊗ᴴ[B] F) :=
   (ampQ H B F).comp ((MaxGradedTensor.map (GradedHom.id 𝒦[ℂ](H)) (CompactsAlg.to B F)).comp
-    (gradedHomInverse (ampJ H (CompactsAlg B F)) (ampJ_bijective H (CompactsAlg B F))))
+    (gradedHomInv (ampJ H (CompactsAlg B F)) (ampJ_bijective H (CompactsAlg B F))))
 
 /-- `ψ_H (k ⊗̂ L_d) = k ⊗̂ d`. -/
 lemma csAmp_ampJ_tmul (k : 𝒦[ℂ](H)) (d : CompactsAlg B F) :
@@ -516,7 +416,7 @@ lemma csAmp_ampJ_tmul (k : 𝒦[ℂ](H)) (d : CompactsAlg B F) :
       ampQ H B F (MaxGradedTensor.tmul k (CompactsAlg.to B F d)) :=
   (congrArg (fun w => ampQ H B F (MaxGradedTensor.map (GradedHom.id 𝒦[ℂ](H))
       (CompactsAlg.to B F) w))
-    (gradedHomInverse_apply (ampJ H (CompactsAlg B F)) (ampJ_bijective H (CompactsAlg B F))
+    (gradedHomInv_apply (ampJ H (CompactsAlg B F)) (ampJ_bijective H (CompactsAlg B F))
       (MaxGradedTensor.tmul k d))).trans
     (congrArg (ampQ H B F) (MaxGradedTensor.map_tmul (GradedHom.id 𝒦[ℂ](H))
       (CompactsAlg.to B F) k d))
@@ -595,10 +495,11 @@ theorem csR_K_map_csEta (x : K B) : csR B F (K.map (csEta J hJ hJg) x) = x := by
     K.exists_mk_stdHilbTensor x
   have hx : K.mk ⟨GHilb.of (↥(GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[B] B), Φ⟩ =
       K.mk ⟨GHilb.of (↥(GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[B] F),
-        (csModIsom (GHilb.of StdHilb : GHilb ℂ) (csIsom J hJ hJg)).embCompacts.comp Φ⟩ :=
+        (HilbTensor.moduleIsometry B (GHilb.of StdHilb : GHilb ℂ)
+          (csIsom J hJ hJg)).embCompacts.comp Φ⟩ :=
     (K.mk_embCompacts (G := GHilb.of (↥(GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[B] B))
       (G' := GHilb.of (↥(GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[B] F))
-      (csModIsom (GHilb.of StdHilb : GHilb ℂ) (csIsom J hJ hJg)) Φ).symm
+      (HilbTensor.moduleIsometry B (GHilb.of StdHilb : GHilb ℂ) (csIsom J hJ hJg)) Φ).symm
   rw [hx, K_map_csEta_mk]
   exact (csR_mk (GHilb.of StdHilb) _).trans
     (congrArg (fun φ => K.mk ⟨GHilb.of (↥(GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[B] F), φ⟩)
@@ -672,24 +573,24 @@ theorem cornerHom_apply_tmul (e : S) (he : gradingOp (A := ℂ) e = e) (he1 : �
   rw [InteriorTensor.creation_adjoint_tmul, scalarHom_apply_apply, mul_smul_comm,
     Adjointable.map_smul, InteriorTensor.creation_apply]
 
-/-- **Corner stability**: for an even unit vector `e` of a separable graded Hilbert space `S` and
+/-- **Corner stability**: for an even unit vector `e` of a graded Hilbert space `S` and
 any graded C⋆-algebra `B`, the corner homomorphism `B → 𝒦_B(S ⊗ B)` induces an isomorphism
 `K(B) ≅ K(𝒦_B(S ⊗ B))`. -/
-theorem K_map_cornerHom_bijective [TopologicalSpace.SeparableSpace S] (e : S)
+theorem K_map_cornerHom_bijective (e : S)
     (he : gradingOp (A := ℂ) e = e) (he1 : ‖e‖ = 1) :
     Function.Bijective (K.map (cornerHom B S e he he1)) :=
   K_map_csEta_bijective _ _ _
 
 /-- The corner stability isomorphism `K(B) ≅ K(𝒦_B(S ⊗ B))`, `x ↦ η_* x`. -/
-def cornerKEquiv [TopologicalSpace.SeparableSpace S] (e : S) (he : gradingOp (A := ℂ) e = e)
+def cornerKEquiv (e : S) (he : gradingOp (A := ℂ) e = e)
     (he1 : ‖e‖ = 1) : K B ≃+ K (CompactsAlg B (S ⊗ᴴ[B] B)) :=
   AddEquiv.ofBijective (K.map (cornerHom B S e he he1)) (K_map_cornerHom_bijective B S e he he1)
 
-@[simp] theorem cornerKEquiv_apply [TopologicalSpace.SeparableSpace S] (e : S)
+@[simp] theorem cornerKEquiv_apply (e : S)
     (he : gradingOp (A := ℂ) e = e) (he1 : ‖e‖ = 1) (x : K B) :
     cornerKEquiv B S e he he1 x = K.map (cornerHom B S e he he1) x := rfl
 
-@[simp] theorem cornerKEquiv_symm_apply [TopologicalSpace.SeparableSpace S] (e : S)
+@[simp] theorem cornerKEquiv_symm_apply (e : S)
     (he : gradingOp (A := ℂ) e = e) (he1 : ‖e‖ = 1) (y : K (CompactsAlg B (S ⊗ᴴ[B] B))) :
     (cornerKEquiv B S e he he1).symm y = csR B (S ⊗ᴴ[B] B) y :=
   (AddEquiv.symm_apply_eq _).2 (K_map_csEta_csR _ _ _ y).symm

@@ -186,7 +186,7 @@ theorem normalize_spec (σ : E → E) (hσadd : ∀ a b, σ (a + b) = σ a + σ 
       _ = U * star U - 1 := by rw [hPHP, mul_one, hPP, hUNU]
   have hqk : σ k = qconj c hcu k := by
     rw [hσk, hk_def, (qconj c hcu).map_cfcₙ invSqrtFun p
-      (hφ := (qconj c hcu).continuous_of_cstar') (hφa := hpsa.map (qconj c hcu)), hqp]
+      (hφ := (qconj c hcu).continuous_of_cstar) (hφa := hpsa.map (qconj c hcu)), hqp]
   refine ⟨hcu, ?_⟩
   apply uOf_injective
   have e3 : uOf (σ k) = U * P * P * (P * star U) := by
@@ -238,6 +238,68 @@ def IsLift (χt : 𝒮 →⋆ᵍ (Ray →ᵇ D)) (χ : 𝒮 →⋆ᵍ 𝔄 D) : 
 /-- The time shift `t ↦ max t t₀` of `T = [1, ∞)`. -/
 def rayMax (t₀ : Ray) : C(Ray, Ray) := ⟨fun t => max t t₀, continuous_id.max continuous_const⟩
 
+/-- If `φ` maps the quasi-Cayley element `r` to `ψ(cayley)`, then `φ ∘ h_r = ψ` for the
+homomorphism `h_r : 𝒮 → E` of `r`. -/
+lemma comp_homOfQuasiCayley_eq {E : Type*} [NonUnitalCStarAlgebra E] [Grading E] {r : E}
+    (hr : IsQuasiCayley r) (φ : E →⋆ᵍ D) {ψ : 𝒮 →⋆ᵍ D} (h : φ r = ψ cayley) :
+    φ.comp (homOfQuasiCayley r hr) = ψ := by
+  rw [comp_homOfQuasiCayley, homOfQuasiCayley_congr h (hr.map _) (isQuasiCayley_cayley.map _)]
+  exact homOfQuasiCayley_map_cayley ψ
+
+/-- The path `s ↦ s k`: a self-adjoint `k` is the value at `1` of a self-adjoint path that starts
+at `0`. -/
+lemma exists_isSelfAdjoint_path {k : D} (hk : IsSelfAdjoint k) :
+    ∃ p : C(unitInterval, D), IsSelfAdjoint p ∧ ev 1 p = k ∧ ev 0 p = 0 :=
+  ⟨⟨fun s => ((s : ℝ) : ℂ) • k, by fun_prop⟩,
+    ContinuousMap.ext fun s => by
+      change star (((s : ℝ) : ℂ) • k) = ((s : ℝ) : ℂ) • k
+      rw [star_smul, hk.star_eq, Complex.star_def, Complex.conj_ofReal],
+    by change (((1 : unitInterval) : ℝ) : ℂ) • k = k; simp,
+    by change (((0 : unitInterval) : ℝ) : ℂ) • k = 0; simp⟩
+
+/-- The analytic step of the Cayley lift theorem, for lifts with any further symmetry. Let
+`y₁ ∈ C_b(T, D)` lift `w ∈ 𝔄 D` with `w⋆ w + w + w⋆ = 0`. A time shift `y` of `y₁` has unitarity
+defect of norm `≤ 1/2`, and its polar normalization (`normalize_spec`) still lifts `w`. -/
+theorem exists_shift_normalize_mk_eq {w : 𝔄 D} (hw : star w * w + w + star w = 0)
+    {y₁ : Ray →ᵇ D} (hy₁w : AsymptoticAlgebra.mk D y₁ = w) :
+    ∃ (t₀ : Ray) (y : Ray →ᵇ D), (∀ t, y t = y₁ (max t t₀)) ∧
+      ‖star y * y + y + star y‖ ≤ 1 / 2 ∧
+      AsymptoticAlgebra.mk D (y + cfcₙ invSqrtFun (star y * y + y + star y) +
+        y * cfcₙ invSqrtFun (star y * y + y + star y)) = w := by
+  -- the unitarity defect tends to zero
+  have hp₁ : AsymptoticAlgebra.mk D (star y₁ * y₁ + y₁ + star y₁) = 0 := by
+    rw [map_add, map_add, map_mul, map_star, hy₁w]; exact hw
+  have hev : ∀ᶠ t in atTop, ‖(star y₁ * y₁ + y₁ + star y₁) t‖ ≤ 1 / 2 :=
+    (AsymptoticAlgebra.mk_eq_zero_iff.1 hp₁).eventually (eventually_le_nhds (by norm_num))
+  obtain ⟨t₀, ht₀⟩ := eventually_atTop.1 hev
+  -- shift
+  obtain ⟨y, hy_def⟩ : ∃ y : Ray →ᵇ D, y = y₁.compContinuous (rayMax t₀) := ⟨_, rfl⟩
+  have hy_apply : ∀ t, y t = y₁ (max t t₀) := fun t => by rw [hy_def]; rfl
+  have hyw : AsymptoticAlgebra.mk D y = w := by
+    rw [← hy₁w, AsymptoticAlgebra.mk_eq_mk_iff]
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop t₀] with t ht
+    rw [hy_apply, max_eq_left ht, sub_self, norm_zero]
+  have hpn : ‖star y * y + y + star y‖ ≤ 1 / 2 := by
+    refine (BoundedContinuousFunction.norm_le (by norm_num)).2 fun t => ?_
+    change ‖star (y t) * y t + y t + star (y t)‖ ≤ 1 / 2
+    rw [hy_apply]
+    exact ht₀ (max t t₀) (le_max_right _ _)
+  have hpw : AsymptoticAlgebra.mk D (star y * y + y + star y) = 0 := by
+    rw [map_add, map_add, map_mul, map_star, hyw]; exact hw
+  have hpsa : IsSelfAdjoint (star y * y + y + star y) := by
+    rw [IsSelfAdjoint, star_add, star_add, star_mul, star_star]; abel
+  refine ⟨t₀, y, hy_apply, hpn, ?_⟩
+  have hk : AsymptoticAlgebra.mk D (cfcₙ invSqrtFun (star y * y + y + star y)) = 0 := by
+    have h := (AsymptoticAlgebra.mk D).toNonUnitalStarAlgHom.map_cfcₙ invSqrtFun
+      (star y * y + y + star y) (hφ := (AsymptoticAlgebra.mk D).continuous)
+      (hφa := hpsa.map (AsymptoticAlgebra.mk D).toNonUnitalStarAlgHom)
+    refine h.trans ?_
+    change cfcₙ invSqrtFun (AsymptoticAlgebra.mk D (star y * y + y + star y)) = 0
+    rw [hpw]
+    exact cfcₙ_apply_zero
+  rw [map_add, map_add, map_mul, hk, mul_zero, add_zero, add_zero, hyw]
+
 /-- Every quasi-Cayley element of `𝔄 D` has a quasi-Cayley lift in `C_b(T, D)` (vault
 `cayley_lift_theorem`, item 1, in terms of Cayley elements). The normalization of the vault is
 performed once, in the C⋆-algebra `C_b(T, D)`, instead of pointwise in `t`. -/
@@ -255,53 +317,19 @@ theorem exists_isQuasiCayley_mk_eq {w : 𝔄 D} (hw : IsQuasiCayley w) :
     rw [hy₁_def, map_smul, map_add, map_star, (AsymptoticAlgebra.mk D).map_grading, hy₀,
       hw.grading_eq, star_star, ← two_smul ℂ w, smul_smul]
     norm_num
-  -- the unitarity defect tends to zero
-  have hp₁ : AsymptoticAlgebra.mk D (star y₁ * y₁ + y₁ + star y₁) = 0 := by
-    rw [map_add, map_add, map_mul, map_star, hy₁w]; exact hw.star_mul
-  have hev : ∀ᶠ t in atTop, ‖(star y₁ * y₁ + y₁ + star y₁) t‖ ≤ 1 / 2 :=
-    (AsymptoticAlgebra.mk_eq_zero_iff.1 hp₁).eventually (eventually_le_nhds (by norm_num))
-  obtain ⟨t₀, ht₀⟩ := eventually_atTop.1 hev
-  -- shift
-  obtain ⟨y, hy_def⟩ : ∃ y : Ray →ᵇ D, y = y₁.compContinuous (rayMax t₀) := ⟨_, rfl⟩
-  have hy_apply : ∀ t, y t = y₁ (max t t₀) := fun t => by rw [hy_def]; rfl
+  obtain ⟨t₀, y, hy_apply, hpn, hyw⟩ := exists_shift_normalize_mk_eq hw.star_mul hy₁w
   have hyg : grading y = star y := by
     ext t
     change grading (y t) = star (y t)
     rw [hy_apply]
     exact DFunLike.congr_fun hy₁g (max t t₀)
-  have hyw : AsymptoticAlgebra.mk D y = w := by
-    rw [← hy₁w, AsymptoticAlgebra.mk_eq_mk_iff]
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop t₀] with t ht
-    rw [hy_apply, max_eq_left ht, sub_self, norm_zero]
-  have hpn : ‖star y * y + y + star y‖ ≤ 1 / 2 := by
-    refine (BoundedContinuousFunction.norm_le (by norm_num)).2 fun t => ?_
-    change ‖star (y t) * y t + y t + star (y t)‖ ≤ 1 / 2
-    rw [hy_apply]
-    exact ht₀ (max t t₀) (le_max_right _ _)
-  have hpw : AsymptoticAlgebra.mk D (star y * y + y + star y) = 0 := by
-    rw [map_add, map_add, map_mul, map_star, hyw]; exact hw.star_mul
-  have hpsa : IsSelfAdjoint (star y * y + y + star y) := by
-    rw [IsSelfAdjoint, star_add, star_add, star_mul, star_star]; abel
-  refine ⟨_, isQuasiCayley_normalize hyg hpn, ?_⟩
-  have hk : AsymptoticAlgebra.mk D (cfcₙ invSqrtFun (star y * y + y + star y)) = 0 := by
-    have h := (AsymptoticAlgebra.mk D).toNonUnitalStarAlgHom.map_cfcₙ invSqrtFun
-      (star y * y + y + star y) (hφ := (AsymptoticAlgebra.mk D).continuous)
-      (hφa := hpsa.map (AsymptoticAlgebra.mk D).toNonUnitalStarAlgHom)
-    refine h.trans ?_
-    change cfcₙ invSqrtFun (AsymptoticAlgebra.mk D (star y * y + y + star y)) = 0
-    rw [hpw]
-    exact cfcₙ_apply_zero
-  rw [map_add, map_add, map_mul, hk, mul_zero, add_zero, add_zero, hyw]
+  exact ⟨_, isQuasiCayley_normalize hyg hpn, hyw⟩
 
 /-- Vault `cayley_lift_theorem`, item 1: every graded ⋆-homomorphism `𝒮 → 𝔄 D` has a lift. -/
 theorem exists_isLift (χ : 𝒮 →⋆ᵍ 𝔄 D) : ∃ χt : 𝒮 →⋆ᵍ (Ray →ᵇ D), IsLift χt χ := by
   have hw : IsQuasiCayley (χ cayley) := isQuasiCayley_cayley.map χ
   obtain ⟨r, hr, hrw⟩ := exists_isQuasiCayley_mk_eq hw
-  refine ⟨homOfQuasiCayley r hr, ?_⟩
-  change (AsymptoticAlgebra.mk D).comp (homOfQuasiCayley r hr) = χ
-  rw [comp_homOfQuasiCayley, homOfQuasiCayley_congr hrw (hr.map _) hw]
-  exact homOfQuasiCayley_map_cayley χ
+  exact ⟨homOfQuasiCayley r hr, comp_homOfQuasiCayley_eq hr (AsymptoticAlgebra.mk D) hrw⟩
 
 /-- Vault `cayley_lift_theorem`, item 2: two lifts of `χ` are, for all large `t`, joined by a
 fixed-carrier homotopy of graded ⋆-homomorphisms `𝒮 → D`. -/
@@ -326,23 +354,12 @@ theorem IsLift.eventually_homotopic {χ : 𝒮 →⋆ᵍ 𝔄 D} {χt χt' : �
     isQuasiCayley_path fun _ => ha
   obtain ⟨R₁, hR₁, hR₁1, hR₁0⟩ := exists_isQuasiCayley_lift (ev 1 : C(unitInterval, D) →⋆ᵍ D)
     (ev 0 : C(unitInterval, D) →⋆ᵍ D) (0 : D →⋆ᵍ D)
-    (fun k hk _ => ⟨⟨fun s => ((s : ℝ) : ℂ) • k, by fun_prop⟩,
-      ContinuousMap.ext fun s => by
-        change star (((s : ℝ) : ℂ) • k) = ((s : ℝ) : ℂ) • k
-        rw [star_smul, hk.star_eq, Complex.star_def, Complex.conj_ofReal],
-      by change (((1 : unitInterval) : ℝ) : ℂ) • k = k; simp,
-      by change (((0 : unitInterval) : ℝ) : ℂ) • k = 0; simp⟩)
+    (fun k hk _ => exists_isSelfAdjoint_path hk)
     hR hb hab rfl
   refine ⟨fun s => (ev s).comp (homOfQuasiCayley R₁ hR₁),
     fun f => (homOfQuasiCayley R₁ hR₁ f).continuous, ?_, ?_⟩
-  · change (ev 0).comp (homOfQuasiCayley R₁ hR₁) = _
-    rw [comp_homOfQuasiCayley, homOfQuasiCayley_congr (hR₁0.trans ha_def) (hR₁.map _)
-      (isQuasiCayley_cayley.map _)]
-    exact homOfQuasiCayley_map_cayley _
-  · change (ev 1).comp (homOfQuasiCayley R₁ hR₁) = _
-    rw [comp_homOfQuasiCayley, homOfQuasiCayley_congr (hR₁1.trans hb_def) (hR₁.map _)
-      (isQuasiCayley_cayley.map _)]
-    exact homOfQuasiCayley_map_cayley _
+  · exact comp_homOfQuasiCayley_eq hR₁ (ev 0) (hR₁0.trans ha_def)
+  · exact comp_homOfQuasiCayley_eq hR₁ (ev 1) (hR₁1.trans hb_def)
 
 /-- Vault `cayley_lift_theorem`, item 4: `(ρ ∘ χ_t)` lifts `𝔄 ρ ∘ χ`. -/
 theorem IsLift.map {χ : 𝒮 →⋆ᵍ 𝔄 D} {χt : 𝒮 →⋆ᵍ (Ray →ᵇ D)} (h : IsLift χt χ) (ρ : D →⋆ᵍ D') :
@@ -478,21 +495,37 @@ theorem cayleyClass_embCompacts {G G' : GHilb B} (j : EvenIsometry B G G')
   exact K.mk_eq_mk.2 (Cycle.EssEmb.equiv (r := liftCycle G χt t) ⟨j, fun _ => rfl⟩
     (Cycle.EssEmb.refl _))
 
-/-- `(φ ⊕ φ')(f) = ι₁_*(φ(f)) + ι₂_*(φ'(f))`. -/
-lemma directSum_eq_add {C : Type*} [NonUnitalCStarAlgebra C] [Grading C] {G G' : GHilb B}
-    (φ : C →⋆ᵍ 𝒦[B](G)) (φ' : C →⋆ᵍ 𝒦[B](G')) (f : C) :
-    φ.directSum φ' f = (EvenIsometry.inl B G G').embCompacts (φ f) +
-      (EvenIsometry.inr B G G').embCompacts (φ' f) := by
-  apply Subtype.ext
-  change (φ f : 𝓛[B](G)).blockDiag (φ' f : 𝓛[B](G')) =
-    ((EvenIsometry.inl B G G').embCompacts (φ f) : 𝓛[B](G ⊕[B] G')) +
-      ((EvenIsometry.inr B G G').embCompacts (φ' f) : 𝓛[B](G ⊕[B] G'))
-  rw [EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inl (φ f : 𝓛[B](G))),
-    EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inr (φ' f : 𝓛[B](G')))]
-  refine Adjointable.ext fun x => ?_
-  refine (WithCStarModule.equiv Bᵐᵒᵖ (G × G')).injective (Prod.ext ?_ ?_)
-  · change (φ f : 𝓛[B](G)) x.1 = (φ f : 𝓛[B](G)) x.1 + 0; rw [add_zero]
-  · change (φ' f : 𝓛[B](G')) x.2 = 0 + (φ' f : 𝓛[B](G')) x.2; rw [zero_add]
+/-- The pointwise orthogonal sum of two continuous families is continuous. -/
+lemma continuous_directSum_eval {G G' : GHilb B} (χt : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[B](G)))
+    (χt' : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[B](G'))) (f : 𝒮) : Continuous fun s : Ray =>
+      ((BoundedPath.eval s).comp χt).directSum ((BoundedPath.eval s).comp χt') f := by
+  simp only [directSum_eq_add]
+  exact ((EvenIsometry.inl B G G').embCompacts.continuous.comp (χt f).continuous).add
+    ((EvenIsometry.inr B G G').embCompacts.continuous.comp (χt' f).continuous)
+
+/-- The pointwise orthogonal sum of lifts of `χ` and `χ'` lifts `σ = χ ⊕ χ'`. -/
+theorem IsLift.directSum {G G' : GHilb B} {χ : 𝒮 →⋆ᵍ 𝔄 𝒦[B](G)} {χ' : 𝒮 →⋆ᵍ 𝔄 𝒦[B](G')}
+    {χt : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[B](G))} {χt' : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[B](G'))} (hχt : IsLift χt χ)
+    (hχt' : IsLift χt' χ') {σ : 𝒮 →⋆ᵍ 𝔄 𝒦[B](G.sum G')}
+    (h : ∀ f, σ f = AsymptoticAlgebra.map (EvenIsometry.inl B G G').embCompacts (χ f) +
+      AsymptoticAlgebra.map (EvenIsometry.inr B G G').embCompacts (χ' f)) :
+    IsLift (BoundedPath.ofHomFamily (fun s : Ray => ((BoundedPath.eval s).comp χt).directSum
+      ((BoundedPath.eval s).comp χt')) (continuous_directSum_eval χt χt')) σ :=
+  GradedHom.ext fun f => by
+    have e1 : AsymptoticAlgebra.map (EvenIsometry.inl B G G').embCompacts (χ f) =
+        AsymptoticAlgebra.mk _ (BoundedPath.map (EvenIsometry.inl B G G').embCompacts (χt f)) :=
+      (congrArg _ (DFunLike.congr_fun hχt f).symm).trans (AsymptoticAlgebra.map_mk _ _)
+    have e2 : AsymptoticAlgebra.map (EvenIsometry.inr B G G').embCompacts (χ' f) =
+        AsymptoticAlgebra.mk _ (BoundedPath.map (EvenIsometry.inr B G G').embCompacts (χt' f)) :=
+      (congrArg _ (DFunLike.congr_fun hχt' f).symm).trans (AsymptoticAlgebra.map_mk _ _)
+    have e3 : BoundedPath.ofHomFamily (fun s : Ray => ((BoundedPath.eval s).comp χt).directSum
+          ((BoundedPath.eval s).comp χt')) (continuous_directSum_eval χt χt') f =
+        BoundedPath.map (EvenIsometry.inl B G G').embCompacts (χt f) +
+          BoundedPath.map (EvenIsometry.inr B G G').embCompacts (χt' f) :=
+      BoundedContinuousFunction.ext fun s => directSum_eq_add _ _ f
+    refine (congrArg (AsymptoticAlgebra.mk 𝒦[B](G.sum G')) e3).trans ?_
+    refine (map_add (AsymptoticAlgebra.mk 𝒦[B](G.sum G')) _ _).trans ?_
+    exact (congrArg₂ (· + ·) e1.symm e2.symm).trans (h f).symm
 
 /-- Additivity of the Cayley class: if `σ = χ ⊕ χ'` on `G ⊕ G'`, then
 `[G ⊕ G', σ]_𝔄 = [G, χ]_𝔄 + [G', χ']_𝔄`. -/
@@ -504,29 +537,8 @@ theorem cayleyClass_add {G G' : GHilb B} (χ : 𝒮 →⋆ᵍ 𝔄 𝒦[B](G)) (
   obtain ⟨χt, hχt⟩ := exists_isLift χ
   obtain ⟨χt', hχt'⟩ := exists_isLift χ'
   obtain ⟨t, -⟩ : ∃ t : Ray, t = ⟨1, Set.mem_Ici.2 le_rfl⟩ := ⟨_, rfl⟩
-  have hc : ∀ f, Continuous fun s : Ray =>
-      ((BoundedPath.eval s).comp χt).directSum ((BoundedPath.eval s).comp χt') f := fun f => by
-    simp only [directSum_eq_add]
-    exact ((EvenIsometry.inl B G G').embCompacts.continuous.comp (χt f).continuous).add
-      ((EvenIsometry.inr B G G').embCompacts.continuous.comp (χt' f).continuous)
-  have hσ : IsLift (BoundedPath.ofHomFamily (fun s : Ray =>
-      ((BoundedPath.eval s).comp χt).directSum ((BoundedPath.eval s).comp χt')) hc) σ :=
-    GradedHom.ext fun f => by
-      have e1 : AsymptoticAlgebra.map (EvenIsometry.inl B G G').embCompacts (χ f) =
-          AsymptoticAlgebra.mk _ (BoundedPath.map (EvenIsometry.inl B G G').embCompacts (χt f)) :=
-        (congrArg _ (DFunLike.congr_fun hχt f).symm).trans (AsymptoticAlgebra.map_mk _ _)
-      have e2 : AsymptoticAlgebra.map (EvenIsometry.inr B G G').embCompacts (χ' f) =
-          AsymptoticAlgebra.mk _ (BoundedPath.map (EvenIsometry.inr B G G').embCompacts (χt' f)) :=
-        (congrArg _ (DFunLike.congr_fun hχt' f).symm).trans (AsymptoticAlgebra.map_mk _ _)
-      have e3 : BoundedPath.ofHomFamily (fun s : Ray =>
-          ((BoundedPath.eval s).comp χt).directSum ((BoundedPath.eval s).comp χt')) hc f =
-          BoundedPath.map (EvenIsometry.inl B G G').embCompacts (χt f) +
-            BoundedPath.map (EvenIsometry.inr B G G').embCompacts (χt' f) :=
-        BoundedContinuousFunction.ext fun s => directSum_eq_add _ _ f
-      refine (congrArg (AsymptoticAlgebra.mk 𝒦[B](G.sum G')) e3).trans ?_
-      refine (map_add (AsymptoticAlgebra.mk 𝒦[B](G.sum G')) _ _).trans ?_
-      refine (congrArg₂ (· + ·) e1.symm e2.symm).trans (h f).symm
-  rw [cayleyClass_eq hσ t, cayleyClass_eq hχt t, cayleyClass_eq hχt' t, K.mk_add_mk]
+  rw [cayleyClass_eq (hχt.directSum hχt' h) t, cayleyClass_eq hχt t, cayleyClass_eq hχt' t,
+    K.mk_add_mk]
   rfl
 
 variable {A : Type*} [NonUnitalCStarAlgebra A] [Grading A]

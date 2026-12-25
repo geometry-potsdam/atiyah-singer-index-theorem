@@ -6,6 +6,7 @@ Authors: Rudolf Zeidler
 module
 
 public import IndexTheory.Bott.CliffordFamilies
+public import IndexTheory.Bott.ExteriorSum
 public import IndexTheory.Bott.DiracClass
 
 @[expose] public section
@@ -15,8 +16,8 @@ public import IndexTheory.Bott.DiracClass
 
 Vault: `definitions/clifford_dirac_construction.md` (items 1–3),
 `statements/clifford_dirac_construction_properties.md` (items 1–4), with the proof
-`proofs/clifford_dirac_construction_properties_proof.md`. Plain (complex) versions only. Also
-`exterior_algebra_of_a_sum` (the unitary `𝗃` as an even unitary of graded Hilbert spaces).
+`proofs/clifford_dirac_construction_properties_proof.md`. Plain (complex) versions only. The
+unitary `𝗃` of `exterior_algebra_of_a_sum` is `extSumUnitary` of `Bott/ExteriorSum.lean`.
 
 Setting: `k l : ℕ`, `A` a graded C⋆-algebra (`Type u`), `H : GHilb ℂ`, `Y : Type` locally compact
 Hausdorff, `C_Y = C₀(Y, A)`, `E = Λ_{k+l} ⊗ H` (`dcE`), `F = E ⊗ C_Y` (`dcF`),
@@ -24,10 +25,6 @@ Hausdorff, `C_Y = C₀(Y, A)`, `E = Λ_{k+l} ⊗ H` (`dcE`), `F = E ⊗ C_Y` (`d
 
 ## Main definitions
 
-* `extSumUnitary k l : ExtH k ⊗ᴴ[ℂ] ExtH l ≃ ExtH (k + l)` (vault `𝗃`), with
-  `extSumUnitary_conj_tensorOne(_stdVec)` (`ĉ(e_j) ⊗ 1 ↦ ĉ(e_j)`) and
-  `extSumUnitary_conj_oneTensor(_stdVec)` (`1 ⊗̂ ĉ(e_j) ↦ ĉ(e_{k+j})`).
-* `C0curry : C₀(X × Y, D) →⋆ᵍ C₀(X, C₀(Y, D))` (proof of item 1).
 * `piFam K = Π_K : 𝒦_{C_Y}(K ⊗ C_Y) → C₀(Y, 𝒦_A(K ⊗ A))` and its inverse `piFamInv K`.
 * Item 1: `CliffDatum k l A H Y = (𝒮 →⋆ᵍ C₀(ℝᵏ × Y, 𝒦^H_{k+l,A}))`.
 * Item 2: `coeffForm Ψ = Ψ^♮` (via `coeffFormHom`), `diracSystem k l A H Y = δ`
@@ -35,7 +32,7 @@ Hausdorff, `C_Y = C₀(Y, A)`, `E = Λ_{k+l} ⊗ H` (`dcE`), `F = E ⊗ C_Y` (`d
 * Item 3: `dcKG k l A H Y = K^G`, `dcAssocL = 𝖺'`, `dcShuffle` (the Hilbert-space part of `𝗏`:
   `1 ⊗ (𝗃⁻¹ ⊗ 1)`, associativity and two flips), `dcV = 𝗏`, `alphaHatK` (on all compacts),
   `alphaHatHom : K^G →⋆ᵍ C₀(Y, 𝒦^{H'}_{l,A})` and `alphaHat χ = α̂(χ)`.
-* For `Y = ℝˡ`: `appendHomeo : ℝᵏ × ℝˡ ≃ₜ ℝ^{k+l}`, `famDatum Ψ` (a `(k+l)`-family as a datum),
+* For `Y = ℝˡ`: `appendHomeomorph : ℝᵏ × ℝˡ ≃ₜ ℝ^{k+l}`, `famDatum Ψ` (a `(k+l)`-family as a datum),
   `diracSumKG Ψ` (`σ^{Ψ^♮}` with values in `𝔄(K^G)`), `alphaBridge = Θ_{H'}⁻¹ ∘ α̂`,
   `alphaClass Ψ` (the class `[α̂(χ_t)]_l`, as a Cayley class), `familyAlphaClass Ψ = J(Ψ)`.
 * Item 4: `dcSliceMap`, `sliceDatum Ψ s = Ψ_s`.
@@ -94,316 +91,7 @@ universe u
 namespace IndexTheory.Bott
 
 open HilbertModules KTheory KTheory.SpectralAlgebra HilbTensor
-open Analysis.Exterior (V stdVec appendVec)
-
-/-! ### The unitary `𝗃 : Λ_k ⊗ Λ_l ≅ Λ_{k+l}` -/
-
-section ExtSum
-
-variable (k l : ℕ)
-
-/-- `(a, b) ↦ a ⊗ b ∈ Λ_k ⊗ Λ_l` (the concrete model `ΛTensor`), bilinear. -/
-def extTmulBilin : Analysis.Exterior.Λ k →ₗ[ℂ] Analysis.Exterior.Λ l →ₗ[ℂ]
-    Analysis.Exterior.ΛTensor k l :=
-  LinearMap.mk₂ ℂ (fun a b => Analysis.Exterior.tmul a b)
-    (fun a a' b => PiLp.ext fun p => show (a + a') p.1 * b p.2 = a p.1 * b p.2 + a' p.1 * b p.2
-      by rw [PiLp.add_apply, add_mul])
-    (fun c a b => PiLp.ext fun p => show (c • a) p.1 * b p.2 = c * (a p.1 * b p.2)
-      by rw [PiLp.smul_apply, smul_eq_mul, mul_assoc])
-    (fun a b b' => PiLp.ext fun p => show a p.1 * (b + b') p.2 = a p.1 * b p.2 + a p.1 * b' p.2
-      by rw [PiLp.add_apply, mul_add])
-    (fun c a b => PiLp.ext fun p => show a p.1 * (c • b) p.2 = c * (a p.1 * b p.2)
-      by rw [PiLp.smul_apply, smul_eq_mul, mul_left_comm])
-
-/-- `(a, b) ↦ 𝗃(a ⊗ b)`, bilinear. -/
-def extSumBilin : ExtH k →ₗ[ℂ] ExtH l →ₗ[ℂ] ExtH (k + l) :=
-  (extTmulBilin k l).compr₂ (Analysis.Exterior.sumMap k l).toLinearEquiv.toLinearMap
-
-lemma extSumBilin_apply (a : ExtH k) (b : ExtH l) :
-    extSumBilin k l a b = Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b) := rfl
-
-/-- `a ⊗ b ↦ 𝗃(a ⊗ b)` on the algebraic tensor product. -/
-def extSumLinear : ExtH k ⊗[ℂ] ExtH l →ₗ[ℂ] ExtH (k + l) := TensorProduct.lift (extSumBilin k l)
-
-variable {k l}
-
-@[simp] lemma extSumLinear_tmul (a : ExtH k) (b : ExtH l) :
-    extSumLinear k l (a ⊗ₜ b) = Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b) := rfl
-
-lemma inner_exteriorTmul (a a' : Analysis.Exterior.Λ k) (b b' : Analysis.Exterior.Λ l) :
-    inner ℂ (Analysis.Exterior.tmul a b) (Analysis.Exterior.tmul a' b') =
-      inner ℂ a a' * inner ℂ b b' := by
-  simp only [PiLp.inner_apply, Fintype.sum_prod_type, Finset.sum_mul_sum]
-  refine Finset.sum_congr rfl fun I _ => Finset.sum_congr rfl fun J _ => ?_
-  rw [show (Analysis.Exterior.tmul a b) (I, J) = a I * b J from rfl,
-    show (Analysis.Exterior.tmul a' b') (I, J) = a' I * b' J from rfl]
-  simp only [RCLike.inner_apply, map_mul]
-  ring
-
-lemma extSumLinear_hinner (z w : ExtH k ⊗[ℂ] ExtH l) :
-    ⟪extSumLinear k l z, extSumLinear k l w⟫_[ℂ] =
-      InteriorTensor.tinner (scalarHom ℂ (ExtH l)) z w := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => rw [map_add, hinner_add_left, hz, hz', InteriorTensor.tinner_add_left]
-  | tmul a b =>
-    induction w using TensorProduct.inductionOn with
-    | add w w' hw hw' => rw [map_add, hinner_add_right, hw, hw', InteriorTensor.tinner_add_right]
-    | tmul a' b' =>
-      rw [tinner_tmul_tmul, smul_eq_mul]
-      exact ((Analysis.Exterior.sumMap k l).inner_map_map _ _).trans (inner_exteriorTmul _ _ _ _)
-
-lemma extSumLinear_rightAct (c : ℂ) (z : ExtH k ⊗[ℂ] ExtH l) :
-    extSumLinear k l (InteriorTensor.rightAct c z) = extSumLinear k l z <• c := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => rw [map_add, map_add, hz, hz', map_add, smul_op_add]
-  | tmul a b =>
-    change extSumBilin k l a (b <• c) = extSumBilin k l a b <• c
-    rw [ScalarHilb.smul_op_def, ScalarHilb.smul_op_def, map_smul]
-
-lemma dcExterior_gradingOp {m : ℕ} (x : ExtH m) :
-    gradingOp (A := ℂ) x = Analysis.Exterior.grading m x := by
-  rw [ScalarHilb.gradingOp_eq, ← HilbGrading.toCLM_apply, exterior_toCLM]
-
-/-- `T 𝗃 = 𝗃 S` from `𝗃⁻¹ T 𝗃 = S` (concrete model). -/
-lemma sumMap_conj_apply {T : Analysis.Exterior.Λ (k + l) →L[ℂ] Analysis.Exterior.Λ (k + l)}
-    {S : Analysis.Exterior.ΛTensor k l →L[ℂ] Analysis.Exterior.ΛTensor k l}
-    (h : Analysis.Exterior.sumOpInv k l ∘L T ∘L Analysis.Exterior.sumOp k l = S)
-    (z : Analysis.Exterior.ΛTensor k l) :
-    T (Analysis.Exterior.sumMap k l z) = Analysis.Exterior.sumMap k l (S z) := by
-  have h' := congrArg (Analysis.Exterior.sumMap k l) (DFunLike.congr_fun h z)
-  exact ((Analysis.Exterior.sumMap k l).apply_symm_apply _).symm.trans h'
-
-lemma extSumLinear_gradingTensor (z : ExtH k ⊗[ℂ] ExtH l) :
-    extSumLinear k l (InteriorTensor.gradingTensor ℂ ℂ z) =
-      gradingOp (A := ℂ) (extSumLinear k l z) := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' =>
-    rw [map_add, map_add, hz, hz', map_add]
-    exact ((gradingOp (A := ℂ) (E := ExtH (k + l))).map_add _ _).symm
-  | tmul a b =>
-    rw [InteriorTensor.gradingTensor_tmul, dcExterior_gradingOp, dcExterior_gradingOp,
-      dcExterior_gradingOp]
-    change Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul
-        (Analysis.Exterior.grading k a) (Analysis.Exterior.grading l b)) =
-      Analysis.Exterior.grading (k + l) (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b))
-    rw [sumMap_conj_apply Analysis.Exterior.sumOp_conj_grading, mul_apply_eq_comp]
-    exact ((congrArg (fun w => Analysis.Exterior.sumMap k l
-      (Analysis.Exterior.opTensorOne (Analysis.Exterior.grading k) w))
-        (Analysis.Exterior.oneTensorOp_tmul (Analysis.Exterior.grading l)
-          (show Analysis.Exterior.Λ k from a) (show Analysis.Exterior.Λ l from b))).trans
-      (congrArg (Analysis.Exterior.sumMap k l) (Analysis.Exterior.opTensorOne_tmul _ _ _))).symm
-
-lemma sumMap_eq_sum_single (z : Analysis.Exterior.ΛTensor k l) :
-    ∑ p, z p • Analysis.Exterior.sumMap k l (EuclideanSpace.single p 1) =
-      Analysis.Exterior.sumMap k l z := by
-  simp only [← map_smul, ← map_sum]
-  congr 1
-  have h := (EuclideanSpace.basisFun (Finset (Fin k) × Finset (Fin l)) ℂ).sum_repr z
-  simp only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply] at h
-  exact h
-
-lemma extSumLinear_surjective : Function.Surjective (extSumLinear k l) := by
-  intro x
-  obtain ⟨z, rfl⟩ := (Analysis.Exterior.sumMap k l).surjective x
-  have key : ∀ p : Finset (Fin k) × Finset (Fin l),
-      extSumLinear k l (TensorProduct.tmul ℂ (M := ExtH k) (N := ExtH l)
-        (Analysis.Exterior.basisVec p.1) (Analysis.Exterior.basisVec p.2)) =
-      Analysis.Exterior.sumMap k l (EuclideanSpace.single p 1) :=
-    fun p => congrArg (Analysis.Exterior.sumMap k l) (Analysis.Exterior.tmul_basisVec p.1 p.2)
-  refine ⟨∑ p : Finset (Fin k) × Finset (Fin l), z p • TensorProduct.tmul ℂ (M := ExtH k)
-    (N := ExtH l) (Analysis.Exterior.basisVec p.1) (Analysis.Exterior.basisVec p.2), ?_⟩
-  rw [map_sum]
-  refine (Finset.sum_congr rfl fun p _ => (map_smul (extSumLinear k l) _ _).trans
-    (congrArg (z p • ·) (key p))).trans ?_
-  exact sumMap_eq_sum_single z
-
-variable (k l) in
-/-- The even unitary `𝗃 : Λ_k ⊗ Λ_l → Λ_{k+l}`, `e_I ⊗ e_J ↦ e_{I ∪ (k + J)}` (vault
-`exterior_algebra_of_a_sum`), as an even unitary of graded Hilbert spaces
-(`ExtH k ⊗ᴴ[ℂ] ExtH l ≅ ExtH (k + l)`); it is `Analysis.Exterior.sumMap` on simple tensors
-(`extSumUnitary_tmul`). -/
-def extSumUnitary : EvenUnitary ℂ (ExtH k ⊗ᴴ[ℂ] ExtH l) (ExtH (k + l)) :=
-  InteriorTensor.unitary (scalarHom ℂ (ExtH l)) (extSumLinear k l) extSumLinear_hinner
-    extSumLinear_rightAct extSumLinear_gradingTensor extSumLinear_surjective.denseRange
-
-@[simp] lemma extSumUnitary_tmul (a : ExtH k) (b : ExtH l) :
-    extSumUnitary k l (HilbTensor.tmul ℂ a b) =
-      Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b) :=
-  InteriorTensor.lift_tmul _ _ _ a b
-
-lemma exteriorTmul_zero_right (a : Analysis.Exterior.Λ k) :
-    Analysis.Exterior.tmul a (0 : Analysis.Exterior.Λ l) = 0 :=
-  PiLp.ext fun _ => mul_zero _
-
-lemma exteriorTmul_zero_left (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.tmul (0 : Analysis.Exterior.Λ k) b = 0 :=
-  PiLp.ext fun _ => zero_mul _
-
-lemma sumMap_tmul_cMinus_left (x : V k) (a : Analysis.Exterior.Λ k)
-    (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.cMinus k x a) b) =
-      Analysis.Exterior.cMinus (k + l) (appendVec x 0)
-        (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) := by
-  rw [sumMap_conj_apply (Analysis.Exterior.sumOp_conj_cMinus x 0),
-    _root_.add_apply, Analysis.Exterior.opTensorOne_tmul,
-    Analysis.Exterior.gradedOneTensorOp_tmul, map_zero, _root_.zero_apply,
-    exteriorTmul_zero_right, add_zero]
-
-lemma sumMap_tmul_cMinus_right (y : V l) (a : Analysis.Exterior.Λ k)
-    (b : Analysis.Exterior.Λ l) :
-    Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul (Analysis.Exterior.grading k a)
-        (Analysis.Exterior.cMinus l y b)) =
-      Analysis.Exterior.cMinus (k + l) (appendVec 0 y)
-        (Analysis.Exterior.sumMap k l (Analysis.Exterior.tmul a b)) := by
-  rw [sumMap_conj_apply (Analysis.Exterior.sumOp_conj_cMinus 0 y),
-    _root_.add_apply, Analysis.Exterior.opTensorOne_tmul,
-    Analysis.Exterior.gradedOneTensorOp_tmul, map_zero, _root_.zero_apply,
-    exteriorTmul_zero_left, zero_add]
-
-/-- Vault `exterior_algebra_of_a_sum`: `𝗃 (ĉ(x) ⊗ 1) 𝗃⁻¹ = ĉ(x, 0)`. -/
-theorem extSumUnitary_conj_tensorOne (x : V k) :
-    (extSumUnitary k l).conj (tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k x)) =
-      cliffOp (k + l) (appendVec x 0) :=
-  InteriorTensor.conj_eq_of_tmul _ _ fun a b => by
-    rw [tensorOne_tmul, extSumUnitary_tmul, extSumUnitary_tmul]
-    exact sumMap_tmul_cMinus_left x a b
-
-/-- Vault `exterior_algebra_of_a_sum`: `𝗃 (1 ⊗̂ ĉ(y)) 𝗃⁻¹ = ĉ(0, y)`. -/
-theorem extSumUnitary_conj_oneTensor (y : V l) :
-    (extSumUnitary k l).conj (oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l y)) =
-      cliffOp (k + l) (appendVec 0 y) :=
-  InteriorTensor.conj_eq_of_tmul _ _ fun a b => by
-    rw [oneTensor_tmul_of_isOdd ℂ (isOdd_cliffOp y), extSumUnitary_tmul, extSumUnitary_tmul,
-      dcExterior_gradingOp]
-    exact sumMap_tmul_cMinus_right y a b
-
-lemma dcAppendVec_stdVec_zero (j : Fin k) :
-    appendVec (stdVec j) (0 : V l) = stdVec (Fin.castAdd l j) := by
-  refine PiLp.ext fun i => ?_
-  refine Fin.addCases (fun a => ?_) (fun b => ?_) i
-  · simp [Analysis.Exterior.stdVec, PiLp.single_apply]
-  · simp [Analysis.Exterior.stdVec]
-
-lemma dcAppendVec_zero_stdVec (j : Fin l) :
-    appendVec (0 : V k) (stdVec j) = stdVec (Fin.natAdd k j) := by
-  refine PiLp.ext fun i => ?_
-  refine Fin.addCases (fun a => ?_) (fun b => ?_) i
-  · simp [Analysis.Exterior.stdVec]
-  · simp [Analysis.Exterior.stdVec, PiLp.single_apply]
-
-/-- `𝗃 (ĉ(e_j) ⊗ 1) 𝗃⁻¹ = ĉ(e_j)` for `j ≤ k`. -/
-theorem extSumUnitary_conj_tensorOne_stdVec (j : Fin k) :
-    (extSumUnitary k l).conj (tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k (stdVec j))) =
-      cliffOp (k + l) (stdVec (Fin.castAdd l j)) := by
-  rw [extSumUnitary_conj_tensorOne, dcAppendVec_stdVec_zero]
-
-/-- `𝗃 (1 ⊗̂ ĉ(e_j)) 𝗃⁻¹ = ĉ(e_{k+j})`. -/
-theorem extSumUnitary_conj_oneTensor_stdVec (j : Fin l) :
-    (extSumUnitary k l).conj (oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l (stdVec j))) =
-      cliffOp (k + l) (stdVec (Fin.natAdd k j)) := by
-  rw [extSumUnitary_conj_oneTensor, dcAppendVec_zero_stdVec]
-
-end ExtSum
-
-/-! ### Currying `C₀(X × Y, D) → C₀(X, C₀(Y, D))` -/
-
-section Curry
-
-open Filter Topology
-
-variable {X Y D : Type*} [TopologicalSpace X] [TopologicalSpace Y] [NormedAddCommGroup D]
-
-/-- For `f ∈ C₀(X × Y, D)` and `ε > 0` there is a compact `Q` outside which `‖f‖ < ε`. -/
-lemma C0_exists_compact_norm_lt (f : C₀(X × Y, D)) {ε : ℝ} (hε : 0 < ε) :
-    ∃ Q : Set (X × Y), IsCompact Q ∧ ∀ p ∉ Q, ‖f p‖ < ε := by
-  obtain ⟨Q, hQ, hQf⟩ := (hasBasis_cocompact.tendsto_iff Metric.nhds_basis_ball).1
-    (zero_at_infty f) ε hε
-  exact ⟨Q, hQ, fun p hp => by simpa [dist_zero_right] using hQf p hp⟩
-
-/-- The slice `y ↦ f(x, y)` of `f ∈ C₀(X × Y, D)`, in `C₀(Y, D)`. -/
-def C0slice (f : C₀(X × Y, D)) (x : X) : C₀(Y, D) where
-  toFun y := f (x, y)
-  continuous_toFun := f.continuous.comp (Continuous.prodMk_right x)
-  zero_at_infty' := by
-    refine (hasBasis_cocompact.tendsto_iff Metric.nhds_basis_ball).2 fun ε hε => ?_
-    obtain ⟨Q, hQ, hQf⟩ := C0_exists_compact_norm_lt f hε
-    refine ⟨Prod.snd '' Q, hQ.image continuous_snd, fun y hy => ?_⟩
-    have : (x, y) ∉ Q := fun h => hy ⟨_, h, rfl⟩
-    simpa using hQf _ this
-
-@[simp] lemma C0slice_apply (f : C₀(X × Y, D)) (x : X) (y : Y) : C0slice f x y = f (x, y) := rfl
-
-/-- `x ↦ f(x, ·)` is continuous for the supremum norm (vault
-`clifford_dirac_construction_properties_proof`, item 1). -/
-lemma continuous_C0slice (f : C₀(X × Y, D)) : Continuous (C0slice f) := by
-  refine continuous_iff_continuousAt.2 fun x₀ => Metric.tendsto_nhds.2 fun ε hε => ?_
-  obtain ⟨Q, hQ, hQf⟩ := C0_exists_compact_norm_lt f (show 0 < ε / 4 by positivity)
-  have hL : IsCompact (Prod.snd '' Q) := hQ.image continuous_snd
-  have hev : ∀ᶠ x in 𝓝 x₀, ∀ y ∈ Prod.snd '' Q, dist (f (x, y)) (f (x₀, y)) < ε / 2 := by
-    refine hL.eventually_forall_of_forall_eventually fun y _ => ?_
-    have h1 : ∀ᶠ z : X × Y in 𝓝 (x₀, y), dist (f z) (f (x₀, y)) < ε / 4 :=
-      Metric.tendsto_nhds.1 (f.continuous.tendsto (x₀, y)) _ (by positivity)
-    have h2 : ∀ᶠ z : X × Y in 𝓝 (x₀, y), dist (f (x₀, z.2)) (f (x₀, y)) < ε / 4 :=
-      Metric.tendsto_nhds.1 (((f.continuous.comp (Continuous.prodMk_right x₀)).comp
-        continuous_snd).tendsto (x₀, y)) _ (by positivity)
-    filter_upwards [h1, h2] with z hz1 hz2
-    calc dist (f (z.1, z.2)) (f (x₀, z.2))
-        ≤ dist (f z) (f (x₀, y)) + dist (f (x₀, z.2)) (f (x₀, y)) := dist_triangle_right _ _ _
-      _ < ε / 4 + ε / 4 := add_lt_add hz1 hz2
-      _ = ε / 2 := by ring
-  filter_upwards [hev] with x hx
-  refine lt_of_le_of_lt (?_ : _ ≤ ε / 2) (by linarith)
-  rw [dist_eq_norm]
-  refine KTheory.C0.norm_le_of_forall (by positivity) fun y => ?_
-  change ‖f (x, y) - f (x₀, y)‖ ≤ ε / 2
-  rw [← dist_eq_norm]
-  by_cases hy : y ∈ Prod.snd '' Q
-  · exact (hx y hy).le
-  · have hx1 : (x, y) ∉ Q := fun h => hy ⟨_, h, rfl⟩
-    have hx2 : (x₀, y) ∉ Q := fun h => hy ⟨_, h, rfl⟩
-    calc dist (f (x, y)) (f (x₀, y)) ≤ ‖f (x, y)‖ + ‖f (x₀, y)‖ := dist_le_norm_add_norm _ _
-      _ ≤ ε / 4 + ε / 4 := add_le_add (hQf _ hx1).le (hQf _ hx2).le
-      _ = ε / 2 := by ring
-
-/-- `x ↦ f(x, ·)` vanishes at infinity. -/
-lemma tendsto_C0slice (f : C₀(X × Y, D)) : Tendsto (C0slice f) (cocompact X) (𝓝 0) := by
-  refine (hasBasis_cocompact.tendsto_iff Metric.nhds_basis_ball).2 fun ε hε => ?_
-  obtain ⟨Q, hQ, hQf⟩ := C0_exists_compact_norm_lt f (show 0 < ε / 2 by positivity)
-  refine ⟨Prod.fst '' Q, hQ.image continuous_fst, fun x hx => ?_⟩
-  rw [Metric.mem_ball, dist_zero_right]
-  refine lt_of_le_of_lt (KTheory.C0.norm_le_of_forall (by positivity) fun y => ?_)
-    (by linarith : ε / 2 < ε)
-  have : (x, y) ∉ Q := fun h => hx ⟨_, h, rfl⟩
-  exact (hQf _ this).le
-
-/-- `f ↦ (x ↦ f(x, ·))` as a function `C₀(X × Y, D) → C₀(X, C₀(Y, D))`. -/
-def C0curryFun (f : C₀(X × Y, D)) : C₀(X, C₀(Y, D)) where
-  toFun := C0slice f
-  continuous_toFun := continuous_C0slice f
-  zero_at_infty' := tendsto_C0slice f
-
-end Curry
-
-section CurryHom
-
-variable {X Y D : Type*} [TopologicalSpace X] [TopologicalSpace Y] [NonUnitalCStarAlgebra D]
-  [Grading D]
-
-/-- Vault `clifford_dirac_construction_properties_proof`, item 1: currying
-`C₀(X × Y, D) → C₀(X, C₀(Y, D))`, `f ↦ (x ↦ f(x, ·))`, a graded ⋆-homomorphism. -/
-def C0curry : C₀(X × Y, D) →⋆ᵍ C₀(X, C₀(Y, D)) where
-  toFun := C0curryFun
-  map_smul' _ _ := rfl
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-  map_star' _ := rfl
-  map_grading' _ := ZeroAtInftyContinuousMap.ext fun _ => ZeroAtInftyContinuousMap.ext fun _ => rfl
-
-@[simp] lemma C0curry_apply_apply (f : C₀(X × Y, D)) (x : X) (y : Y) :
-    C0curry f x y = f (x, y) := rfl
-
-end CurryHom
+open Analysis.Exterior (V stdVec appendVec appendHomeomorph)
 
 /-! ### The isomorphism `Π_K : 𝒦_{C_Y}(K ⊗ C_Y) ≅ C₀(Y, 𝒦_D(K ⊗ D))` and multipliers -/
 
@@ -428,10 +116,10 @@ def piFamInv : C₀(Y, 𝒦[D](K ⊗ᴴ[D] D)) →⋆ᵍ 𝒦[C₀(Y, D)](K ⊗�
 variable {K}
 
 @[simp] lemma piFam_piFamInv (F : C₀(Y, 𝒦[D](K ⊗ᴴ[D] D))) : piFam K (piFamInv K F) = F :=
-  (congrArg C0.famInv (evenUnitary_embCompacts_symm _ _)).trans (C0.famInv_famHom F)
+  (congrArg C0.famInv (EvenUnitary.embCompacts_symm_embCompacts _ _)).trans (C0.famInv_famHom F)
 
 lemma piFam_injective : Function.Injective (piFam (Y := Y) (D := D) K) := fun _ _ h =>
-  (evenUnitary_embCompacts_bijective _).1 ((C0.famHom_famInv _).symm.trans
+  (EvenUnitary.embCompacts_bijective _).1 ((C0.famHom_famInv _).symm.trans
     ((congrArg C0.famHom h).trans (C0.famHom_famInv _)))
 
 @[simp] lemma piFamInv_piFam (T : 𝒦[C₀(Y, D)](K ⊗ᴴ[C₀(Y, D)] C₀(Y, D))) :
@@ -616,7 +304,7 @@ def coeffVal : (cliffCompacts H A (k + l)).Carrier →⋆ᵍ 𝒦[A](dcE k l H �
 def coeffFormHom :
     C₀(V k × Y, (cliffCompacts H A (k + l)).Carrier) →⋆ᵍ C₀(Rk k, 𝓛[C₀(Y, A)](dcF k l A H Y)) :=
   (C0.map ((𝒦[C₀(Y, A)](dcF k l A H Y)).incl.comp
-    ((piFamInv (dcE k l H)).comp (C0.map (coeffVal k l A H))))).comp C0curry
+    ((piFamInv (dcE k l H)).comp (C0.map (coeffVal k l A H))))).comp C0.curry
 
 variable {k l A H Y}
 
@@ -627,13 +315,13 @@ def coeffForm (Ψ : CliffDatum k l A H Y) : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C₀(
 
 lemma coeffForm_apply (Ψ : CliffDatum k l A H Y) (f : 𝒮) (x : Rk k) :
     coeffForm Ψ f x = (piFamInv (dcE k l H)
-      (C0.map (coeffVal k l A H) (C0curry (Ψ f) x)) : 𝓛[C₀(Y, A)](dcF k l A H Y)) := rfl
+      (C0.map (coeffVal k l A H) (C0.curry (Ψ f) x)) : 𝓛[C₀(Y, A)](dcF k l A H Y)) := rfl
 
 lemma piFam_coeffForm_apply (Ψ : CliffDatum k l A H Y) (f : 𝒮) (x : Rk k) (y : Y) :
     piFam (dcE k l H) (piFamInv (dcE k l H)
-      (C0.map (coeffVal k l A H) (C0curry (Ψ f) x))) y = coeffVal k l A H (Ψ f (x, y)) :=
+      (C0.map (coeffVal k l A H) (C0.curry (Ψ f) x))) y = coeffVal k l A H (Ψ f (x, y)) :=
   DFunLike.congr_fun (piFam_piFamInv (Y := Y) (D := A) (K := dcE k l H)
-    (C0.map (coeffVal k l A H) (C0curry (Ψ f) x))) y
+    (C0.map (coeffVal k l A H) (C0.curry (Ψ f) x))) y
 
 lemma coe_coeffVal (Z : (cliffCompacts H A (k + l)).Carrier) :
     (coeffVal k l A H Z : 𝓛[A](dcE k l H ⊗ᴴ[A] A)) =
@@ -671,7 +359,7 @@ theorem gradedCommutesWith_coeffForm (Ψ : CliffDatum k l A H Y) (f : 𝒮) (x :
     (v : V (k + l)) :
     GradedCommutesWith (coeffForm Ψ f x) (dcRho k l A H Y (cliffOp (k + l) v)) :=
   (gradedCommutesWith_tensorOne_iff (piFamInv (dcE k l H)
-      (C0.map (coeffVal k l A H) (C0curry (Ψ f) x)))
+      (C0.map (coeffVal k l A H) (C0.curry (Ψ f) x)))
     (Or.inr ((isOdd_cliffOp v).map (tensorOne ℂ (ExtH (k + l)) H)))).2 fun y => by
     rw [piFam_coeffForm_apply]
     exact gradedCommutesWith_coeffVal _ v
@@ -747,7 +435,7 @@ variable {k l A H Y}
 /-- `Ψ^♮` has compact values. -/
 theorem coeffForm_mem_compacts (Ψ : CliffDatum k l A H Y) (f : 𝒮) (x : Rk k) :
     coeffForm Ψ f x ∈ 𝒦[C₀(Y, A)](dcF k l A H Y) :=
-  (piFamInv (dcE k l H) (C0.map (coeffVal k l A H) (C0curry (Ψ f) x))).2
+  (piFamInv (dcE k l H) (C0.map (coeffVal k l A H) (C0.curry (Ψ f) x))).2
 
 /-- Vault `clifford_dirac_construction_properties`, item 1: the values of `Ψ^♮` lie in the graded
 commutant of `δ`. -/
@@ -758,10 +446,6 @@ theorem coeffForm_mem_commutant (Ψ : CliffDatum k l A H Y) (f : 𝒮) (x : Rk k
   rw [← map_smul] at h
   exact (GradedCommutesWith.iff_of_isOdd ((diracSystem k l A H Y).isOdd j)).1 h
 
-lemma dcNatAdd_ne_castAdd (j : Fin l) (i : Fin k) : Fin.natAdd k j ≠ Fin.castAdd l i := by
-  rw [Ne, Fin.ext_iff, Fin.val_natAdd, Fin.val_castAdd]
-  omega
-
 /-- Vault `clifford_dirac_construction_properties`, item 1: the elements of `G` graded-commute
 with the `δ_j`. -/
 theorem cliffG_mem_commutant : ∀ S ∈ cliffG k l A H Y, S ∈ (diracSystem k l A H Y).commutant := by
@@ -769,7 +453,7 @@ theorem cliffG_mem_commutant : ∀ S ∈ cliffG k l A H Y, S ∈ (diracSystem k 
     have e : cliffOp (k + l) (stdVec (Fin.natAdd k j)) * dcCliff k l i =
         dcCliff k l i * -cliffOp (k + l) (stdVec (Fin.natAdd k j)) := by
       rw [dcCliff, mul_smul_comm, smul_mul_assoc, mul_neg,
-        dcCliffOp_anticomm_of_ne (dcNatAdd_ne_castAdd j i), smul_neg]
+        dcCliffOp_anticomm_of_ne (Analysis.Exterior.natAdd_ne_castAdd i j), smul_neg]
     change gOp k l A H Y j * dcRho k l A H Y (dcCliff k l i) =
       dcRho k l A H Y (dcCliff k l i) * grading (gOp k l A H Y j)
     rw [(isOdd_gOp (k := k) (A := A) (H := H) (Y := Y) j).grading_eq, ← map_neg, ← map_mul,
@@ -1021,43 +705,13 @@ section Families
 
 variable (k l : ℕ)
 
-/-- The homeomorphism `ℝᵏ × ℝˡ ≅ ℝ^{k+l}`, `(x, y) ↦ (x, y)` (`appendVec`). -/
-def appendHomeo : V k × V l ≃ₜ V (k + l) where
-  toFun p := appendVec p.1 p.2
-  invFun v :=
-    (WithLp.toLp 2 fun i => v (Fin.castAdd l i), WithLp.toLp 2 fun j => v (Fin.natAdd k j))
-  left_inv p := by
-    obtain ⟨x, y⟩ := p
-    refine Prod.ext (PiLp.ext fun i => ?_) (PiLp.ext fun j => ?_)
-    · exact Analysis.Exterior.appendVec_castAdd x y i
-    · exact Analysis.Exterior.appendVec_natAdd x y j
-  right_inv v := PiLp.ext fun i => by
-    refine Fin.addCases (fun a => ?_) (fun b => ?_) i
-    · exact Analysis.Exterior.appendVec_castAdd _ _ a
-    · exact Analysis.Exterior.appendVec_natAdd _ _ b
-  continuous_toFun := by
-    refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => ?_)
-    refine Fin.addCases (fun a => ?_) (fun b => ?_) i
-    · simp only [Fin.append_left]
-      exact (PiLp.continuous_apply 2 _ a).comp continuous_fst
-    · simp only [Fin.append_right]
-      exact (PiLp.continuous_apply 2 _ b).comp continuous_snd
-  continuous_invFun :=
-    ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun i =>
-      PiLp.continuous_apply 2 _ (Fin.castAdd l i))).prodMk
-    ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun j =>
-      PiLp.continuous_apply 2 _ (Fin.natAdd k j)))
-
-@[simp] lemma appendHomeo_apply (x : V k) (y : V l) : appendHomeo k l (x, y) = appendVec x y :=
-  rfl
-
 variable {k l} {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [Grading A] {H : GHilb ℂ}
 
 /-- Vault `clifford_dirac_construction`, item 1: a `(k+l)`-family `Ψ` on `H` as a Clifford datum
 of type `(k, l; ℝˡ)`, `Ψ(f)(x, y) = Ψ(f)((x, y))` (via `ℝᵏ × ℝˡ ≅ ℝ^{k+l}`). -/
 def famDatum (Ψ : CliffFamily H A (k + l)) : CliffDatum k l A H (V l) :=
-  (C0.pullbackHomeomorph _ (appendHomeo k l)).comp Ψ
+  (C0.pullbackHomeomorph _ (appendHomeomorph k l)).comp Ψ
 
 @[simp] lemma famDatum_apply (Ψ : CliffFamily H A (k + l)) (f : 𝒮) (x : V k) (y : V l) :
     famDatum Ψ f (x, y) = Ψ f (appendVec x y) := rfl
@@ -1116,7 +770,7 @@ theorem continuous_diracSumKG {Y : Type} [TopologicalSpace Y] [T2Space Y] [Local
   continuous_of_continuous_map _ GradedSubalgebra.incl_injective <|
     (continuous_congr fun s => (DFunLike.congr_fun (map_incl_comp_diracSumKG (Ψ s)) f).symm).1
       ((diracSystem k l A H Y).continuous_diracSum (fun s => coeffForm (Ψ s))
-        (fun b => (gradedHom_continuous (coeffFormHom k l A H Y)).comp (hΨ b))
+        (fun b => (GradedHom.continuous (coeffFormHom k l A H Y)).comp (hΨ b))
         (fun s => coeffForm_mem_commutant (Ψ s)) f)
 
 /-- Homotopy invariance (descent hypothesis for the Dirac map): if `s ↦ Ψ_s(f)` is continuous for
@@ -1125,7 +779,7 @@ theorem alphaClass_eq_of_homotopy (Ψ : unitInterval → CliffDatum k l A H (V l
     (hΨ : ∀ f, Continuous fun s => Ψ s f) : alphaClass (Ψ 0) = alphaClass (Ψ 1) :=
   cayleyClass_eq_of_homotopy (dcG k l A H)
     (fun s => (AsymptoticAlgebra.map (alphaBridge k l A H)).comp (diracSumKG (Ψ s))) fun f =>
-    (gradedHom_continuous (AsymptoticAlgebra.map (alphaBridge k l A H))).comp
+    (GradedHom.continuous (AsymptoticAlgebra.map (alphaBridge k l A H))).comp
       (continuous_diracSumKG Ψ hΨ f)
 
 /-- The class `J(Ψ) = [α̂(χ_t)]_l` of a `(k+l)`-family (vault `clifford_dirac_map_well_defined`). -/
@@ -1137,7 +791,7 @@ theorem familyAlphaClass_eq_of_homotopy (Ψ : unitInterval → CliffFamily H A (
     (hΨ : ∀ f, Continuous fun s => Ψ s f) :
     familyAlphaClass (Ψ 0) = familyAlphaClass (Ψ 1) :=
   alphaClass_eq_of_homotopy (fun s => famDatum (Ψ s)) fun f =>
-    (gradedHom_continuous (C0.pullbackHomeomorph _ (appendHomeo k l))).comp (hΨ f)
+    (GradedHom.continuous (C0.pullbackHomeomorph _ (appendHomeomorph k l))).comp (hΨ f)
 
 /-- `g ∘ 0 = 0`. -/
 lemma dcComp_zero {X Y Z : Type*} [NonUnitalCStarAlgebra X] [Grading X] [NonUnitalCStarAlgebra Y]
@@ -1236,8 +890,8 @@ def sliceDatum (Ψ : CliffDatum k l A H (unitInterval × V l)) (s : unitInterval
 `χ : 𝒮 → K^G` over `Y = [0, 1] × ℝˡ`, `s ↦ (y ↦ α̂(χ)(f)(s, y))` is continuous for the supremum
 norm. -/
 theorem continuous_alphaHat_slice (χ : 𝒮 →⋆ᵍ (dcKG k l A H (unitInterval × V l)).Carrier)
-    (f : 𝒮) : Continuous fun s => C0curry (alphaHat χ f) s :=
-  (C0curry (alphaHat χ f)).continuous
+    (f : 𝒮) : Continuous fun s => C0.curry (alphaHat χ f) s :=
+  (C0.curry (alphaHat χ f)).continuous
 
 /-- Vault `clifford_dirac_construction_properties`, item 4 (continuity of the slices): if
 `α̂(χ^{(s)})(f)(y) = α̂(χ)(f)(s, y)` for all `s`, then `s ↦ α̂(χ^{(s)})(f)` is continuous. -/
@@ -1245,7 +899,7 @@ theorem continuous_alphaHat_of_slice (χ : 𝒮 →⋆ᵍ (dcKG k l A H (unitInt
     (χs : unitInterval → 𝒮 →⋆ᵍ (dcKG k l A H (V l)).Carrier)
     (hχs : ∀ s f y, alphaHat (χs s) f y = alphaHat χ f (s, y)) (f : 𝒮) :
     Continuous fun s => alphaHat (χs s) f := by
-  have e : (fun s => alphaHat (χs s) f) = fun s => C0curry (alphaHat χ f) s :=
+  have e : (fun s => alphaHat (χs s) f) = fun s => C0.curry (alphaHat χ f) s :=
     funext fun s => ZeroAtInftyContinuousMap.ext fun y => hχs s f y
   rw [e]
   exact continuous_alphaHat_slice χ f

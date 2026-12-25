@@ -37,7 +37,8 @@ only. The value-level maps (`cliffRho`, `pointHom`, `cliffCoeffHom`, …) are in
   `extUnitaryGen`, `extTensorGen`, `cliffRhoGen` (`Λ(g)`, `Λ(g) ⊗ 1`, `ρ_g` for `g : ℝⁿ ≃ ℝⁿ'`).
 * `cliffPointHom A = ε_A : A → 𝒞_0 ⊗̂ A` (via `C0const`).
 * `cliffCoeffFunHom ψ X n`, `cliffCoeffAlgHom ψ m`, `cliffCoeffAlgHomV ψ W`: `id ⊗ ψ`.
-* `TwistedIsometry.tensorLeft K τ`: the `ψ`-twisted map `ξ ⊗ x ↦ ξ ⊗ τ(x)` on `K ⊗ F`;
+* For the `ψ`-twisted map `TwistedIsometry.tensorLeft K τ : ξ ⊗ x ↦ ξ ⊗ τ(x)` on `K ⊗ F`
+  (`HilbertModules/TwistedIsometry.lean`):
   `cliffTwistedHom τ m : 𝒦_m(F) → 𝒦_m(F')`, `T ↦ j_*(U (T ⊗ 1) U⁻¹)` for `j = 1 ⊗ τ`;
   `cliffCompactsHom ψ H m = ψ_♯` on `𝒦^H_{m,A}` (with `τ = coeffTwisted ψ H`), the restriction of
   `cliffCompactsPsi ψ H m = Ψ_H` on all compacts of `Λ_m ⊗ (H ⊗ A)`.
@@ -608,7 +609,7 @@ theorem cliffCoeffAlgHomV_comp_cliffCoeffAlgRhoV {W W' : Type*} [NormedAddCommGr
 
 end Coeff
 
-/-! ### Twisted maps on `K ⊗ F` and the family coefficient homomorphism `ψ_♯` -/
+/-! ### The family coefficient homomorphism `ψ_♯` -/
 
 section TensorLeft
 
@@ -624,146 +625,6 @@ variable {F F' F'' : Type*}
   [CompleteSpace F''] [GradedHilbertModule A'' F'']
 variable (K : Type*) [NormedAddCommGroup K] [NormedSpace ℂ K] [SMul ℂᵐᵒᵖ K] [CStarModule ℂᵐᵒᵖ K]
   [CompleteSpace K] [GradedHilbertModule ℂ K]
-
-namespace TwistedIsometry
-
-variable {ψ : A →⋆ᵍ A'} {χ : A' →⋆ᵍ A''} (τ : TwistedIsometry F F' ψ)
-
-/-- `ξ ⊗ x ↦ ξ ⊗ τ(x)` on the algebraic tensor product `K ⊗ F`. -/
-def tensorLeftLinear : K ⊗[ℂ] F →ₗ[ℂ] K ⊗ᴴ[A'] F' :=
-  TensorProduct.lift ((InteriorTensor.tmulₗ (scalarHom A' F')).compl₂ τ.toCLM.toLinearMap)
-
-variable {K}
-
-lemma tensorLeftLinear_tmul (ξ : K) (x : F) :
-    τ.tensorLeftLinear K (ξ ⊗ₜ x) = HilbTensor.tmul A' ξ (τ x) := rfl
-
-lemma tensorLeftLinear_hinner (z w : K ⊗[ℂ] F) :
-    ⟪τ.tensorLeftLinear K z, τ.tensorLeftLinear K w⟫_[A'] =
-      ψ (InteriorTensor.tinner (scalarHom A F) z w) := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' =>
-    rw [map_add, hinner_add_left, hz, hz', InteriorTensor.tinner_add_left, map_add]
-  | tmul ξ x =>
-    induction w using TensorProduct.inductionOn with
-    | add w w' hw hw' =>
-      rw [map_add, hinner_add_right, hw, hw', InteriorTensor.tinner_add_right, map_add]
-    | tmul η y =>
-      rw [tensorLeftLinear_tmul, tensorLeftLinear_tmul, HilbTensor.hinner_tmul_tmul,
-        HilbTensor.tinner_tmul_tmul, map_smul, τ.hinner_map]
-
-lemma tensorLeftLinear_gradingTensor (z : K ⊗[ℂ] F) :
-    τ.tensorLeftLinear K (InteriorTensor.gradingTensor ℂ A z) =
-      gradingOp (A := A') (τ.tensorLeftLinear K z) := by
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' =>
-    rw [map_add, map_add, hz, hz', map_add]
-    exact ((gradingOp (A := A') (E := K ⊗ᴴ[A'] F')).map_add _ _).symm
-  | tmul ξ x =>
-    rw [InteriorTensor.gradingTensor_tmul, tensorLeftLinear_tmul, tensorLeftLinear_tmul,
-      HilbTensor.gradingOp_tmul]
-    exact congrArg (HilbTensor.tmul A' _) (τ.map_gradingOp' x)
-
-variable (K)
-
-/-- The bounded map `K ⊗ F → K ⊗ F'`, `ξ ⊗ x ↦ ξ ⊗ τ(x)`. -/
-def tensorLeftMap : K ⊗ᴴ[A] F →L[ℂ] K ⊗ᴴ[A'] F' :=
-  InteriorTensor.twistedLift (scalarHom A F) ψ (τ.tensorLeftLinear K) τ.tensorLeftLinear_hinner
-
-variable {K}
-
-@[simp] lemma tensorLeftMap_tmul (ξ : K) (x : F) :
-    τ.tensorLeftMap K (HilbTensor.tmul A ξ x) = HilbTensor.tmul A' ξ (τ x) :=
-  InteriorTensor.twistedLift_tmul _ _ _ _ ξ x
-
-lemma tensorLeftMap_smul_op (u : K ⊗ᴴ[A] F) (a : A) :
-    τ.tensorLeftMap K (u <• a) = τ.tensorLeftMap K u <• ψ a :=
-  InteriorTensor.eq_of_tmul (scalarHom A F) (f := fun u => τ.tensorLeftMap K (u <• a))
-    (g := fun u => τ.tensorLeftMap K u <• ψ a)
-    ((τ.tensorLeftMap K).continuous.comp (InteriorTensor.continuous_smul_op _ a))
-    ((continuous_smul_op (ψ a)).comp (τ.tensorLeftMap K).continuous)
-    (fun u v => by simp only [smul_op_add, map_add])
-    (fun u v => by simp only [smul_op_add, map_add])
-    (fun ξ x => by
-      change τ.tensorLeftMap K (HilbTensor.tmul A ξ x <• a) =
-        τ.tensorLeftMap K (HilbTensor.tmul A ξ x) <• ψ a
-      rw [InteriorTensor.tmul_smul_op, tensorLeftMap_tmul, tensorLeftMap_tmul,
-        InteriorTensor.tmul_smul_op, τ.map_smul_op]) u
-
-variable (K)
-
-/-- For a `ψ`-twisted map `τ : F → F'` and a graded Hilbert space `K`, the `ψ`-twisted map
-`1 ⊗ τ : K ⊗ F → K ⊗ F'`, `ξ ⊗ x ↦ ξ ⊗ τ(x)`. -/
-def tensorLeft : TwistedIsometry (K ⊗ᴴ[A] F) (K ⊗ᴴ[A'] F') ψ where
-  toCLM := τ.tensorLeftMap K
-  hinner_map' := InteriorTensor.hinner_twistedLift _ _ _ _
-  map_gradingOp' := InteriorTensor.twistedLift_gradingOp _ _ _ _ τ.tensorLeftLinear_gradingTensor
-  map_smul_op' := τ.tensorLeftMap_smul_op
-
-variable {K}
-
-@[simp] lemma tensorLeft_tmul (ξ : K) (x : F) :
-    τ.tensorLeft K (HilbTensor.tmul A ξ x) = HilbTensor.tmul A' ξ (τ x) :=
-  τ.tensorLeftMap_tmul ξ x
-
-/-- `(1 ⊗ τ)(X ⊗ 1) = (X ⊗ 1)(1 ⊗ τ)` for operators `X` on `K`. -/
-lemma tensorLeft_tensorOne (X : 𝓛[ℂ](K)) (u : K ⊗ᴴ[A] F) :
-    τ.tensorLeft K (HilbTensor.tensorOne A K F X u) =
-      HilbTensor.tensorOne A' K F' X (τ.tensorLeft K u) :=
-  InteriorTensor.eq_of_tmul (scalarHom A F)
-    (f := fun u => τ.tensorLeft K (HilbTensor.tensorOne A K F X u))
-    (g := fun u => HilbTensor.tensorOne A' K F' X (τ.tensorLeft K u))
-    ((τ.tensorLeft K).continuous.comp (HilbTensor.tensorOne A K F X).continuous)
-    ((HilbTensor.tensorOne A' K F' X).continuous.comp (τ.tensorLeft K).continuous)
-    (fun u v => by simp only [Adjointable.map_add, map_add])
-    (fun u v => by simp only [Adjointable.map_add, map_add])
-    (fun ξ x => by
-      change τ.tensorLeft K (HilbTensor.tensorOne A K F X (HilbTensor.tmul A ξ x)) =
-        HilbTensor.tensorOne A' K F' X (τ.tensorLeft K (HilbTensor.tmul A ξ x))
-      rw [HilbTensor.tensorOne_tmul, tensorLeft_tmul, tensorLeft_tmul,
-        HilbTensor.tensorOne_tmul]) u
-
-/-- `(1 ⊗ τ)(U ⊗ 1) = (U ⊗ 1)(1 ⊗ τ)` for even unitaries `U` of `K`. -/
-lemma tensorLeft_unitaryTensor (U : EvenUnitary ℂ K K) (u : K ⊗ᴴ[A] F) :
-    τ.tensorLeft K (InteriorTensor.unitaryTensor (scalarHom A F) U u) =
-      InteriorTensor.unitaryTensor (scalarHom A' F') U (τ.tensorLeft K u) :=
-  InteriorTensor.eq_of_tmul (scalarHom A F)
-    (f := fun u => τ.tensorLeft K (InteriorTensor.unitaryTensor (scalarHom A F) U u))
-    (g := fun u => InteriorTensor.unitaryTensor (scalarHom A' F') U (τ.tensorLeft K u))
-    ((τ.tensorLeft K).continuous.comp (EvenUnitary.continuous_coe _))
-    ((EvenUnitary.continuous_coe _).comp (τ.tensorLeft K).continuous)
-    (fun u v => by simp only [EvenUnitary.map_add, map_add])
-    (fun u v => by simp only [EvenUnitary.map_add, map_add])
-    (fun ξ x => by
-      change τ.tensorLeft K (InteriorTensor.unitaryTensor (scalarHom A F) U
-          (HilbTensor.tmul A ξ x)) =
-        InteriorTensor.unitaryTensor (scalarHom A' F') U (τ.tensorLeft K (HilbTensor.tmul A ξ x))
-      rw [InteriorTensor.unitaryTensor_tmul, tensorLeft_tmul, tensorLeft_tmul,
-        InteriorTensor.unitaryTensor_tmul]) u
-
-/-- Functoriality: `1 ⊗ (τ' ∘ τ) = (1 ⊗ τ') ∘ (1 ⊗ τ)`. -/
-lemma tensorLeft_comp (τ' : TwistedIsometry F' F'' χ) (τ'' : TwistedIsometry F F'' (χ.comp ψ))
-    (h : ∀ x, τ'' x = τ' (τ x)) (u : K ⊗ᴴ[A] F) :
-    τ''.tensorLeft K u = τ'.tensorLeft K (τ.tensorLeft K u) :=
-  InteriorTensor.eq_of_tmul (scalarHom A F) (f := fun u => τ''.tensorLeft K u)
-    (g := fun u => τ'.tensorLeft K (τ.tensorLeft K u)) (τ''.tensorLeft K).continuous
-    ((τ'.tensorLeft K).continuous.comp (τ.tensorLeft K).continuous) (map_add _)
-    (fun u v => by simp only [map_add])
-    (fun ξ x => by
-      change τ''.tensorLeft K (HilbTensor.tmul A ξ x) =
-        τ'.tensorLeft K (τ.tensorLeft K (HilbTensor.tmul A ξ x))
-      rw [tensorLeft_tmul, tensorLeft_tmul, tensorLeft_tmul, h]) u
-
-/-- Functoriality: `1 ⊗ id = id`. -/
-lemma tensorLeft_id (τ : TwistedIsometry F F (GradedHom.id A)) (h : ∀ x, τ x = x)
-    (u : K ⊗ᴴ[A] F) : τ.tensorLeft K u = u :=
-  InteriorTensor.eq_of_tmul (scalarHom A F) (f := fun u => τ.tensorLeft K u) (g := id)
-    (τ.tensorLeft K).continuous continuous_id (map_add _) (fun _ _ => rfl)
-    (fun ξ x => by
-      change τ.tensorLeft K (HilbTensor.tmul A ξ x) = HilbTensor.tmul A ξ x
-      rw [tensorLeft_tmul, h]) u
-
-end TwistedIsometry
 
 /-! #### The induced homomorphism of Clifford commutants -/
 

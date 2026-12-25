@@ -7,6 +7,7 @@ module
 
 public import IndexTheory.Bott.CliffordCoefficients
 public import IndexTheory.HilbertModules.FunctionModules
+public import IndexTheory.KTheory.Functoriality
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 
@@ -18,6 +19,10 @@ public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 Vault: `definitions/clifford_coefficient_algebra.md` (Source box: the change of model from
 Datta's `C₀(V, Cliff_ℂ(V)) ⊗̂ A`), `statements/exterior_algebra_relations.md` (item 3),
 `definitions/maximal_graded_tensor_product.md`. Plain (complex) versions only.
+
+Datta's model is Definition 9.8 (and the lemma after it) of Datta, *The spectral model of (Real)
+K-theory*, [arXiv:2410.21606v1](https://arxiv.org/abs/2410.21606v1). Only the definition of that
+algebra is taken from there; the comparison with `D_{m,A}` is not in the source.
 
 The campaign models the Clifford coefficient algebra concretely: `D_{m,A} = cliffCoeff A m` is the
 algebra of compact operators on `Λ_m ⊗ A` graded-commuting with all `ĉ(v) ⊗ 1` (`ĉ = c₋`), and
@@ -80,8 +85,8 @@ algebra of compact operators on `Λ_m ⊗ A` graded-commuting with all `ĉ(v) �
   `MaxGradedTensor (cliffAlg m).Carrier A` carrying the canonical (spectral) order of a
   C⋆-algebra (as `GradedSubalgebra.Carrier` does), so that `K (C₀(ℝᵐ, CliffTensor A m))` makes
   sense.
-* There is no bundled graded ⋆-isomorphism in the project: isomorphisms are bijective graded
-  ⋆-homomorphisms together with their inverses (`gradedHomInv`).
+* The comparison is a bijective graded ⋆-homomorphism together with its inverse;
+  `cliffComparisonIso` bundles the two as a `GradedIso`.
 -/
 
 open scoped ComplexOrder RightActions InnerProductSpace ZeroAtInfty
@@ -147,14 +152,6 @@ def adjEval (x : E) : 𝓛[B](E) →ₗ[ℂ] E where
   map_smul' _ _ := rfl
 
 @[simp] lemma adjEval_apply (x : E) (T : 𝓛[B](E)) : adjEval x T = T x := rfl
-
-lemma adj_map_zero (T : 𝓛[B](E)) : T 0 = 0 := T.toLinearMap.map_zero
-
-lemma adj_map_sum {ι : Type*} (T : 𝓛[B](E)) (s : Finset ι) (f : ι → E) :
-    T (∑ i ∈ s, f i) = ∑ i ∈ s, T (f i) := map_sum T.toLinearMap f s
-
-lemma adj_sum_apply {ι : Type*} (s : Finset ι) (T : ι → 𝓛[B](E)) (x : E) :
-    (∑ i ∈ s, T i) x = ∑ i ∈ s, T i x := map_sum (adjEval x) T s
 
 end Eval
 
@@ -356,9 +353,9 @@ theorem eq_zero_of_mem_cliffOpCommutant {X : 𝓛[ℂ](ExtH m)} (hX : X ∈ clif
       have hg : grading X (extBasis m ∅) = 0 := by
         rw [grading_adjointable_apply, gradingOp_extBasis_empty, h0, map_zero]
       rw [← cliffOp_stdVec_extBasis h, ← Adjointable.mul_apply, mem_cliffOpCommutant_iff.1 hX,
-        Adjointable.mul_apply, ih _ ((cliffOpCommutant m).grading_mem' hX) hg, adj_map_zero]
+        Adjointable.mul_apply, ih _ ((cliffOpCommutant m).grading_mem' hX) hg, map_zero]
   refine Adjointable.ext fun x => ?_
-  rw [← extH_eq_sum x, adj_map_sum, Adjointable.zero_apply]
+  rw [← extH_eq_sum x, map_sum, Adjointable.zero_apply]
   refine Finset.sum_eq_zero fun I _ => ?_
   rw [Adjointable.map_smul, key I X hX h0, smul_zero]
 
@@ -374,7 +371,7 @@ theorem eq_sum_cliffProd_of_mem_cliffOpCommutant {X : 𝓛[ℂ](ExtH m)}
       cliffOpCommutant m :=
     (cliffOpCommutant m).toNonUnitalStarSubalgebra.sub_mem hX hmem
   refine sub_eq_zero.1 (eq_zero_of_mem_cliffOpCommutant hsub ?_)
-  rw [Adjointable.sub_apply, adj_sum_apply, sub_eq_zero]
+  rw [Adjointable.sub_apply, Adjointable.sum_apply, sub_eq_zero]
   simp only [Adjointable.smul_apply, cliffProd_apply_vac]
   exact (extH_eq_sum _).symm
 
@@ -733,9 +730,9 @@ theorem eq_zero_of_mem_cliffCommutant {U : 𝓛[A](ExtH m ⊗ᴴ[A] F)} (hU : U 
           cliffTensor A F m (stdVec j) (HilbTensor.tmul A (extBasis m I) x) := by
         rw [cliffTensor, HilbTensor.tensorOne_tmul, cliffOp_stdVec_extBasis h]
       rw [he, ← Adjointable.mul_apply, mem_cliffCommutant_iff.1 hU, Adjointable.mul_apply,
-        ih _ ((cliffCommutant A F m).grading_mem' hU) hg, adj_map_zero]
+        ih _ ((cliffCommutant A F m).grading_mem' hU) hg, map_zero]
   refine HilbTensor.adjointable_ext_tmul A fun ξ x => ?_
-  rw [← extH_eq_sum ξ, hilbTmul_sum_left, adj_map_sum, Adjointable.zero_apply]
+  rw [← extH_eq_sum ξ, hilbTmul_sum_left, map_sum, Adjointable.zero_apply]
   refine Finset.sum_eq_zero fun I _ => ?_
   rw [HilbTensor.tmul_smul_left, Adjointable.map_smul, key I U hU h0, smul_zero]
 
@@ -760,7 +757,7 @@ theorem sum_tmul_creationExt_adjoint (y : ExtH m ⊗ᴴ[A] A) :
   have h : ∑ I, (creationExt (A := A) (extBasis m I)).comp (creationExt (extBasis m I)).adj =
       (1 : 𝓛[A](ExtH m ⊗ᴴ[A] A)) := by
     refine HilbTensor.adjointable_ext_tmul A fun ξ x => ?_
-    rw [adj_sum_apply, Adjointable.one_apply]
+    rw [Adjointable.sum_apply, Adjointable.one_apply]
     simp only [Adjointable.comp_apply, Adjointable.adj_apply, creationExt_adjoint_tmul,
       InteriorTensor.creation_apply]
     conv_rhs => rw [← extH_eq_sum ξ, hilbTmul_sum_left]
@@ -768,7 +765,7 @@ theorem sum_tmul_creationExt_adjoint (y : ExtH m ⊗ᴴ[A] A) :
     rw [HilbTensor.tmul_smul_left]
     exact HilbTensor.tmul_smul_right A _ _ _
   have := congrArg (fun T : 𝓛[A](ExtH m ⊗ᴴ[A] A) => T y) h
-  simpa only [adj_sum_apply, Adjointable.comp_apply, Adjointable.adj_apply,
+  simpa only [Adjointable.sum_apply, Adjointable.comp_apply, Adjointable.adj_apply,
     InteriorTensor.creation_apply, Adjointable.one_apply] using this
 
 /-- The operator `a_I(T) = θ_{e_I}⋆ T θ_{e_∅}` on `A`. -/
@@ -899,7 +896,7 @@ theorem cliffComparison_cliffInv (T : (cliffCoeff A m).Carrier) :
   · refine (cliffCommutant A A m).toNonUnitalStarSubalgebra.sub_mem T.2.1
       ((cliffCommutant A A m).toNonUnitalStarSubalgebra.sum_mem fun I _ => ?_)
     exact (cliffLeft_mul_cliffRight_mem (cliffProdElt m I) _).1
-  · rw [Adjointable.sub_apply, adj_sum_apply, sub_eq_zero]
+  · rw [Adjointable.sub_apply, Adjointable.sum_apply, sub_eq_zero]
     simp only [tensorOne_mul_oneTensor_tmul_vac]
     conv_lhs => rw [← sum_tmul_creationExt_adjoint ((cliffCoeff A m).incl T
       (HilbTensor.tmul A (extBasis m ∅) x))]
@@ -966,6 +963,11 @@ lemma cliffComparison_comp_inv :
 lemma cliffComparisonInv_comp :
     (cliffComparisonInv A m).comp (cliffComparison A m) = GradedHom.id _ :=
   GradedHom.ext fun z => gradedHomInv_apply (cliffComparison A m) cliffComparison_bijective z
+
+variable (A m) in
+/-- The comparison `D_{m,A} ≅ Cliff_m ⊗̂ A` as a graded ⋆-isomorphism. -/
+def cliffComparisonIso : GradedIso (cliffCoeff A m).Carrier (CliffTensor A m) :=
+  ⟨cliffComparisonInv A m, cliffComparison A m, cliffComparison_comp_inv, cliffComparisonInv_comp⟩
 
 end Comparison
 
@@ -1050,14 +1052,8 @@ theorem cliffCoeffAlgComparison_bijective : Function.Bijective (cliffCoeffAlgCom
 /-- **K-theory of the two models**: `K(𝒞_m ⊗̂ A) ≅ K(C₀(ℝᵐ, Cliff_m ⊗̂ A))`, induced by the
 comparison isomorphism. With it, Bott periodicity `K(A) ≅ K(𝒞_m ⊗̂ A)` can be restated as
 `K(A) ≅ K(C₀(ℝᵐ, Cliff(ℝᵐ) ⊗̂ A))`. -/
-def cliffCoeffAlgKEquiv : K (cliffCoeffAlg A m) ≃+ K (C₀(V m, CliffTensor A m)) where
-  toFun := K.map (cliffCoeffAlgComparisonInv A m)
-  invFun := K.map (cliffCoeffAlgComparison A m)
-  left_inv x := by
-    rw [← K.map_comp_apply, cliffCoeffAlgComparison_comp_inv, K.map_id]; rfl
-  right_inv x := by
-    rw [← K.map_comp_apply, cliffCoeffAlgComparisonInv_comp, K.map_id]; rfl
-  map_add' := map_add _
+def cliffCoeffAlgKEquiv : K (cliffCoeffAlg A m) ≃+ K (C₀(V m, CliffTensor A m)) :=
+  K.congr (GradedIso.C0map (Y := V m) (cliffComparisonIso A m))
 
 lemma cliffCoeffAlgKEquiv_apply (x : K (cliffCoeffAlg A m)) :
     cliffCoeffAlgKEquiv A m x = K.map (cliffCoeffAlgComparisonInv A m) x := rfl

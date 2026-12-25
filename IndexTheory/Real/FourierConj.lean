@@ -61,7 +61,8 @@ lemma star_sub_L2 (u v : L²(n)) : star (u - v) = star u - star v := by
 
 lemma continuous_star_L2 : Continuous (star : L²(n) → L²(n)) :=
   (LipschitzWith.of_dist_le_mul fun u v => by
-    rw [dist_eq_norm, dist_eq_norm, ← star_sub_L2, norm_star_L2, NNReal.coe_one, one_mul]).continuous
+    rw [dist_eq_norm, dist_eq_norm, ← star_sub_L2, norm_star_L2, NNReal.coe_one,
+      one_mul]).continuous
 
 lemma star_reflL2 (u : L²(n)) : star (reflL2 u) = reflL2 (star u) := by
   refine Lp.ext ?_
@@ -81,7 +82,8 @@ lemma fourier_star_apply {f : EuclideanSpace ℝ (Fin n) → ℂ} (w : Euclidean
   congr 1
   rw [← Circle.coe_inv_eq_conj, ← AddChar.map_neg_eq_inv]
 
-lemma fourierL2_star_of_integrable (u : L²(n)) (hu : Integrable (u : EuclideanSpace ℝ (Fin n) → ℂ)) :
+lemma fourierL2_star_of_integrable (u : L²(n))
+    (hu : Integrable (u : EuclideanSpace ℝ (Fin n) → ℂ)) :
     fourierL2 n (star u) = reflL2 (star (fourierL2 n u)) := by
   have hsu : Integrable ((star u : L²(n)) : EuclideanSpace ℝ (Fin n) → ℂ) :=
     (Integrable.mono hu hu.1.star (ae_of_all _ fun x => by simp)).congr (Lp.coeFn_star u).symm

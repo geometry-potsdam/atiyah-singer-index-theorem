@@ -128,22 +128,10 @@ theorem KR_map_rcliffFamilyClass {ψ : A →⋆ᵍ A'}
         𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (f (e y))) : 𝓛[A'](ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A'))))
     {Θ : CliffFamily H.toGHilb A m} (hΘ : Θ.IsReal) (hFΘ : (Fam.comp Θ).IsReal) :
     KR.map ϑ (rcliffFamilyClass H hΘ) = rcliffFamilyClass H hFΘ := by
-  have key : ∀ f, coeffCompacts ϑ.toGradedHom H (cliffBridgeInv H.toGHilb A m (Θ f)) =
-      cliffBridgeInv H.toGHilb A' m (Fam (Θ f)) := fun f =>
-    (cliffBridge_bijective H.toGHilb A' m).1 (ZeroAtInftyContinuousMap.ext fun y =>
-      GradedSubalgebra.ext
-      ((cliffBridge_coeffCompacts φ τ τ₂ hφ hW ϑ.toGradedHom e hϑ _ y).trans
-        ((congrArg (fun F : C₀(V m, (cliffCompacts H.toGHilb A m).Carrier) =>
-          (τ₂.compacts (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) m)
-            𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (F (e y))) :
-            𝓛[A'](ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A')))) (cliffBridge_cliffBridgeInv (Θ f))).trans
-          ((hFam (Θ f) y).symm.trans
-            (congrArg (fun F : C₀(V m, (cliffCompacts H.toGHilb A' m).Carrier) =>
-              (cliffCompacts H.toGHilb A' m).incl (F y))
-              (cliffBridge_cliffBridgeInv (Fam (Θ f))).symm)))))
   exact (KR_map_mk_twisted (isReal_coeffTwisted ϑ.toGradedHom H)
     ((isReal_cliffBridgeInv H A m).comp hΘ)).trans
-    (congrArg KR.mk (RCycle.mk_congr (GradedHom.ext key) _ _))
+    (congrArg KR.mk (RCycle.mk_congr (GradedHom.ext fun f =>
+      coeffCompacts_cliffBridgeInv φ τ τ₂ hφ hW ϑ.toGradedHom e hϑ Fam hFam (Θ f)) _ _))
 
 end Naturality
 

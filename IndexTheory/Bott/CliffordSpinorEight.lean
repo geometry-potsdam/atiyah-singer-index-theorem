@@ -33,8 +33,8 @@ units `ε_I P ε_J⋆`). Both sides have dimension `2⁸ = 16²`, so it is bijec
 
 ## Main definitions
 
-* `cspLiftF g` — the algebra map `Cliff_ℂ(ℂᵐ) → R` of a family of anticommuting symmetries.
-* `spin8Gen`, `cliffSpinor8 : (cliffAlg 8).Carrier →⋆ᵍ 𝒦[ℂ](ExtH 4)` (bijective).
+* `spin8Gen`, `cliffSpinor8 : (cliffAlg 8).Carrier →⋆ᵍ 𝒦[ℂ](ExtH 4)` (bijective), the case `m = 8`
+  of `cliffRep` (`Bott/SpinorRepresentation.lean`).
 * `spinorHom8 B : D_{8,B} →⋆ᵍ CompactsAlg B (ExtH 4 ⊗ᴴ[B] B)` (bijective) and `spinorInv8 B`.
 * The coefficient maps act entrywise: `(id ⊗ ψ)(1 ⊗̂ L_a) = 1 ⊗̂ L_{ψ(a)}`
   (`coeffCompacts_oneTensor_leftMul`, from `1 ⊗̂ θ_{b,c} = ∑_I θ_{e_I ⊗ ε^{|I|}b, e_I ⊗ ε^{|I|}c}`
@@ -164,146 +164,6 @@ lemma sp8_star_Q [StarRing R] (hqs : ∀ i, star (q i) = -q i) (hQ : sp8Q q * sp
 
 end AbstractQ
 
-/-! ### Clifford algebras on families of anticommuting symmetries -/
-
-section FamilyLift
-
-variable {m : ℕ}
-
-variable (m) in
-/-- The quadratic form `z ↦ ∑ zᵢ²` on `ℂᵐ`; `CliffordAlgebra (cspQF m)` is `Cliff_ℂ(ℂᵐ)`. -/
-def cspQF : QuadraticForm ℂ (Fin m → ℂ) := QuadraticMap.weightedSumSquares ℂ fun _ => (1 : ℂ)
-
-lemma cspQF_apply (z : Fin m → ℂ) : cspQF m z = ∑ i, z i * z i := by
-  simp [cspQF, QuadraticMap.weightedSumSquares_apply]
-
-variable {R : Type*} [Ring R] [Algebra ℂ R]
-
-/-- `z ↦ ∑ zᵢ gᵢ`. -/
-def cspGenF (g : Fin m → R) : (Fin m → ℂ) →ₗ[ℂ] R :=
-  ∑ i, (LinearMap.proj i).smulRight (g i)
-
-lemma cspGenF_apply (g : Fin m → R) (z : Fin m → ℂ) : cspGenF g z = ∑ i, z i • g i := by
-  simp [cspGenF]
-
-/-- `(∑ zᵢ gᵢ)² = ∑ zᵢ²` for anticommuting symmetries `gᵢ`. -/
-lemma cspGenF_mul_self (g : Fin m → R)
-    (hg : ∀ i j, g i * g j + g j * g i = if i = j then 2 else 0) (z : Fin m → ℂ) :
-    cspGenF g z * cspGenF g z = algebraMap ℂ R (cspQF m z) := by
-  rw [cspGenF_apply, Finset.sum_mul_sum, cspQF_apply, Algebra.algebraMap_eq_smul_one,
-    Finset.sum_smul]
-  set S := ∑ i, ∑ j, z i • g i * z j • g j
-  have h2 : S + S = ∑ i, (2 : ℂ) • ((z i * z i) • (1 : R)) := by
-    have e : S = ∑ i, ∑ j, z j • g j * z i • g i := Finset.sum_comm
-    conv_lhs => rhs; rw [e]
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.sum_add_distrib]
-    simp_rw [smul_mul_smul_comm, mul_comm (z _) (z i)]
-    simp_rw [← smul_add, hg]
-    rw [Finset.sum_eq_single i (fun j _ hj => by rw [ite_eq_right (Ne.symm hj), smul_zero])
-      (fun h => absurd (Finset.mem_univ i) h), ite_eq_left rfl, smul_smul,
-      show (2 : R) = (2 : ℂ) • (1 : R) by rw [two_smul, one_add_one_eq_two], smul_smul]
-    congr 1
-    ring
-  have h2' : (2 : ℂ) • S = (2 : ℂ) • ∑ i, (z i * z i) • (1 : R) := by
-    rw [two_smul, h2, Finset.smul_sum]
-  exact smul_right_injective R (two_ne_zero (α := ℂ)) h2'
-
-/-- The algebra map `Cliff_ℂ(ℂᵐ) → R`, `ι(e_i) ↦ gᵢ`, for anticommuting symmetries
-`gᵢ gⱼ + gⱼ gᵢ = 2 δᵢⱼ` (Mathlib's universal property `CliffordAlgebra.lift`). -/
-def cspLiftF (g : Fin m → R) (hg : ∀ i j, g i * g j + g j * g i = if i = j then 2 else 0) :
-    CliffordAlgebra (cspQF m) →ₐ[ℂ] R :=
-  CliffordAlgebra.lift (cspQF m) ⟨cspGenF g, cspGenF_mul_self g hg⟩
-
-variable {g : Fin m → R} {hg : ∀ i j, g i * g j + g j * g i = if i = j then 2 else 0}
-
-lemma cspLiftF_ι (z : Fin m → ℂ) :
-    cspLiftF g hg (CliffordAlgebra.ι (cspQF m) z) = ∑ i, z i • g i :=
-  (CliffordAlgebra.lift_ι_apply _ _ _).trans (cspGenF_apply g z)
-
-lemma cspLiftF_ι_single (i : Fin m) :
-    cspLiftF g hg (CliffordAlgebra.ι (cspQF m) (Pi.single i 1)) = g i := by
-  rw [cspLiftF_ι, Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, zero_smul])
-    (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, one_smul]
-
-variable (m) in
-/-- The ordered product `ι(e_{i₁}) ⋯ ι(e_{i_p})` in `Cliff_ℂ(ℂᵐ)`. -/
-def cspProdF (I : Finset (Fin m)) : CliffordAlgebra (cspQF m) :=
-  ((I.sort (· ≤ ·)).map fun i => CliffordAlgebra.ι (cspQF m) (Pi.single i 1)).prod
-
-lemma cspLiftF_cspProdF (I : Finset (Fin m)) :
-    cspLiftF g hg (cspProdF m I) = ((I.sort (· ≤ ·)).map g).prod := by
-  rw [cspProdF, map_list_prod, List.map_map]
-  congr 1
-  exact List.map_congr_left fun i _ => cspLiftF_ι_single i
-
-variable (m) in
-lemma finrank_cspCliffF : Module.finrank ℂ (CliffordAlgebra (cspQF m)) = 2 ^ m := by
-  have := Module.Finite.of_basis (Pi.basisFun ℂ (Fin m)).ExteriorAlgebra
-  rw [(CliffordAlgebra.equivExterior (cspQF m)).finrank_eq,
-    Module.finrank_eq_card_basis (Pi.basisFun ℂ (Fin m)).ExteriorAlgebra,
-    Fintype.card_finset, Fintype.card_fin]
-
-instance : FiniteDimensional ℂ (CliffordAlgebra (cspQF m)) := by
-  have := Module.Finite.of_basis (Pi.basisFun ℂ (Fin m)).ExteriorAlgebra
-  exact Module.Finite.equiv (CliffordAlgebra.equivExterior (cspQF m)).symm
-
-end FamilyLift
-
-/-! ### The Clifford generators `c(e_j)` on `Λ_m` -/
-
-section CliffGens
-
-variable {m : ℕ}
-
-lemma sp8_cliffGen_anticomm (i j : Fin m) :
-    cliffGen m (stdVec i) * cliffGen m (stdVec j) + cliffGen m (stdVec j) * cliffGen m (stdVec i) =
-      if i = j then 2 else 0 := by
-  rw [cliffGen_anticomm, Analysis.Exterior.real_inner_stdVec]
-  split_ifs
-  · rw [mul_one, show ((2 : ℝ) : ℂ) = 2 by norm_num, two_smul, one_add_one_eq_two]
-  · simp
-
-variable (m) in
-/-- `Cliff_ℂ(ℂᵐ) → 𝓛_ℂ(Λ_m)`, `ι(e_j) ↦ c(e_j)`; it is an isomorphism onto `cliffAlg m`. -/
-def cspLA : CliffordAlgebra (cspQF m) →ₐ[ℂ] 𝓛[ℂ](ExtH m) :=
-  cspLiftF (fun j => cliffGen m (stdVec j)) sp8_cliffGen_anticomm
-
-lemma cspLA_cspProdF (I : Finset (Fin m)) : cspLA m (cspProdF m I) = cliffProd m I :=
-  cspLiftF_cspProdF I
-
-lemma cspLA_ι_single (i : Fin m) :
-    cspLA m (CliffordAlgebra.ι (cspQF m) (Pi.single i 1)) = cliffGen m (stdVec i) :=
-  cspLiftF_ι_single i
-
-lemma cspLA_mem (x : CliffordAlgebra (cspQF m)) : cspLA m x ∈ cliffAlg m := by
-  induction x using CliffordAlgebra.induction with
-  | algebraMap r =>
-    rw [AlgHom.commutes, Algebra.algebraMap_eq_smul_one]
-    exact SMulMemClass.smul_mem (s := (cliffAlg m).toNonUnitalStarSubalgebra) _ one_mem_cliffAlg
-  | ι z =>
-    rw [cspLA, cspLiftF_ι]
-    exact (cliffAlg m).toNonUnitalStarSubalgebra.sum_mem fun i _ =>
-      SMulMemClass.smul_mem _ (cliffGen_mem_cliffAlg _)
-  | mul x y hx hy => rw [map_mul]; exact (cliffAlg m).toNonUnitalStarSubalgebra.mul_mem hx hy
-  | add x y hx hy => rw [map_add]; exact (cliffAlg m).toNonUnitalStarSubalgebra.add_mem hx hy
-
-lemma cspLA_injective : Function.Injective (cspLA m) :=
-  csp_injective_of_linearIndependent (cspLA m).toLinearMap (cspProdF m)
-    (by
-      convert (linearIndependent_cliffProd (m := m)) using 1
-      funext I
-      exact cspLA_cspProdF I)
-    (by rw [finrank_cspCliffF, Fintype.card_finset, Fintype.card_fin])
-
-lemma exists_cspLA_eq {X : 𝓛[ℂ](ExtH m)} (hX : X ∈ cliffAlg m) : ∃ x, cspLA m x = X := by
-  have h : Submodule.span ℂ (Set.range (cliffProd m)) ≤ LinearMap.range (cspLA m).toLinearMap :=
-    Submodule.span_le.2 (by rintro _ ⟨I, rfl⟩; exact ⟨cspProdF m I, cspLA_cspProdF I⟩)
-  exact h (mem_cliffAlg_iff_mem_span.1 hX)
-
-end CliffGens
-
 /-! ### The eight spinor generators on `Λ_4` -/
 
 section Gens
@@ -331,7 +191,7 @@ lemma sp8p_mul_q (i j : Fin 4) : sp8p i * sp8q j = -(sp8q j * sp8p i) :=
 lemma sp8p_mul_self (j : Fin 4) : sp8p j * sp8p j = 1 := csp_cliffGen_stdVec_mul_self j
 
 lemma sp8p_anticomm {i j : Fin 4} (h : i ≠ j) : sp8p i * sp8p j = -(sp8p j * sp8p i) := by
-  have := sp8_cliffGen_anticomm i j
+  have := csp_cliffGen_stdVec_anticomm i j
   rw [ite_eq_right h] at this
   exact eq_neg_of_add_eq_zero_left this
 
@@ -369,11 +229,6 @@ def spin8Gen : Fin 8 → 𝓛[ℂ](ExtH 4) :=
 @[simp] lemma spin8Gen_natAdd (j : Fin 4) : spin8Gen (Fin.natAdd 4 j) = sp8Qop * sp8q j :=
   Fin.addCases_right _
 
-lemma sp8_castAdd_ne_natAdd (a b : Fin 4) : Fin.castAdd 4 a ≠ Fin.natAdd 4 b := fun e => by
-  have := congrArg Fin.val e
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-  omega
-
 lemma spin8Gen_anticomm (i j : Fin 8) :
     spin8Gen i * spin8Gen j + spin8Gen j * spin8Gen i = if i = j then 2 else 0 := by
   refine Fin.addCases (m := 4) (n := 4) (fun a => ?_) (fun a => ?_) i <;>
@@ -383,10 +238,12 @@ lemma spin8Gen_anticomm (i j : Fin 8) :
     · subst h; rw [ite_eq_left rfl, sp8p_mul_self, one_add_one_eq_two]
     · rw [ite_eq_right (fun e => h (Fin.castAdd_inj.1 e)), sp8p_anticomm h, neg_add_cancel]
   · simp only [spin8Gen_castAdd, spin8Gen_natAdd]
-    rw [ite_eq_right (sp8_castAdd_ne_natAdd a b), ← mul_assoc, sp8p_mul_Qop, mul_assoc,
+    rw [ite_eq_right (Analysis.Exterior.castAdd_ne_natAdd a b), ← mul_assoc, sp8p_mul_Qop,
+      mul_assoc,
       mul_assoc, sp8p_mul_q, mul_neg, neg_add_cancel]
   · simp only [spin8Gen_castAdd, spin8Gen_natAdd]
-    rw [ite_eq_right (Ne.symm (sp8_castAdd_ne_natAdd b a)), ← mul_assoc, sp8p_mul_Qop, mul_assoc,
+    rw [ite_eq_right (Analysis.Exterior.natAdd_ne_castAdd b a), ← mul_assoc, sp8p_mul_Qop,
+      mul_assoc,
       mul_assoc, sp8p_mul_q, mul_neg, add_neg_cancel]
   · simp only [spin8Gen_natAdd, sp8_Qq_mul_Qq]
     by_cases h : a = b
@@ -547,7 +404,7 @@ lemma sp8Unit_apply (I J : Finset (Fin 4)) (x : ExtH 4) :
 lemma sp8_eq_sum_unit (X : 𝓛[ℂ](ExtH 4)) :
     X = ∑ I, ∑ J, extCoord 4 (X (extBasis 4 J)) I • sp8Unit I J := by
   refine Adjointable.ext fun x => ?_
-  simp only [adj_sum_apply, Adjointable.smul_apply, sp8Unit_apply, smul_smul]
+  simp only [Adjointable.sum_apply, Adjointable.smul_apply, sp8Unit_apply, smul_smul]
   rw [Finset.sum_comm]
   have e : ∀ J, ∑ I, (extCoord 4 (X (extBasis 4 J)) I * extCoord 4 x J) • extBasis 4 I =
       extCoord 4 x J • X (extBasis 4 J) := fun J => by
@@ -555,7 +412,7 @@ lemma sp8_eq_sum_unit (X : 𝓛[ℂ](ExtH 4)) :
     rw [← Finset.smul_sum, extH_eq_sum]
   simp only [e]
   conv_lhs => rw [← extH_eq_sum x]
-  rw [adj_map_sum]
+  rw [map_sum]
   simp only [Adjointable.map_smul]
 
 lemma cspS8_surjective : Function.Surjective cspS8 := fun X => by
@@ -574,7 +431,7 @@ lemma linearIndependent_sp8Unit :
   rw [Fintype.linearIndependent_iff]
   intro g hg ⟨I, K⟩
   have h := congrArg (fun T : 𝓛[ℂ](ExtH 4) => T (extBasis 4 K)) hg
-  simp only [adj_sum_apply, Adjointable.smul_apply, sp8Unit_apply, sp8_extCoord_extBasis,
+  simp only [Adjointable.sum_apply, Adjointable.smul_apply, sp8Unit_apply, sp8_extCoord_extBasis,
     Adjointable.zero_apply, Fintype.sum_prod_type, ite_smul, one_smul, zero_smul, smul_ite,
     smul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   exact Fintype.linearIndependent_iff.1 linearIndependent_extBasis _ h I
@@ -594,171 +451,37 @@ lemma cspS8_injective : Function.Injective cspS8 := by
 
 end Onto
 
-/-! ### Adjoints and gradings -/
-
-section StarGrading
-
-variable {m n : ℕ}
-
-lemma cspLiftF_star_ι {g : Fin m → 𝓛[ℂ](ExtH n)}
-    {hg : ∀ i j, g i * g j + g j * g i = if i = j then 2 else 0} (hgs : ∀ i, star (g i) = g i)
-    (z : Fin m → ℂ) :
-    star (cspLiftF g hg (CliffordAlgebra.ι (cspQF m) z)) =
-      cspLiftF g hg (CliffordAlgebra.ι (cspQF m) (star z)) := by
-  rw [cspLiftF_ι, cspLiftF_ι, star_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [star_smul, hgs]; rfl
-
-lemma cspLiftF_grading_ι {g : Fin m → 𝓛[ℂ](ExtH n)}
-    {hg : ∀ i j, g i * g j + g j * g i = if i = j then 2 else 0} (hgo : ∀ i, IsOdd (g i))
-    (z : Fin m → ℂ) :
-    grading (cspLiftF g hg (CliffordAlgebra.ι (cspQF m) z)) =
-      cspLiftF g hg (CliffordAlgebra.ι (cspQF m) (-z)) := by
-  rw [cspLiftF_ι, cspLiftF_ι, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_smul, hgo, Pi.neg_apply, smul_neg, neg_smul]
-
-/-- Adjoints are compatible with two representations of `Cliff_ℂ(ℂᵐ)` by self-adjoint
-generators. -/
-lemma cspF_star_exists {k k' : ℕ} (L : CliffordAlgebra (cspQF m) →ₐ[ℂ] 𝓛[ℂ](ExtH k))
-    (L' : CliffordAlgebra (cspQF m) →ₐ[ℂ] 𝓛[ℂ](ExtH k'))
-    (hL : ∀ z, star (L (CliffordAlgebra.ι _ z)) = L (CliffordAlgebra.ι _ (star z)))
-    (hL' : ∀ z, star (L' (CliffordAlgebra.ι _ z)) = L' (CliffordAlgebra.ι _ (star z)))
-    (x : CliffordAlgebra (cspQF m)) : ∃ y, L y = star (L x) ∧ L' y = star (L' x) := by
-  induction x using CliffordAlgebra.induction with
-  | algebraMap r =>
-    refine ⟨algebraMap ℂ _ (star r), ?_, ?_⟩ <;>
-    · rw [AlgHom.commutes, AlgHom.commutes, Algebra.algebraMap_eq_smul_one,
-        Algebra.algebraMap_eq_smul_one, star_smul, star_one]
-  | ι z => exact ⟨CliffordAlgebra.ι _ (star z), (hL z).symm, (hL' z).symm⟩
-  | mul a b ha hb =>
-    obtain ⟨ya, ha, ha'⟩ := ha
-    obtain ⟨yb, hb, hb'⟩ := hb
-    exact ⟨yb * ya, by rw [map_mul, hb, ha, map_mul, star_mul],
-      by rw [map_mul, hb', ha', map_mul, star_mul]⟩
-  | add a b ha hb =>
-    obtain ⟨ya, ha, ha'⟩ := ha
-    obtain ⟨yb, hb, hb'⟩ := hb
-    exact ⟨ya + yb, by rw [map_add, ha, hb, map_add, star_add],
-      by rw [map_add, ha', hb', map_add, star_add]⟩
-
-/-- Gradings are compatible with two representations of `Cliff_ℂ(ℂᵐ)` by odd generators. -/
-lemma cspF_grading_exists {k k' : ℕ} (L : CliffordAlgebra (cspQF m) →ₐ[ℂ] 𝓛[ℂ](ExtH k))
-    (L' : CliffordAlgebra (cspQF m) →ₐ[ℂ] 𝓛[ℂ](ExtH k'))
-    (hL : ∀ z, grading (L (CliffordAlgebra.ι _ z)) = L (CliffordAlgebra.ι _ (-z)))
-    (hL' : ∀ z, grading (L' (CliffordAlgebra.ι _ z)) = L' (CliffordAlgebra.ι _ (-z)))
-    (x : CliffordAlgebra (cspQF m)) : ∃ y, L y = grading (L x) ∧ L' y = grading (L' x) := by
-  induction x using CliffordAlgebra.induction with
-  | algebraMap r =>
-    refine ⟨algebraMap ℂ _ r, ?_, ?_⟩ <;>
-    · rw [AlgHom.commutes, Algebra.algebraMap_eq_smul_one, map_smul, grading_one_extH]
-  | ι z => exact ⟨CliffordAlgebra.ι _ (-z), (hL z).symm, (hL' z).symm⟩
-  | mul a b ha hb =>
-    obtain ⟨ya, ha, ha'⟩ := ha
-    obtain ⟨yb, hb, hb'⟩ := hb
-    exact ⟨ya * yb, by rw [map_mul, ha, hb, map_mul, map_mul],
-      by rw [map_mul, ha', hb', map_mul, map_mul]⟩
-  | add a b ha hb =>
-    obtain ⟨ya, ha, ha'⟩ := ha
-    obtain ⟨yb, hb, hb'⟩ := hb
-    exact ⟨ya + yb, by rw [map_add, ha, hb, map_add, map_add],
-      by rw [map_add, ha', hb', map_add, map_add]⟩
-
-end StarGrading
-
-/-! ### `Cliff_ℂ(ℂ⁸) ≅ cliffAlg 8` and the spinor isomorphism -/
+/-! ### The spinor isomorphism `Cliff_ℂ(ℝ⁸) ≅ 𝒦_ℂ(Λ_4)` -/
 
 section Spinor8
 
-/-- `Cliff_ℂ(ℂ⁸) → cliffAlg 8`, the corestriction of `cspLA 8`. -/
-def cspToCliff8 : CliffordAlgebra (cspQF 8) →ₗ[ℂ] (cliffAlg 8).Carrier where
-  toFun x := (cliffAlg 8).of (cspLA 8 x) (cspLA_mem x)
-  map_add' x y := GradedSubalgebra.ext (map_add (cspLA 8) x y)
-  map_smul' c x := GradedSubalgebra.ext (map_smul (cspLA 8) c x)
-
-/-- `Cliff_ℂ(ℂ⁸) ≅ cliffAlg 8` as vector spaces. -/
-def cspEquiv8 : CliffordAlgebra (cspQF 8) ≃ₗ[ℂ] (cliffAlg 8).Carrier :=
-  LinearEquiv.ofBijective cspToCliff8
-    ⟨fun x y h => cspLA_injective (congrArg (cliffAlg 8).incl h), fun X => by
-      obtain ⟨x, hx⟩ := exists_cspLA_eq X.2
-      exact ⟨x, GradedSubalgebra.ext hx⟩⟩
-
-lemma incl_cspEquiv8 (x : CliffordAlgebra (cspQF 8)) :
-    (cliffAlg 8).incl (cspEquiv8 x) = cspLA 8 x := rfl
-
-lemma cspEquiv8_mul (x y : CliffordAlgebra (cspQF 8)) :
-    cspEquiv8 (x * y) = cspEquiv8 x * cspEquiv8 y :=
-  GradedSubalgebra.ext (map_mul (cspLA 8) x y)
-
-lemma sp8_star_exists (x : CliffordAlgebra (cspQF 8)) :
-    ∃ y, cspLA 8 y = star (cspLA 8 x) ∧ cspS8 y = star (cspS8 x) :=
-  cspF_star_exists (cspLA 8) cspS8 (cspLiftF_star_ι fun _ => star_cliffGen _)
-    (cspLiftF_star_ι star_spin8Gen) x
-
-lemma sp8_grading_exists (x : CliffordAlgebra (cspQF 8)) :
-    ∃ y, cspLA 8 y = grading (cspLA 8 x) ∧ cspS8 y = grading (cspS8 x) :=
-  cspF_grading_exists (cspLA 8) cspS8 (cspLiftF_grading_ι fun _ => isOdd_cliffGen _)
-    (cspLiftF_grading_ι isOdd_spin8Gen) x
-
-/-- The spinor representation `cliffAlg 8 → 𝓛_ℂ(Λ_4)` as a function. -/
-def cliffSpinor8Fun (X : (cliffAlg 8).Carrier) : 𝓛[ℂ](ExtH 4) := cspS8 (cspEquiv8.symm X)
-
-lemma cliffSpinor8Fun_cspEquiv8 (x : CliffordAlgebra (cspQF 8)) :
-    cliffSpinor8Fun (cspEquiv8 x) = cspS8 x := by
-  rw [cliffSpinor8Fun, LinearEquiv.symm_apply_apply]
-
 /-- **The eight-dimensional spinor representation** `Cliff_ℂ(ℝ⁸) = cliffAlg 8 → 𝓛_ℂ(Λ_4)`,
 `c(e_j) ↦ c₊(e_j)`, `c(e_{4+j}) ↦ Q c₋(e_j)`, a graded ⋆-homomorphism. -/
-def cliffSpinor8L : (cliffAlg 8).Carrier →⋆ᵍ 𝓛[ℂ](ExtH 4) where
-  toFun := cliffSpinor8Fun
-  map_smul' c X := by simp only [cliffSpinor8Fun, map_smul, MonoidHom.id_apply]
-  map_zero' := by simp only [cliffSpinor8Fun, map_zero]
-  map_add' X Y := by simp only [cliffSpinor8Fun, map_add]
-  map_mul' X Y := by
-    obtain ⟨x, rfl⟩ := cspEquiv8.surjective X
-    obtain ⟨y, rfl⟩ := cspEquiv8.surjective Y
-    rw [← cspEquiv8_mul, cliffSpinor8Fun_cspEquiv8, cliffSpinor8Fun_cspEquiv8,
-      cliffSpinor8Fun_cspEquiv8, map_mul]
-  map_star' X := by
-    obtain ⟨x, rfl⟩ := cspEquiv8.surjective X
-    obtain ⟨y, h2, h1⟩ := sp8_star_exists x
-    have : star (cspEquiv8 x) = cspEquiv8 y := GradedSubalgebra.ext h2.symm
-    rw [this, cliffSpinor8Fun_cspEquiv8, cliffSpinor8Fun_cspEquiv8, h1]
-  map_grading' X := by
-    obtain ⟨x, rfl⟩ := cspEquiv8.surjective X
-    obtain ⟨y, h2, h1⟩ := sp8_grading_exists x
-    have : grading (cspEquiv8 x) = cspEquiv8 y := GradedSubalgebra.ext h2.symm
-    rw [this, cliffSpinor8Fun_cspEquiv8, cliffSpinor8Fun_cspEquiv8, h1]
+def cliffSpinor8L : (cliffAlg 8).Carrier →⋆ᵍ 𝓛[ℂ](ExtH 4) :=
+  cliffRep spin8Gen spin8Gen_anticomm star_spin8Gen isOdd_spin8Gen
 
-lemma cliffSpinor8L_cspEquiv8 (x : CliffordAlgebra (cspQF 8)) :
-    cliffSpinor8L (cspEquiv8 x) = cspS8 x :=
-  cliffSpinor8Fun_cspEquiv8 x
+lemma cliffSpinor8L_cspEquivF (x : CliffordAlgebra (cspQF 8)) :
+    cliffSpinor8L (cspEquivF 8 x) = cspS8 x :=
+  cliffRep_cspEquivF _ _ _ _ x
 
 lemma cliffSpinor8L_bijective : Function.Bijective cliffSpinor8L :=
-  ⟨fun X Y h => cspEquiv8.symm.injective (cspS8_injective h), fun T => by
-    obtain ⟨x, hx⟩ := cspS8_surjective T
-    exact ⟨cspEquiv8 x, (cliffSpinor8L_cspEquiv8 x).trans hx⟩⟩
+  cliffRep_bijective _ _ _ _ ⟨cspS8_injective, cspS8_surjective⟩
 
 /-- The spinor representation on the generators: `c(e_j) ↦ spin8Gen j`. -/
 theorem cliffSpinor8L_cliffGen (j : Fin 8) :
     cliffSpinor8L ((cliffAlg 8).of (cliffGen 8 (stdVec j)) (cliffGen_mem_cliffAlg _)) =
-      spin8Gen j := by
-  have : (cliffAlg 8).of (cliffGen 8 (stdVec j)) (cliffGen_mem_cliffAlg _) =
-      cspEquiv8 (CliffordAlgebra.ι (cspQF 8) (Pi.single j 1)) :=
-    GradedSubalgebra.ext (cspLA_ι_single j).symm
-  rw [this, cliffSpinor8L_cspEquiv8, cspS8_ι_single]
+      spin8Gen j :=
+  cliffRep_cliffGen _ _ _ _ j
 
 /-- **The eight-dimensional spinor isomorphism** `Cliff_ℂ(ℝ⁸) ≅ 𝒦_ℂ(Λ_4)`. -/
 def cliffSpinor8 : (cliffAlg 8).Carrier →⋆ᵍ 𝒦[ℂ](ExtH 4) :=
-  ClosedStarIdeal.codRestrict 𝒦[ℂ](ExtH 4) cliffSpinor8L fun _ => mem_compacts_extH _
+  cliffRepCompact spin8Gen spin8Gen_anticomm star_spin8Gen isOdd_spin8Gen
 
 @[simp] lemma coe_cliffSpinor8 (X : (cliffAlg 8).Carrier) :
     ((cliffSpinor8 X : 𝒦[ℂ](ExtH 4)) : 𝓛[ℂ](ExtH 4)) = cliffSpinor8L X := rfl
 
 theorem cliffSpinor8_bijective : Function.Bijective cliffSpinor8 :=
-  ⟨fun X Y h => cliffSpinor8L_bijective.1 (congrArg Subtype.val h), fun k => by
-    obtain ⟨X, hX⟩ := cliffSpinor8L_bijective.2 k.1
-    exact ⟨X, Subtype.ext hX⟩⟩
+  cliffRepCompact_bijective _ _ _ _ ⟨cspS8_injective, cspS8_surjective⟩
 
 /-- The inverse of the spinor isomorphism. -/
 def cliffSpinor8Inv : 𝒦[ℂ](ExtH 4) →⋆ᵍ (cliffAlg 8).Carrier :=
@@ -778,32 +501,15 @@ section Coefficients
 
 variable (B : Type u) [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
 
-/-- `Cliff_8 ⊗̂ B → 𝒦_ℂ(Λ_4) ⊗̂ B`, the tensor product `cliffSpinor8 ⊗̂ id_B`. -/
-def spinorTensor8 :
-    MaxGradedTensor (cliffAlg 8).Carrier B →⋆ᵍ MaxGradedTensor 𝒦[ℂ](ExtH 4) B :=
-  MaxGradedTensor.map cliffSpinor8 (GradedHom.id B)
-
-/-- `𝒦_ℂ(Λ_4) ⊗̂ B → Cliff_8 ⊗̂ B`, the tensor product `cliffSpinor8Inv ⊗̂ id_B`. -/
-def spinorTensor8Inv :
-    MaxGradedTensor 𝒦[ℂ](ExtH 4) B →⋆ᵍ MaxGradedTensor (cliffAlg 8).Carrier B :=
-  MaxGradedTensor.map cliffSpinor8Inv (GradedHom.id B)
-
-lemma spinorTensor8_bijective : Function.Bijective (spinorTensor8 B) :=
-  MaxGradedTensor.bijective_of_comp_eq_id _ _
-    (csp_map_comp_eq_id cliffSpinor8 cliffSpinor8Inv cliffSpinor8Inv_comp)
-    (csp_map_comp_eq_id cliffSpinor8Inv cliffSpinor8 cliffSpinor8_comp_inv)
-
 /-- **The eight-dimensional spinor isomorphism with coefficients** `D_{8,B} → 𝒦_B(Λ_4 ⊗ B)`
 (vault `eight_clifford_coefficient_matrix`, `Φ_B`): the composite
 `D_{8,B} ≅ Cliff_8 ⊗̂ B ≅ 𝒦_ℂ(Λ_4) ⊗̂ B ≅ 𝒦_B(Λ_4 ⊗ B)` of `cliffComparisonInv`,
 `cliffSpinor8 ⊗̂ id` and `ampJ`. -/
 def spinorHom8 : (cliffCoeff B 8).Carrier →⋆ᵍ CompactsAlg B (ExtH 4 ⊗ᴴ[B] B) :=
-  (CompactsAlg.of B (ExtH 4 ⊗ᴴ[B] B)).comp
-    ((ampJ (ExtH 4) B).comp ((spinorTensor8 B).comp (cliffComparisonInv B 8)))
+  cliffRepHom cliffSpinor8 B
 
 theorem spinorHom8_bijective : Function.Bijective (spinorHom8 B) :=
-  (csp_compactsAlg_of_bijective B _).comp ((ampJ_bijective (ExtH 4) B).comp
-    ((spinorTensor8_bijective B).comp (csp_cliffComparisonInv_bijective B 8)))
+  cliffRepHom_bijective B cliffSpinor8_bijective
 
 /-- The inverse spinor isomorphism `𝒦_B(Λ_4 ⊗ B) → D_{8,B}`. -/
 def spinorInv8 : CompactsAlg B (ExtH 4 ⊗ᴴ[B] B) →⋆ᵍ (cliffCoeff B 8).Carrier :=
@@ -823,17 +529,8 @@ theorem spinorHom8_cliffComparison_tmul (X : (cliffAlg 8).Carrier) (b : B) :
     ((CompactsAlg.to B _ (spinorHom8 B (cliffComparison B 8 (CliffTensor.tmul X b))) :
         𝒦[B](ExtH 4 ⊗ᴴ[B] B)) : 𝓛[B](ExtH 4 ⊗ᴴ[B] B)) =
       HilbTensor.tensorOne B (ExtH 4) B (cliffSpinor8L X) *
-        HilbTensor.oneTensor B (ExtH 4) B (leftMul b) := by
-  have e : spinorHom8 B (cliffComparison B 8 (CliffTensor.tmul X b)) =
-      CompactsAlg.of B _ (ampJ (ExtH 4) B (spinorTensor8 B (CliffTensor.tmul X b))) :=
-    congrArg (fun w => CompactsAlg.of B _ (ampJ (ExtH 4) B (spinorTensor8 B w)))
-      (DFunLike.congr_fun (cliffComparisonInv_comp (A := B) (m := 8)) _)
-  refine (congrArg (fun w => ((CompactsAlg.to B _ w : 𝒦[B](ExtH 4 ⊗ᴴ[B] B)) :
-    𝓛[B](ExtH 4 ⊗ᴴ[B] B))) e).trans ?_
-  exact (congrArg (fun w => ((ampJ (ExtH 4) B w : 𝒦[B](ExtH 4 ⊗ᴴ[B] B)) :
-      𝓛[B](ExtH 4 ⊗ᴴ[B] B)))
-    (MaxGradedTensor.map_tmul cliffSpinor8 (GradedHom.id B) X b)).trans
-    (coe_ampJ_tmul (ExtH 4) B (cliffSpinor8 X) b)
+        HilbTensor.oneTensor B (ExtH 4) B (leftMul b) :=
+  cliffRepHom_cliffComparison_tmul cliffSpinor8 X b
 
 end Coefficients
 
@@ -884,9 +581,9 @@ lemma oneTensor_θ_eq_sum (b c : A) :
       ∑ I, θ A (HilbTensor.tmul A (extBasis m I) (extSign I b))
         (HilbTensor.tmul A (extBasis m I) (extSign I c)) := by
   refine HilbTensor.adjointable_ext_tmul A fun ξ x => ?_
-  rw [tmul_sum_extBasis ξ x, adj_map_sum, adj_map_sum]
+  rw [tmul_sum_extBasis ξ x, map_sum, map_sum]
   refine Finset.sum_congr rfl fun J _ => ?_
-  rw [Adjointable.map_smul, Adjointable.map_smul, oneTensor_tmul_extBasis, adj_sum_apply,
+  rw [Adjointable.map_smul, Adjointable.map_smul, oneTensor_tmul_extBasis, Adjointable.sum_apply,
     Finset.sum_eq_single J]
   · congr 1
     rw [θ_apply, HilbTensor.hinner_tmul_tmul, hinner_extBasis_extBasis, ite_eq_left rfl, one_smul,
@@ -934,11 +631,11 @@ theorem coeffCompacts_oneTensor_leftMul (a : A) :
   set S : Set A := {a | (coeffCompacts ψ (ExtH m) ⟨_, oneTensor_leftMul_mem_compacts m a⟩ :
     𝓛[A'](ExtH m ⊗ᴴ[A'] A')) = HilbTensor.oneTensor A' (ExtH m) A' (leftMul (ψ a))}
   have hcl : IsClosed S := by
-    refine isClosed_eq (continuous_subtypeVal.comp ((gradedHom_continuous _).comp
-      (Continuous.subtype_mk ((gradedHom_continuous (HilbTensor.oneTensor A (ExtH m) A)).comp
-        (gradedHom_continuous leftMulHom)) _))) ?_
-    exact (gradedHom_continuous (HilbTensor.oneTensor A' (ExtH m) A')).comp
-      ((gradedHom_continuous leftMulHom).comp (gradedHom_continuous ψ))
+    refine isClosed_eq (continuous_subtypeVal.comp ((GradedHom.continuous _).comp
+      (Continuous.subtype_mk ((GradedHom.continuous (HilbTensor.oneTensor A (ExtH m) A)).comp
+        (GradedHom.continuous leftMulHom)) _))) ?_
+    exact (GradedHom.continuous (HilbTensor.oneTensor A' (ExtH m) A')).comp
+      ((GradedHom.continuous leftMulHom).comp (GradedHom.continuous ψ))
   have hmul : ∀ b c : A, b * c ∈ S := fun b c => by
     change (coeffCompacts ψ (ExtH m) ⟨_, oneTensor_leftMul_mem_compacts m (b * c)⟩ :
       𝓛[A'](ExtH m ⊗ᴴ[A'] A')) = _
@@ -1018,7 +715,7 @@ lemma cornerHom_spinorVac8 (a : A) :
       norm_spinorVac8 a) : 𝒦[A](ExtH 4 ⊗ᴴ[A] A)) : 𝓛[A](ExtH 4 ⊗ᴴ[A] A)) =
       HilbTensor.tensorOne A (ExtH 4) A sp8Vac * HilbTensor.oneTensor A (ExtH 4) A (leftMul a) := by
   refine HilbTensor.adjointable_ext_tmul A fun ξ x => ?_
-  rw [tmul_sum_extBasis ξ x, adj_map_sum, adj_map_sum]
+  rw [tmul_sum_extBasis ξ x, map_sum, map_sum]
   refine Finset.sum_congr rfl fun J _ => ?_
   rw [Adjointable.map_smul, Adjointable.map_smul]
   congr 1

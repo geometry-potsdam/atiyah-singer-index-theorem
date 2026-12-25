@@ -5,11 +5,10 @@ Authors: Rudolf Zeidler
 -/
 module
 
+public import IndexTheory.HilbertModules.Completion
 public import IndexTheory.HilbertModules.DirectSum
 public import IndexTheory.HilbertModules.GramMatrix
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
-public import Mathlib.Analysis.Normed.Module.Completion
-public import Mathlib.Analysis.InnerProductSpace.Completion
 
 @[expose] public section
 
@@ -33,10 +32,9 @@ Following Lance:
    an inner-product `B`-module with right action `(x ⊗ y) b = x ⊗ (y b)`.
 3. `E ⊗_ι F` (`InteriorTensor`) is its completion, a Hilbert `B`-module.
 
-The inner product on the completion is Mathlib's `Completion.toInner` (the extension of `inner`
-along the dense embedding of `E ⊗_A F × E ⊗_A F`), which agrees with the algebraic inner product
-(`inner_toCompl`) and is jointly continuous (`continuous_inner`). The Hilbert-module axioms of the
-completion (`instCStarModule`) are derived from those of `E ⊗_A F` by density.
+The completion is `HilbertCompletion` of `HilbertModules/Completion.lean`: its inner product agrees
+with the algebraic one (`inner_toCompl`) and is jointly continuous (`continuous_inner`), and the
+Hilbert-module axioms (`instCStarModule`) follow from those of `E ⊗_A F` by density.
 
 The analytic facts that Lance proves are separate lemmas: positivity of the form
 (`tinner_self_nonneg`, from positivity of Gram matrices, `HilbertModules/GramMatrix.lean`), the
@@ -380,7 +378,7 @@ def InteriorTensor {A B : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [Sta
     [GradedHilbertModule A E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F] [CompleteSpace F]
     [GradedHilbertModule B F] (ι : A →⋆ᵍ 𝓛[B](F)) : Type _ :=
-  Completion (Alg E ι)
+  HilbertCompletion B (Alg E ι)
 
 /-- `E ⊗_[ι] F`: the interior tensor product `E ⊗_ι F` (vault notation). The vault's `E ⊗_ψ B`
 for a graded ⋆-homomorphism `ψ : A → B` is `E ⊗_[leftMulHom.comp ψ] B`. -/
@@ -398,77 +396,53 @@ variable {E F : Type*}
 variable (ι : A →⋆ᵍ 𝓛[B](F))
 
 instance : NormedAddCommGroup (E ⊗_[ι] F) :=
-  inferInstanceAs (NormedAddCommGroup (Completion (Alg E ι)))
+  inferInstanceAs (NormedAddCommGroup (HilbertCompletion B (Alg E ι)))
 instance : NormedSpace ℂ (E ⊗_[ι] F) :=
-  inferInstanceAs (NormedSpace ℂ (Completion (Alg E ι)))
+  inferInstanceAs (NormedSpace ℂ (HilbertCompletion B (Alg E ι)))
 instance : CompleteSpace (E ⊗_[ι] F) :=
-  inferInstanceAs (CompleteSpace (Completion (Alg E ι)))
+  inferInstanceAs (CompleteSpace (HilbertCompletion B (Alg E ι)))
 
-/-- The right action on `E ⊗_A F` is bounded, `‖q b‖ ≤ ‖q‖ ‖b‖`, hence uniformly continuous. -/
-instance : UniformContinuousConstSMul Bᵐᵒᵖ (Alg E ι) where
-  uniformContinuous_const_smul b := by
-    induction b using MulOpposite.rec' with | _ b => ?_
-    let f : Alg E ι →+ Alg E ι :=
-      { toFun := fun q => q <• b
-        map_zero' := zero_smul_op (A := B) b
-        map_add' := fun q q' => smul_op_add q q' b }
-    exact AddMonoidHomClass.uniformContinuous_of_bound f ‖b‖ fun q => by
-      rw [mul_comm]; exact norm_smul_op_le (A := B) q b
+/-- The right action on `E ⊗_A F` is bounded, hence uniformly continuous. -/
+instance : UniformContinuousConstSMul Bᵐᵒᵖ (Alg E ι) :=
+  HilbertCompletion.uniformContinuousConstSMul
 
-/-- The right `B`-action, extended by continuity (`Completion.map`). -/
+/-- The right `B`-action, extended by continuity. -/
 instance : SMul Bᵐᵒᵖ (E ⊗_[ι] F) :=
-  inferInstanceAs (SMul Bᵐᵒᵖ (Completion (Alg E ι)))
+  inferInstanceAs (SMul Bᵐᵒᵖ (HilbertCompletion B (Alg E ι)))
 
-/-- The `B`-valued inner product, extended by continuity: Mathlib's `Completion.toInner`, the
-extension of `inner` along the dense embedding `Alg × Alg → Completion × Completion`. -/
-instance : Inner Bᵐᵒᵖ (E ⊗_[ι] F) :=
-  inferInstanceAs (Inner Bᵐᵒᵖ (Completion (Alg E ι)))
+/-- The completion of the inner-product module `E ⊗_A F` is a Hilbert module (vault
+`lance_completion_of_inner_product_modules`), by `HilbertCompletion.instCStarModule`; the inner
+product of `E ⊗_A F` comes from Lance's Prop. 4.5 (`instCStarModuleAlg`). -/
+instance instCStarModule : CStarModule Bᵐᵒᵖ (E ⊗_[ι] F) :=
+  inferInstanceAs (CStarModule Bᵐᵒᵖ (HilbertCompletion B (Alg E ι)))
 
 instance : UniformContinuousConstSMul Bᵐᵒᵖ (E ⊗_[ι] F) :=
-  inferInstanceAs (UniformContinuousConstSMul Bᵐᵒᵖ (Completion (Alg E ι)))
+  inferInstanceAs (UniformContinuousConstSMul Bᵐᵒᵖ (HilbertCompletion B (Alg E ι)))
 
 /-- The inclusion `E ⊗_A F → E ⊗_ι F`. -/
-def toCompl : Alg E ι →L[ℂ] E ⊗_[ι] F := Completion.toComplL
+def toCompl : Alg E ι →L[ℂ] E ⊗_[ι] F := HilbertCompletion.toCompl B
 
 @[simp] lemma toCompl_apply (q : Alg E ι) : toCompl ι q = (q : Completion (Alg E ι)) := rfl
 
 lemma denseRange_toCompl : DenseRange (toCompl ι : Alg E ι →L[ℂ] E ⊗_[ι] F) :=
-  Completion.denseRange_coe
+  HilbertCompletion.denseRange_toCompl
 
 lemma isUniformInducing_toCompl : IsUniformInducing (toCompl ι : Alg E ι →L[ℂ] E ⊗_[ι] F) :=
-  Completion.isUniformInducing_coe _
+  HilbertCompletion.isUniformInducing_toCompl
 
-@[simp] lemma norm_toCompl (q : Alg E ι) : ‖toCompl ι q‖ = ‖q‖ := Completion.norm_coe q
+@[simp] lemma norm_toCompl (q : Alg E ι) : ‖toCompl ι q‖ = ‖q‖ :=
+  HilbertCompletion.norm_toCompl (A := B) q
 
 lemma toCompl_smul_op (q : Alg E ι) (b : B) : toCompl ι (q <• b) = toCompl ι q <• b :=
-  Completion.coe_smul (MulOpposite.op b) q
+  HilbertCompletion.toCompl_smul_op q b
 
 lemma inner_toCompl (p q : Alg E ι) :
     inner Bᵐᵒᵖ (toCompl ι p) (toCompl ι q) = inner Bᵐᵒᵖ p q :=
-  (Completion.isDenseInducing_coe.prodMap Completion.isDenseInducing_coe).extend_eq
-    (CStarModule.continuous_inner : Continuous fun x : Alg E ι × Alg E ι => inner Bᵐᵒᵖ x.1 x.2)
-    (p, q)
+  HilbertCompletion.inner_toCompl p q
 
 /-- The extended inner product is jointly continuous. -/
-lemma continuous_inner : Continuous fun x : (E ⊗_[ι] F) × (E ⊗_[ι] F) => inner Bᵐᵒᵖ x.1 x.2 := by
-  let inner' : Alg E ι →+ Alg E ι →+ Bᵐᵒᵖ :=
-    { toFun := fun x =>
-        { toFun := fun y => inner Bᵐᵒᵖ x y
-          map_zero' := CStarModule.inner_zero_right (A := Bᵐᵒᵖ) (E := Alg E ι)
-          map_add' := fun _ _ => CStarModule.inner_add_right (A := Bᵐᵒᵖ) (E := Alg E ι) }
-      map_zero' := by ext y; exact CStarModule.inner_zero_left (A := Bᵐᵒᵖ) (E := Alg E ι)
-      map_add' := fun x y => by
-        ext z
-        change inner Bᵐᵒᵖ (x + y) z = inner Bᵐᵒᵖ x z + inner Bᵐᵒᵖ y z
-        exact CStarModule.inner_add_left (A := Bᵐᵒᵖ) (E := Alg E ι) }
-  have : Continuous fun p : Alg E ι × Alg E ι => inner' p.1 p.2 := CStarModule.continuous_inner
-  change Continuous (Function.uncurry (inner Bᵐᵒᵖ : Completion (Alg E ι) → _ → Bᵐᵒᵖ))
-  rw [Completion.toInner, Inner.inner, Function.uncurry_curry _]
-  change Continuous (((Completion.isDenseInducing_toCompl (Alg E ι)).prodMap
-    (Completion.isDenseInducing_toCompl (Alg E ι))).extend fun p : Alg E ι × Alg E ι =>
-      inner' p.1 p.2)
-  exact (Completion.isDenseInducing_toCompl _).extend_Z_bilin
-    (Completion.isDenseInducing_toCompl _) this
+lemma continuous_inner : Continuous fun x : (E ⊗_[ι] F) × (E ⊗_[ι] F) => inner Bᵐᵒᵖ x.1 x.2 :=
+  HilbertCompletion.continuous_inner
 
 lemma continuous_inner' {α : Type*} [TopologicalSpace α] {f g : α → E ⊗_[ι] F}
     (hf : Continuous f) (hg : Continuous g) : Continuous fun a => inner Bᵐᵒᵖ (f a) (g a) :=
@@ -481,12 +455,12 @@ lemma continuous_smul_op (b : B) : Continuous fun u : E ⊗_[ι] F => u <• b :
 everywhere. -/
 lemma induction_on {P : E ⊗_[ι] F → Prop} (u : E ⊗_[ι] F) (hP : IsClosed {u | P u})
     (h : ∀ q, P (toCompl ι q)) : P u :=
-  Completion.induction_on u hP h
+  HilbertCompletion.induction_on (A := B) u hP h
 
 lemma induction_on₂ {P : E ⊗_[ι] F → E ⊗_[ι] F → Prop} (u v : E ⊗_[ι] F)
     (hP : IsClosed {x : (E ⊗_[ι] F) × (E ⊗_[ι] F) | P x.1 x.2})
     (h : ∀ p q, P (toCompl ι p) (toCompl ι q)) : P u v :=
-  Completion.induction_on₂ u v hP h
+  HilbertCompletion.induction_on₂ (A := B) u v hP h
 
 /-- The class of `x ⊗ y` in `E ⊗_ι F`, written `x ⊗ y` in the vault. -/
 def tmul (x : E) (y : F) : E ⊗_[ι] F :=
@@ -494,77 +468,15 @@ def tmul (x : E) (y : F) : E ⊗_[ι] F :=
 
 lemma tmul_def (x : E) (y : F) : tmul ι x y = toCompl ι (Alg.mk E ι (x ⊗ₜ y)) := rfl
 
-lemma norm_eq_sqrt_norm_inner (u : E ⊗_[ι] F) : ‖u‖ = √‖inner Bᵐᵒᵖ u u‖ := by
-  induction u using induction_on ι with
-  | hP =>
-      exact isClosed_eq continuous_norm
-          (continuous_inner' ι continuous_id continuous_id).norm.sqrt
-  | h q => rw [norm_toCompl, inner_toCompl, CStarModule.norm_eq_sqrt_norm_inner_self (A := Bᵐᵒᵖ)]
-
-/-- Lance (vault `lance_completion_of_inner_product_modules`): the completion of an
-inner-product module is a Hilbert module, with the action and inner product extended by
-continuity. Every axiom is reduced, by density and continuity, to the corresponding axiom on
-`E ⊗_A F` (`instCStarModuleAlg`, which rests on Lance's Prop. 4.5). -/
-instance instCStarModule : CStarModule Bᵐᵒᵖ (E ⊗_[ι] F) where
-  inner_add_right {u v w} := by
-    induction u, v using induction_on₂ ι with
-    | hP =>
-      exact isClosed_eq (continuous_inner' ι continuous_fst
-            (continuous_snd.add continuous_const)) ((continuous_inner' ι continuous_fst
-              continuous_snd).add (continuous_inner' ι continuous_fst continuous_const))
-    | h p q => ?_
-    induction w using induction_on ι with
-    | hP =>
-      exact isClosed_eq (continuous_inner' ι continuous_const
-            (continuous_const.add continuous_id)) ((continuous_inner' ι continuous_const
-              continuous_const).add (continuous_inner' ι continuous_const continuous_id))
-    | h r => ?_
-    rw [← map_add, inner_toCompl, inner_toCompl, inner_toCompl, CStarModule.inner_add_right]
-  inner_self_nonneg {u} := by
-    induction u using induction_on ι with
-    | hP =>
-      exact isClosed_le continuous_const (continuous_inner' ι continuous_id continuous_id)
-    | h q => rw [inner_toCompl]; exact CStarModule.inner_self_nonneg
-  inner_self {u} := by
-    constructor
-    · intro h
-      have := norm_eq_sqrt_norm_inner ι u
-      rw [h, norm_zero, Real.sqrt_zero] at this
-      exact norm_eq_zero.mp this
-    · rintro rfl
-      rw [← map_zero (toCompl ι), inner_toCompl, CStarModule.inner_zero_left]
-  inner_smul_right {b u v} := by
-    induction b using MulOpposite.rec' with | _ b => ?_
-    induction u, v using induction_on₂ ι with
-    | hP =>
-      exact isClosed_eq (continuous_inner' ι continuous_fst
-            ((continuous_smul_op ι b).comp continuous_snd))
-            ((continuous_inner' ι continuous_fst continuous_snd).const_mul _)
-    | h p q => ?_
-    rw [← toCompl_smul_op, inner_toCompl, inner_toCompl]
-    exact CStarModule.inner_smul_right
-  inner_smul_right_complex {c u v} := by
-    induction u, v using induction_on₂ ι with
-    | hP =>
-      exact isClosed_eq (continuous_inner' ι continuous_fst
-            (continuous_snd.const_smul c)) ((continuous_inner' ι continuous_fst
-              continuous_snd).const_smul c)
-    | h p q => ?_
-    rw [← map_smul, inner_toCompl, inner_toCompl, CStarModule.inner_smul_right_complex]
-  star_inner u v := by
-    induction u, v using induction_on₂ ι with
-    | hP =>
-      exact isClosed_eq (continuous_inner' ι continuous_fst continuous_snd).star
-            (continuous_inner' ι continuous_snd continuous_fst)
-    | h p q => rw [inner_toCompl, inner_toCompl, CStarModule.star_inner]
-  norm_eq_sqrt_norm_inner_self := norm_eq_sqrt_norm_inner ι
+lemma norm_eq_sqrt_norm_inner (u : E ⊗_[ι] F) : ‖u‖ = √‖inner Bᵐᵒᵖ u u‖ :=
+  HilbertCompletion.norm_eq_sqrt_norm_inner u
 
 /-! ### Extending bounded operators from `E ⊗_A F` to the completion -/
 
 /-- Extension of a bounded operator on `E ⊗_A F` to the completion `E ⊗_ι F`. -/
 def extendCLM (T : Alg E ι →L[ℂ] Alg E ι) :
     E ⊗_[ι] F →L[ℂ] E ⊗_[ι] F :=
-  ((Completion.toComplL : Alg E ι →L[ℂ] Completion _).comp T).extend Completion.toComplL
+  ((toCompl ι).comp T).extend (toCompl ι)
 
 /-- An operator on `E ⊗[ℂ] F` preserving `N` and bounded for the seminorm `√‖⟨z, z⟩‖` (with the
 bound passed as a proof), as an operator on `E ⊗_ι F`. -/
@@ -575,10 +487,7 @@ def descend (T : E ⊗[ℂ] F →ₗ[ℂ] E ⊗[ℂ] F) (hN : nullSpace E ι ≤
 
 lemma extendCLM_toCompl (T : Alg E ι →L[ℂ] Alg E ι) (q : Alg E ι) :
     extendCLM ι T (toCompl ι q) = toCompl ι (T q) := by
-  change ContinuousLinearMap.extend ((Completion.toComplL : Alg E ι →L[ℂ] Completion _).comp T)
-    Completion.toComplL (Completion.toComplL q) = Completion.toComplL (T q)
-  exact ContinuousLinearMap.extend_eq _ Completion.denseRange_coe
-    (Completion.isUniformInducing_coe _) q
+  exact ContinuousLinearMap.extend_eq _ (denseRange_toCompl ι) (isUniformInducing_toCompl ι) q
 
 lemma descend_toCompl_mk (T : E ⊗[ℂ] F →ₗ[ℂ] E ⊗[ℂ] F)
     (hN : nullSpace E ι ≤ (nullSpace E ι).comap T)

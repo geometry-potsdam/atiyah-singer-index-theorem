@@ -20,11 +20,20 @@ Vault: `definitions/graded_c_star_algebra.md`, `definitions/c_star_algebra_conve
   Mathlib's `A →⋆ₙₐ[ℂ] B`.
 * A *grading* is a ⋆-automorphism `ε` with `ε ∘ ε = id`. We record it as a ⋆-endomorphism with
   `ε (ε a) = a`; bijectivity follows (`Grading.grading_bijective`).
+* `ℂ` is trivially graded (`instGradingComplex`).
+* An isomorphism of graded C⋆-algebras is a pair of mutually inverse graded ⋆-homomorphisms
+  (`GradedIso A B`). A bijective graded ⋆-homomorphism has the inverse `gradedHomInv`.
 
 This file is the **plain version**; Real structures are layered on top in `IndexTheory/Real/`.
 -/
 
 namespace IndexTheory.HilbertModules
+
+/-- ⋆-homomorphisms between C⋆-algebras are continuous. -/
+lemma _root_.NonUnitalStarAlgHom.continuous_of_cstar {C D : Type*} [NonUnitalCStarAlgebra C]
+    [NonUnitalCStarAlgebra D] (φ : C →⋆ₙₐ[ℂ] D) : Continuous φ :=
+  AddMonoidHomClass.continuous_of_bound φ 1 fun x => by
+    rw [one_mul]; exact NonUnitalStarAlgHom.norm_apply_le φ x
 
 /-- A grading on a C⋆-algebra `A`: a ⋆-automorphism `ε` of order two. -/
 class Grading (A : Type*) [NonUnitalCStarAlgebra A] where
@@ -68,6 +77,11 @@ def Grading.trivial (A : Type*) [NonUnitalCStarAlgebra A] : Grading A where
   grading_grading _ := rfl
 
 end
+
+/-- `ℂ` is trivially graded. -/
+noncomputable instance instGradingComplex : Grading ℂ := Grading.trivial ℂ
+
+@[simp] lemma grading_complex (z : ℂ) : grading z = z := rfl
 
 /-- A graded ⋆-homomorphism: a ⋆-homomorphism commuting with the gradings. -/
 structure GradedHom (A B : Type*) [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
@@ -133,5 +147,77 @@ instance : Zero (A →⋆ᵍ B) where
 @[simp] lemma zero_apply (a : A) : (0 : A →⋆ᵍ B) a = 0 := rfl
 
 end GradedHom
+
+/-! ### Inverses of bijective graded ⋆-homomorphisms -/
+
+/-- The inverse of a bijective graded ⋆-homomorphism, again a graded ⋆-homomorphism. -/
+noncomputable def gradedHomInv {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C]
+    [NonUnitalCStarAlgebra D] [Grading D] (φ : C →⋆ᵍ D) (hφ : Function.Bijective φ) : D →⋆ᵍ C where
+  toFun := Function.surjInv hφ.2
+  map_smul' c d := hφ.1 (by
+    simp only [MonoidHom.id_apply, map_smul, Function.surjInv_eq hφ.2])
+  map_zero' := hφ.1 (by rw [map_zero, Function.surjInv_eq hφ.2])
+  map_add' d d' := hφ.1 (by rw [map_add, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2,
+    Function.surjInv_eq hφ.2])
+  map_mul' d d' := hφ.1 (by rw [map_mul, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2,
+    Function.surjInv_eq hφ.2])
+  map_star' d := hφ.1 (by rw [map_star, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2])
+  map_grading' d := hφ.1 (by
+    rw [GradedHom.map_grading, Function.surjInv_eq hφ.2, Function.surjInv_eq hφ.2])
+
+lemma apply_gradedHomInv {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C]
+    [NonUnitalCStarAlgebra D] [Grading D] (φ : C →⋆ᵍ D) (hφ : Function.Bijective φ) (d : D) :
+    φ (gradedHomInv φ hφ d) = d := Function.surjInv_eq hφ.2 d
+
+lemma gradedHomInv_apply {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C]
+    [NonUnitalCStarAlgebra D] [Grading D] (φ : C →⋆ᵍ D) (hφ : Function.Bijective φ) (c : C) :
+    gradedHomInv φ hφ (φ c) = c := hφ.1 (apply_gradedHomInv φ hφ (φ c))
+
+/-! ### Graded ⋆-isomorphisms -/
+
+/-- A graded ⋆-isomorphism `A ≅ B`: a pair of mutually inverse graded ⋆-homomorphisms. -/
+structure GradedIso (A B : Type*) [NonUnitalCStarAlgebra A] [Grading A] [NonUnitalCStarAlgebra B]
+    [Grading B] where
+  /-- The forward graded ⋆-homomorphism. -/
+  hom : A →⋆ᵍ B
+  /-- The inverse graded ⋆-homomorphism. -/
+  inv : B →⋆ᵍ A
+  inv_comp_hom : inv.comp hom = GradedHom.id A
+  hom_comp_inv : hom.comp inv = GradedHom.id B
+
+namespace GradedIso
+
+variable {A B D : Type*} [NonUnitalCStarAlgebra A] [Grading A] [NonUnitalCStarAlgebra B]
+  [Grading B] [NonUnitalCStarAlgebra D] [Grading D]
+
+@[simp] lemma inv_hom (e : GradedIso A B) (a : A) : e.inv (e.hom a) = a :=
+  DFunLike.congr_fun e.inv_comp_hom a
+
+@[simp] lemma hom_inv (e : GradedIso A B) (b : B) : e.hom (e.inv b) = b :=
+  DFunLike.congr_fun e.hom_comp_inv b
+
+/-- The identity graded ⋆-isomorphism. -/
+def refl (A : Type*) [NonUnitalCStarAlgebra A] [Grading A] : GradedIso A A :=
+  ⟨GradedHom.id A, GradedHom.id A, rfl, rfl⟩
+
+/-- The inverse graded ⋆-isomorphism. -/
+def symm (e : GradedIso A B) : GradedIso B A := ⟨e.inv, e.hom, e.hom_comp_inv, e.inv_comp_hom⟩
+
+/-- Composition of graded ⋆-isomorphisms. -/
+def trans (e : GradedIso A B) (f : GradedIso B D) : GradedIso A D where
+  hom := f.hom.comp e.hom
+  inv := e.inv.comp f.inv
+  inv_comp_hom := GradedHom.ext fun a =>
+    (congrArg e.inv (f.inv_hom (e.hom a))).trans (e.inv_hom a)
+  hom_comp_inv := GradedHom.ext fun d =>
+    (congrArg f.hom (e.hom_inv (f.inv d))).trans (f.hom_inv d)
+
+@[simp] lemma trans_hom (e : GradedIso A B) (f : GradedIso B D) :
+    (e.trans f).hom = f.hom.comp e.hom := rfl
+
+@[simp] lemma trans_inv (e : GradedIso A B) (f : GradedIso B D) :
+    (e.trans f).inv = e.inv.comp f.inv := rfl
+
+end GradedIso
 
 end IndexTheory.HilbertModules

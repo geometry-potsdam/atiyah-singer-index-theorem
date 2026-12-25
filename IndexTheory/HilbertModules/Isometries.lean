@@ -71,6 +71,8 @@ instance : FunLike (EvenIsometry A E F) E F where
   coe_injective j k h := by
     cases j; cases k; congr; exact LinearMap.coe_injective h
 
+@[ext] lemma ext {j k : EvenIsometry A E F} (h : ∀ e, j e = k e) : j = k := DFunLike.ext _ _ h
+
 variable (j : EvenIsometry A E F)
 
 @[simp] lemma coe_toLinearMap : ⇑j.toLinearMap = j := rfl
@@ -86,6 +88,11 @@ lemma map_gradingOp (e : E) : j (gradingOp A e) = gradingOp A (j e) := j.map_gra
 @[simp] lemma map_sub (e e' : E) : j (e - e') = j e - j e' := j.toLinearMap.map_sub e e'
 
 @[simp] lemma map_smul (c : ℂ) (e : E) : j (c • e) = c • j e := j.toLinearMap.map_smul c e
+
+/-- Even isometries are complex-linear, so Mathlib's `map_add`, `map_sum`, … apply. -/
+instance : LinearMapClass (EvenIsometry A E F) ℂ E F where
+  map_add j := j.map_add
+  map_smulₛₗ j := j.map_smul
 
 @[simp] lemma map_zero : j 0 = 0 := j.toLinearMap.map_zero
 

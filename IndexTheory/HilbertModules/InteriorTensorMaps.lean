@@ -175,6 +175,21 @@ lemma gradingOp_toCompl_mk (z : E ⊗[ℂ] F) :
     tensorOne ι T (tmul ι x y) = tmul ι (T x) y :=
   tensorOne_toCompl_mk ι T _
 
+/-- For a faithful action `ι`, `S ↦ S ⊗ 1` is injective: if `S ⊗ 1 = 0` then
+`⟨g, ι⟨Sz, x'⟩ g'⟩ = ⟨(S ⊗ 1)(z ⊗ g), x' ⊗ g'⟩ = 0` for all `g, g'`, so `⟨Sz, x'⟩ = 0`. -/
+lemma tensorOne_eq_zero_of_injective (hι : Function.Injective ι) {S : 𝓛[A](E)}
+    (h : tensorOne ι S = 0) : S = 0 := by
+  refine Adjointable.ext fun z => ?_
+  rw [Adjointable.zero_apply]
+  refine hinner_ext (A := A) fun x' => ?_
+  rw [hinner_zero_right, ← star_hinner]
+  have hd : ι ⟪S z, x'⟫_[A] = 0 := by
+    refine Adjointable.ext fun g' => hinner_ext (A := B) fun g => ?_
+    have h1 := hinner_tmul ι (S z) x' g g'
+    rw [← tensorOne_tmul ι S z g, h, Adjointable.zero_apply, hinner_zero_left] at h1
+    rw [← h1, Adjointable.zero_apply, hinner_zero_right]
+  rw [hι (hd.trans (map_zero ι).symm), star_zero]
+
 lemma continuous_tensorOne (T : 𝓛[A](E)) : Continuous (tensorOne ι T) :=
   (tensorOneCLM ι T).continuous
 

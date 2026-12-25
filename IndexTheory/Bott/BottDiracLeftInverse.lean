@@ -51,11 +51,11 @@ in `Bott/Periodicity.lean` from `diracMap_cliffFamilyClass` and `cliffBottHom_cl
   then the isometric transport `i ⊗ 1` and `K.mk_embCompacts`) instead of on families with the
   decomposition `H' = (γ_k ⊗ H) ⊕ (γ_k^⊥ ⊗ H)`.
 * `SeparableSpace H` is not needed.
-* New generic tools (prefixed `li`): `liTw`/`liIso`/`liOneTensorIso` (even isometries as twisted
-  maps, `1 ⊗ W`), `li_famInv_eq_coeffCompacts` (evaluation `T ↦ T_y` is the pushforward along
+* New generic tools (prefixed `li`): `liTw` (even isometries as twisted maps),
+  `li_famInv_eq_coeffCompacts` (evaluation `T ↦ T_y` is the pushforward along
   `ev_y`), naturality of pushforwards, of `κ` and of the Clifford bridge under `i ⊗ 1` for even
   isometries `i` (`li_coeffCompacts_isometryTensor`, `li_nondegKappa_iso`, `li_cliffKappaK_iso`,
-  `li_cliffBridge_iso`), `li_extSum_eq` (`extSumUnitary = cliffBottSumUnitary`).
+  `li_cliffBridge_iso`).
 -/
 
 
@@ -90,32 +90,11 @@ def liTw (W : EvenIsometry A E E') : TwistedIsometry E E' (GradedHom.id A) where
 
 @[simp] lemma liTw_apply (W : EvenIsometry A E E') (x : E) : liTw W x = W x := rfl
 
-/-- A map twisted by `id_A` is an even isometry. -/
-def liIso (τ : TwistedIsometry E E' (GradedHom.id A)) : EvenIsometry A E E' where
-  toLinearMap := τ.toCLM.toLinearMap
-  map_smul_op' x a := τ.map_smul_op x a
-  hinner_map' x y := τ.hinner_map x y
-  map_gradingOp' x := τ.map_gradingOp' x
-
-@[simp] lemma liIso_apply (τ : TwistedIsometry E E' (GradedHom.id A)) (x : E) :
-    liIso τ x = τ x := rfl
-
 /-- For an even isometry, the twisted pushforward is the transport `W_*`. -/
 theorem liTw_compacts (W : EvenIsometry A E E') : (liTw W).compacts = W.embCompacts :=
   compacts_hom_ext fun x y => by
     rw [TwistedIsometry.compacts_θ']
     exact (Subtype.ext (EvenIsometry.embCompacts_θ W x y)).symm
-
-variable (K : Type*) [NormedAddCommGroup K] [NormedSpace ℂ K] [SMul ℂᵐᵒᵖ K] [CStarModule ℂᵐᵒᵖ K]
-  [CompleteSpace K] [GradedHilbertModule ℂ K]
-
-/-- `1 ⊗ W : K ⊗ E → K ⊗ E'` for an even isometry `W`. -/
-def liOneTensorIso (W : EvenIsometry A E E') : EvenIsometry A (K ⊗ᴴ[A] E) (K ⊗ᴴ[A] E') :=
-  liIso ((liTw W).tensorLeft K)
-
-@[simp] lemma liOneTensorIso_tmul (W : EvenIsometry A E E') (ξ : K) (x : E) :
-    liOneTensorIso K W (HilbTensor.tmul A ξ x) = HilbTensor.tmul A ξ (W x) :=
-  TwistedIsometry.tensorLeft_tmul _ ξ x
 
 end IsoTwisted
 
@@ -143,7 +122,7 @@ lemma li_stdUnitary_apply (u : K ⊗ᴴ[C₀(Y, D)] C₀(Y, D)) (y : Y) :
     C0.stdUnitary (A := D) K u y = coeffMap (C0.ev D y) K u := by
   refine InteriorTensor.eq_of_tmul (scalarHom C₀(Y, D) C₀(Y, D))
     (f := fun u => C0.stdUnitary (A := D) K u y) (g := fun u => coeffMap (C0.ev D y) K u)
-    ((continuous_C0_eval y).comp (C0.stdUnitary K).continuous_coe) (coeffMap _ K).continuous
+    ((C0.continuous_eval_const y).comp (C0.stdUnitary K).continuous_coe) (coeffMap _ K).continuous
     (fun u v => by simp only [EvenUnitary.map_add, _root_.add_apply])
     (fun u v => map_add _ u v) (fun ξ b => ?_) u
   change C0.stdUnitary (A := D) K (HilbTensor.tmul C₀(Y, D) ξ b) y =
@@ -188,8 +167,8 @@ theorem li_coeffCompacts_isometryTensor {B B' : Type*} [NonUnitalCStarAlgebra B]
       (g := fun x => HilbTensor.isometryTensor B' B' i (coeffTwisted ψ K x))
       ((coeffTwisted ψ K').continuous.comp (HilbTensor.isometryTensor B B i).continuous)
       ((HilbTensor.isometryTensor B' B' i).continuous.comp (coeffTwisted ψ K).continuous)
-      (fun u v => by simp only [EvenIsometry.map_add, map_add])
-      (fun u v => by simp only [EvenIsometry.map_add, map_add]) (fun ξ b => ?_) x
+      (fun u v => by simp only [map_add])
+      (fun u v => by simp only [map_add]) (fun ξ b => ?_) x
     change coeffMap ψ K' (HilbTensor.isometryTensor B B i (HilbTensor.tmul B ξ b)) =
       HilbTensor.isometryTensor B' B' i (coeffMap ψ K (HilbTensor.tmul B ξ b))
     rw [HilbTensor.isometryTensor_tmul, coeffMap_tmul, coeffMap_tmul,
@@ -218,7 +197,7 @@ lemma li_creationConj_iso (i : EvenIsometry ℂ K K') (ξ η : K) (X : 𝒦[A](G
       (HilbTensor.isometryTensor A G i).embCompacts (creationConj K ξ η X) :=
   compacts_ext_of_θ (f := fun X => creationConj K' (i ξ) (i η) X)
     (g := fun X => (HilbTensor.isometryTensor A G i).embCompacts (creationConj K ξ η X))
-    (continuous_creationConj _ _) ((gradedHom_continuous _).comp (continuous_creationConj ξ η))
+    (continuous_creationConj _ _) ((GradedHom.continuous _).comp (continuous_creationConj ξ η))
     (fun X X' => creationConj_add _ _ _ _) (fun X X' => by rw [creationConj_add, map_add])
     (fun c X => creationConj_smul _ _ _ _) (fun c X => by rw [creationConj_smul, map_smul])
     (fun x y => by
@@ -282,12 +261,12 @@ variable {H₁ H₁' H₂ : Type*} [NormedAddCommGroup H₁] [NormedSpace ℂ H�
 /-- `𝗌' (i ⊗ 1) = (1 ⊗ (i ⊗ 1)) 𝗌` on `H₁ ⊗ (H₂ ⊗ F)`. -/
 lemma li_flip_isometryTensor (i : EvenIsometry ℂ H₁ H₁') (u : H₁ ⊗ᴴ[B] (H₂ ⊗ᴴ[B] F)) :
     HilbTensor.flipUnitary B H₁' H₂ F (HilbTensor.isometryTensor B (H₂ ⊗ᴴ[B] F) i u) =
-      liOneTensorIso H₂ (HilbTensor.isometryTensor B F i)
+      HilbTensor.moduleIsometry _ H₂ (HilbTensor.isometryTensor B F i)
         (HilbTensor.flipUnitary B H₁ H₂ F u) :=
   InteriorTensor.eq_of_tmul_tmul_right (scalarHom B F) (scalarHom B (H₂ ⊗ᴴ[B] F))
     (f := fun u => HilbTensor.flipUnitary B H₁' H₂ F
       (HilbTensor.isometryTensor B (H₂ ⊗ᴴ[B] F) i u))
-    (g := fun u => liOneTensorIso H₂ (HilbTensor.isometryTensor B F i)
+    (g := fun u => HilbTensor.moduleIsometry _ H₂ (HilbTensor.isometryTensor B F i)
       (HilbTensor.flipUnitary B H₁ H₂ F u))
     ((EvenUnitary.continuous_coe _).comp (EvenIsometry.continuous _))
     ((EvenIsometry.continuous _).comp (EvenUnitary.continuous_coe _))
@@ -296,10 +275,10 @@ lemma li_flip_isometryTensor (i : EvenIsometry ℂ H₁ H₁') (u : H₁ ⊗ᴴ[
     (fun ξ η a => by
       change HilbTensor.flipUnitary B H₁' H₂ F (HilbTensor.isometryTensor B (H₂ ⊗ᴴ[B] F) i
           (HilbTensor.tmul B ξ (HilbTensor.tmul B η a))) =
-        liOneTensorIso H₂ (HilbTensor.isometryTensor B F i)
+        HilbTensor.moduleIsometry _ H₂ (HilbTensor.isometryTensor B F i)
           (HilbTensor.flipUnitary B H₁ H₂ F (HilbTensor.tmul B ξ (HilbTensor.tmul B η a)))
       rw [HilbTensor.isometryTensor_tmul, HilbTensor.flip_tmul, HilbTensor.flip_tmul,
-        EvenIsometry.map_add, liOneTensorIso_tmul, liOneTensorIso_tmul,
+        EvenIsometry.map_add, HilbTensor.moduleIsometry_tmul, HilbTensor.moduleIsometry_tmul,
         HilbTensor.isometryTensor_tmul, HilbTensor.isometryTensor_tmul, (liEvenProj i ξ).1,
         (liEvenProj i ξ).2]) u
 
@@ -315,12 +294,12 @@ theorem li_cliffKappaK_iso (i : EvenIsometry ℂ H H')
     (S : 𝒦[(cliffCoeff A m).Carrier](H ⊗ᴴ[(cliffCoeff A m).Carrier] (cliffCoeff A m).Carrier)) :
     cliffKappaK H' A m ((HilbTensor.isometryTensor (cliffCoeff A m).Carrier
         (cliffCoeff A m).Carrier i).embCompacts S) =
-      (liOneTensorIso (ExtH m) (HilbTensor.isometryTensor A A i)).embCompacts
+      (HilbTensor.moduleIsometry _ (ExtH m) (HilbTensor.isometryTensor A A i)).embCompacts
         (cliffKappaK H A m S) :=
   li_nondegKappaW_iso (cliffCoeff A m).incl (dense_span_cliffCoeff_apply A m)
     (cliffCoeff_incl_mem_compacts A m) i (HilbTensor.flipUnitary A H (ExtH m) A)
     (HilbTensor.flipUnitary A H' (ExtH m) A)
-    (liOneTensorIso (ExtH m) (HilbTensor.isometryTensor A A i))
+    (HilbTensor.moduleIsometry _ (ExtH m) (HilbTensor.isometryTensor A A i))
     (fun u => li_flip_isometryTensor i u) S
 
 /-- Naturality of the Clifford bridge under `i ⊗ 1` for an even isometry `i : H → H'`:
@@ -331,7 +310,7 @@ theorem li_cliffBridge_iso (i : EvenIsometry ℂ H H')
         𝒦[A](ExtH m ⊗ᴴ[A] (H' ⊗ᴴ[A] A)) (cliffBridge H' A m
           ((HilbTensor.isometryTensor (cliffCoeffAlg A m) (cliffCoeffAlg A m) i).embCompacts T)
           x) =
-      (liOneTensorIso (ExtH m) (HilbTensor.isometryTensor A A i)).embCompacts
+      (HilbTensor.moduleIsometry _ (ExtH m) (HilbTensor.isometryTensor A A i)).embCompacts
         (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) m)
           𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (cliffBridge H A m T x)) := by
   have hstd : cliffStdFamily H' A m
@@ -350,36 +329,17 @@ end BridgeIso
 
 /-! ### Generic small lemmas -/
 
-/-- Conjugation by two even unitaries that agree pointwise. -/
-lemma li_conj_congr {B : Type*} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-    [Grading B] {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E]
-    [CStarModule Bᵐᵒᵖ E] [CompleteSpace E] [GradedHilbertModule B E]
-    [NormedAddCommGroup E'] [NormedSpace ℂ E'] [SMul Bᵐᵒᵖ E'] [CStarModule Bᵐᵒᵖ E']
-    [CompleteSpace E'] [GradedHilbertModule B E'] (U U' : EvenUnitary B E E')
-    (h : ∀ x, U x = U' x) (T : 𝓛[B](E)) : U.conj T = U'.conj T :=
-  (EvenUnitary.conj_eq_iff U).2 fun x => by rw [h, h, EvenUnitary.conj_apply_apply]
-
-/-- The `σ` of a Clifford system depends only on the system and the family. -/
-lemma li_diracSum_congr {k : ℕ} {C : Type u} [NonUnitalCStarAlgebra C] [PartialOrder C]
-    [StarOrderedRing C] [Grading C] {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [SMul Cᵐᵒᵖ F] [CStarModule Cᵐᵒᵖ F] [CompleteSpace F] [GradedHilbertModule C F]
-    {δ δ' : CliffordSystem k C F} (hδ : δ = δ') {Ψ Ψ' : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))} (hΨ : Ψ = Ψ')
-    (hc : ∀ f x, Ψ f x ∈ δ.commutant) (hc' : ∀ f x, Ψ' f x ∈ δ'.commutant) :
-    δ.diracSum Ψ hc = δ'.diracSum Ψ' hc' := by
-  subst hδ hΨ
-  rfl
-
 lemma li_sum_conj_tensorOne {k l : ℕ} (x : V k) :
-    (cliffBottSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k x)) =
+    (extSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) (cliffOp k x)) =
       cliffOp (k + l) (appendVec x 0) := by
-  have h := cliffBottSumUnitary_conj_cliffOp (k := k) (l := l) x 0
+  have h := extSumUnitary_conj_cliffOp (k := k) (l := l) x 0
   rwa [show cliffOp l (0 : V l) = 0 from by rw [cliffOp, map_zero, map_zero], map_zero,
     add_zero] at h
 
 lemma li_sum_conj_oneTensor {k l : ℕ} (y : V l) :
-    (cliffBottSumUnitary k l).conj (HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l y)) =
+    (extSumUnitary k l).conj (HilbTensor.oneTensor ℂ (ExtH k) (ExtH l) (cliffOp l y)) =
       cliffOp (k + l) (appendVec 0 y) := by
-  have h := cliffBottSumUnitary_conj_cliffOp (k := k) (l := l) 0 y
+  have h := extSumUnitary_conj_cliffOp (k := k) (l := l) 0 y
   rwa [show cliffOp k (0 : V k) = 0 from by rw [cliffOp, map_zero, map_zero], map_zero,
     zero_add] at h
 
@@ -470,7 +430,7 @@ theorem liW_conj_tensorOne (X : 𝓛[ℂ](ExtH k)) :
     (liW k l A H).conj (HilbTensor.tensorOne C₀(V l, A) (ExtH k) (liF l A H) X) =
       HilbTensor.tensorOne C₀(V l, A) (dcE k l H) C₀(V l, A)
         (HilbTensor.tensorOne ℂ (ExtH (k + l)) H
-          ((cliffBottSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) X))) := by
+          ((extSumUnitary k l).conj (HilbTensor.tensorOne ℂ (ExtH k) (ExtH l) X))) := by
   rw [EvenUnitary.conj_trans, EvenUnitary.symm_conj_eq_of_conj_eq _
       (HilbTensor.assoc_conj_tensorOne_tensorOne C₀(V l, A) _),
     HilbTensor.unitaryTensor_conj_tensorOne, cliffBottSumTensor_conj_tensorOne]
@@ -554,8 +514,8 @@ lemma li_hW (y : V l) (u : ExtH k ⊗ᴴ[C₀(V l, A)] liF l A H) :
     (g := fun u => liWA k l A H (((coeffTwisted (C0.ev A y) (liK l H)).tensorLeft (ExtH k)) u))
     ((coeffTwisted _ _).continuous.comp (EvenUnitary.continuous_coe _))
     ((EvenUnitary.continuous_coe _).comp (TwistedIsometry.continuous _))
-    (fun u v => by simp only [EvenUnitary.map_add, map_add])
-    (fun u v => by simp only [EvenUnitary.map_add, map_add]) (fun e κ c => ?_) u
+    (fun u v => by simp only [map_add])
+    (fun u v => by simp only [map_add]) (fun e κ c => ?_) u
   change coeffMap (C0.ev A y) (dcE k l H) (liW k l A H (HilbTensor.tmul C₀(V l, A) e
       (HilbTensor.tmul C₀(V l, A) κ c))) =
     liWA k l A H (((coeffTwisted (C0.ev A y) (liK l H)).tensorLeft (ExtH k))
@@ -623,7 +583,9 @@ lemma li_piFam_W (Θ : CliffFamily H A l) (f : 𝒮) (x : V k) (y : V l)
           (liWA k l A H)).conj (cliffBottSumHom x (cliffBottFiber Θ y) f) :=
         (EvenUnitary.conj_trans _ _ _).symm
     _ = ((cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).trans (dcAssoc k l A H).symm).conj
-          (cliffBottSumHom x (cliffBottFiber Θ y) f) := li_conj_congr _ _ li_unitary_eq _
+          (cliffBottSumHom x (cliffBottFiber Θ y) f) :=
+        congrArg (fun U : EvenUnitary A _ _ => U.conj (cliffBottSumHom x (cliffBottFiber Θ y) f))
+          (EvenUnitary.ext li_unitary_eq)
     _ = (dcAssoc k l A H).symm.conj ((cliffBottSumTensor A (H ⊗ᴴ[A] A) k l).conj
           (cliffBottSumHom x (cliffBottFiber Θ y) f)) := EvenUnitary.conj_trans _ _ _
     _ = _ := by
@@ -639,11 +601,11 @@ theorem li_coeffForm_eq (Θ : CliffFamily H A l) :
   have key : (liW k l A H).toIsometry.embCompacts
       ⟨bottFamily k (F' := liF l A H) (liTheta Θ) f x, bottFamily_mem_compacts _ f x⟩ =
       piFamInv (dcE k l H) (C0.map (coeffVal k l A H)
-        (C0curry (famDatum (cliffBottFamily k Θ) f) x)) :=
+        (C0.curry (famDatum (cliffBottFamily k Θ) f) x)) :=
     piFam_injective (ZeroAtInftyContinuousMap.ext fun y =>
       (li_piFam_W Θ f x y _ rfl).trans (DFunLike.congr_fun (piFam_piFamInv (Y := V l) (D := A)
         (K := dcE k l H) (C0.map (coeffVal k l A H)
-          (C0curry (famDatum (cliffBottFamily k Θ) f) x))) y).symm)
+          (C0.curry (famDatum (cliffBottFamily k Θ) f) x))) y).symm)
   exact (EvenUnitary.embCompacts_toIsometry _ _).symm.trans (congrArg Subtype.val key)
 
 end CoeffForm
@@ -722,7 +684,8 @@ theorem li_isLift (Θ : CliffFamily H A l) :
   have e2 := map_ampU_conj_comp_diracSum (cliffSystemOf k C₀(V l, A) (liF l A H))
     (liW k l A H) (bottFamily k (F' := liF l A H) (liTheta Θ)) (bottFamily_mem_commutant _)
     (conj_comp_mem_commutant _ _ (bottFamily_mem_commutant _))
-  have e3 := li_diracSum_congr (li_map_cliffSystemOf (k := k) (l := l) (A := A) (H := H))
+  have e3 := CliffordSystem.diracSum_congr
+    (li_map_cliffSystemOf (k := k) (l := l) (A := A) (H := H))
     (li_coeffForm_eq Θ) (conj_comp_mem_commutant _ _ (bottFamily_mem_commutant _))
     (coeffForm_mem_commutant _)
   rw [e1, e2, e3] at h
@@ -823,20 +786,6 @@ section Iso0
 variable {k l : ℕ} {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [Grading A] {H : GHilb ℂ}
 
-/-- The two packagings `extSumUnitary`, `cliffBottSumUnitary` of `𝗃` agree. -/
-lemma li_extSum_eq (z : ExtH k ⊗ᴴ[ℂ] ExtH l) : extSumUnitary k l z = cliffBottSumUnitary k l z := by
-  refine InteriorTensor.eq_of_tmul (scalarHom ℂ (ExtH l)) (f := fun z => extSumUnitary k l z)
-    (g := fun z => cliffBottSumUnitary k l z) (EvenUnitary.continuous_coe _)
-    (EvenUnitary.continuous_coe _) (fun u v => EvenUnitary.map_add _ u v)
-    (fun u v => EvenUnitary.map_add _ u v) (fun a b => ?_) z
-  change extSumUnitary k l (HilbTensor.tmul ℂ a b) = cliffBottSumUnitary k l (HilbTensor.tmul ℂ a b)
-  rw [extSumUnitary_tmul, cliffBottSumUnitary_tmul']
-  rfl
-
-lemma li_extSum_symm (z : ExtH k ⊗ᴴ[ℂ] ExtH l) :
-    (extSumUnitary k l).symm (cliffBottSumUnitary k l z) = z := by
-  rw [← li_extSum_eq, EvenUnitary.symm_apply_apply]
-
 lemma li_bridge_symm_gauss (x : liF l A H) :
     (bridgeUnitary C₀(V l, A) (liF l A H) k).symm (HilbTensor.tmul C₀(V l, A) (gaussHk k) x) =
       HilbTensor.tmul C₀(V l, A) (liG k) (HilbTensor.tmul C₀(V l, A) (liE k) x) :=
@@ -884,10 +833,10 @@ theorem li_iota : (dcAssocL k l A H (V l)).toIsometry.comp ((ampU k (liW k l A H
 /-- The reshuffling unitary on the simple tensors `g ⊗ (𝗃(e_∅ ⊗ μ) ⊗ h)`. -/
 lemma li_dcShuffle_tmul (μ : ExtH l) (h : H) :
     dcShuffle k l H (HilbTensor.tmul ℂ (liG k) (HilbTensor.tmul ℂ
-      (cliffBottSumUnitary k l (HilbTensor.tmul ℂ (liE k) μ)) h)) =
+      (extSumUnitary k l (HilbTensor.tmul ℂ (liE k) μ)) h)) =
       HilbTensor.tmul ℂ μ (HilbTensor.tmul ℂ (liG k) (HilbTensor.tmul ℂ (liE k) h)) := by
   rw [dcShuffle, EvenUnitary.trans_apply, EvenUnitary.trans_apply, EvenUnitary.trans_apply,
-    HilbTensor.moduleUnitary_tmul, InteriorTensor.unitaryTensor_tmul, li_extSum_symm,
+    HilbTensor.moduleUnitary_tmul, InteriorTensor.unitaryTensor_tmul, EvenUnitary.symm_apply_apply,
     HilbTensor.moduleUnitary_tmul, HilbTensor.assoc_tmul_tmul, HilbTensor.moduleUnitary_tmul,
     HilbTensor.flip_tmul_of_even ℂ (li_even_liE k)]
   exact HilbTensor.flip_tmul_of_even ℂ (H₁ := L2H k) (li_even_liG k) _ _
@@ -895,19 +844,20 @@ lemma li_dcShuffle_tmul (μ : ExtH l) (h : H) :
 /-- `𝗏 (i' ⊗ 1) 𝖺⁻¹ = 1 ⊗ (i ⊗ 1)` on `Λ_l ⊗ (H ⊗ A)`. -/
 theorem li_J : (dcV k l A H).toIsometry.comp ((HilbTensor.isometryTensor A A (liI2 k l H)).comp
       (HilbTensor.assoc A (ExtH l) H A).symm.toIsometry) =
-    liOneTensorIso (ExtH l) (HilbTensor.isometryTensor A A (liIH k H)) := by
+    HilbTensor.moduleIsometry _ (ExtH l) (HilbTensor.isometryTensor A A (liIH k H)) := by
   refine EvenIsometry.ext fun u => ?_
   refine InteriorTensor.eq_of_tmul_tmul_right (scalarHom A A) (scalarHom A (H ⊗ᴴ[A] A))
     (f := fun u => (dcV k l A H).toIsometry.comp ((HilbTensor.isometryTensor A A
       (liI2 k l H)).comp (HilbTensor.assoc A (ExtH l) H A).symm.toIsometry) u)
-    (g := fun u => liOneTensorIso (ExtH l) (HilbTensor.isometryTensor A A (liIH k H)) u)
+    (g := fun u =>
+      HilbTensor.moduleIsometry _ (ExtH l) (HilbTensor.isometryTensor A A (liIH k H)) u)
     (EvenIsometry.continuous _) (EvenIsometry.continuous _)
     (fun u v => EvenIsometry.map_add _ u v) (fun u v => EvenIsometry.map_add _ u v)
     (fun μ h a => ?_) u
   change (dcV k l A H) (HilbTensor.isometryTensor A A (liI2 k l H)
       ((HilbTensor.assoc A (ExtH l) H A).symm
         (HilbTensor.tmul A μ (HilbTensor.tmul A h a)))) =
-    liOneTensorIso (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))
+    HilbTensor.moduleIsometry _ (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))
       (HilbTensor.tmul A μ (HilbTensor.tmul A h a))
   exact (congrArg (fun z => dcV k l A H (HilbTensor.isometryTensor A A (liI2 k l H) z))
       (HilbTensor.assoc_symm_tmul_tmul A μ h a)).trans
@@ -920,7 +870,7 @@ theorem li_J : (dcV k l A H).toIsometry.comp ((HilbTensor.isometryTensor A A (li
     ((congrArg (fun z => HilbTensor.assoc A (ExtH l) (dcH' k H) A (HilbTensor.tmul A z a))
       (li_dcShuffle_tmul μ h)).trans
     ((HilbTensor.assoc_tmul_tmul A μ _ a).trans
-      ((liOneTensorIso_tmul (ExtH l) (HilbTensor.isometryTensor A A (liIH k H)) μ
+      ((HilbTensor.moduleIsometry_tmul _ (HilbTensor.isometryTensor A A (liIH k H)) μ
         (HilbTensor.tmul A h a)).trans (congrArg (HilbTensor.tmul A μ)
           (HilbTensor.isometryTensor_tmul (B := A) (F := A) (liIH k H) h a))).symm)))))
 
@@ -990,7 +940,7 @@ abbrev liPhiS (Θ : CliffFamily H A l) (s : ℝ) : 𝒮 →⋆ᵍ 𝒦[cliffCoef
 /-- `s ↦ φ_s`, `s ∈ [0, 1]`, as a continuous family of cycles. -/
 def liPhiFamily (Θ : CliffFamily H A l) : HomFamily 𝒮 (cliffCoeffAlg A l) (dcG k l A H) :=
   ⟨fun s => liPhiS (k := k) Θ s, fun f => continuous_subtypeVal.comp
-    ((gradedHom_continuous (alphaBridge k l A H)).comp
+    ((GradedHom.continuous (alphaBridge k l A H)).comp
       (GradedSubalgebra.continuous_iff.2 ((li_continuousOn_etaK Θ f).comp_continuous
         continuous_subtypeVal fun s => s.2.1)))⟩
 
@@ -1028,7 +978,7 @@ theorem li_phi_zero (Θ : CliffFamily H A l) :
   have hrest : GradedSubalgebra.infIdealToIdeal (cliffCommutant A (dcH' k H ⊗ᴴ[A] A) l)
       𝒦[A](ExtH l ⊗ᴴ[A] (dcH' k H ⊗ᴴ[A] A))
         (alphaHatHom k l A H (V l) (liEtaK (k := k) Θ 0 f) y) =
-      (liOneTensorIso (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
+      (HilbTensor.moduleIsometry _ (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
         (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) l)
           𝒦[A](ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (Θ f y)) :=
     (congrArg (fun Z => (dcV k l A H).toIsometry.embCompacts (piFam (dcE' k l H) Z y))
@@ -1042,7 +992,7 @@ theorem li_phi_zero (Θ : CliffFamily H A l) :
   have hl : GradedSubalgebra.infIdealToIdeal (cliffCommutant A (dcH' k H ⊗ᴴ[A] A) l)
       𝒦[A](ExtH l ⊗ᴴ[A] (dcH' k H ⊗ᴴ[A] A))
         (cliffBridge (dcH' k H) A l (liPhiS (k := k) Θ 0 f) y) =
-      (liOneTensorIso (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
+      (HilbTensor.moduleIsometry _ (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
         (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) l)
           𝒦[A](ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (Θ f y)) :=
     (congrArg (fun F => GradedSubalgebra.infIdealToIdeal (cliffCommutant A (dcH' k H ⊗ᴴ[A] A) l)
@@ -1053,10 +1003,11 @@ theorem li_phi_zero (Θ : CliffFamily H A l) :
       𝒦[A](ExtH l ⊗ᴴ[A] (dcH' k H ⊗ᴴ[A] A))
         (cliffBridge (dcH' k H) A l ((HilbTensor.isometryTensor (cliffCoeffAlg A l)
           (cliffCoeffAlg A l) (liIH k H)).embCompacts (cliffFamilyCycleHom H A l Θ f)) y) =
-      (liOneTensorIso (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
+      (HilbTensor.moduleIsometry _ (ExtH l) (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
         (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) l)
           𝒦[A](ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (Θ f y)) :=
-    (li_cliffBridge_iso (liIH k H) _ y).trans (congrArg (fun F => (liOneTensorIso (ExtH l)
+    (li_cliffBridge_iso (liIH k H) _ y).trans (congrArg (fun F =>
+      (HilbTensor.moduleIsometry _ (ExtH l)
       (HilbTensor.isometryTensor A A (liIH k H))).embCompacts
         (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) l)
           𝒦[A](ExtH l ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (F y))) (cliffBridge_cliffBridgeInv (Θ f)))

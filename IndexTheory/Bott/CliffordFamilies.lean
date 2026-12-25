@@ -115,68 +115,6 @@ open Analysis.Exterior (V stdVec)
 
 section Generalities
 
-/-- Graded ⋆-homomorphisms between C⋆-algebras are continuous (they are contractive). -/
-lemma gradedHom_continuous {X Y : Type*} [NonUnitalCStarAlgebra X] [Grading X]
-    [NonUnitalCStarAlgebra Y] [Grading Y] (φ : X →⋆ᵍ Y) : Continuous φ :=
-  AddMonoidHomClass.continuous_of_bound φ.toNonUnitalStarAlgHom 1 fun c => by
-    rw [one_mul]; exact NonUnitalStarAlgHom.norm_apply_le _ c
-
-/-- Postcomposition with a bijective graded ⋆-homomorphism is bijective on `C₀`. -/
-lemma C0_map_bijective {Y : Type*} [TopologicalSpace Y] {X X' : Type*} [NonUnitalCStarAlgebra X]
-    [Grading X] [NonUnitalCStarAlgebra X'] [Grading X'] (κ : X →⋆ᵍ X')
-    (hκ : Function.Bijective κ) : Function.Bijective (C0.map (Y := Y) κ) :=
-  ⟨fun _ _ h => ZeroAtInftyContinuousMap.ext fun y => hκ.1 (DFunLike.congr_fun h y),
-    fun h => ⟨C0.map (gradedHomInv κ hκ) h,
-      ZeroAtInftyContinuousMap.ext fun y => apply_gradedHomInv κ hκ (h y)⟩⟩
-
-variable {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]
-variable {E E' : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Aᵐᵒᵖ E] [CStarModule Aᵐᵒᵖ E] [CompleteSpace E]
-  [GradedHilbertModule A E]
-  [NormedAddCommGroup E'] [NormedSpace ℂ E'] [SMul Aᵐᵒᵖ E'] [CStarModule Aᵐᵒᵖ E']
-  [CompleteSpace E'] [GradedHilbertModule A E']
-
-lemma evenUnitary_symm_symm_apply (U : EvenUnitary A E E') (x : E) : U.symm.symm x = U x :=
-  U.symm.injective ((U.symm.apply_symm_apply x).trans (U.symm_apply_apply x).symm)
-
-/-- `U (U⁻¹ T U) U⁻¹ = T`. -/
-lemma evenUnitary_conj_symm_conj (U : EvenUnitary A E E') (T : 𝓛[A](E')) :
-    U.conj (U.symm.conj T) = T :=
-  Adjointable.ext fun y => by
-    rw [EvenUnitary.conj_apply, EvenUnitary.conj_apply, EvenUnitary.apply_symm_apply,
-      evenUnitary_symm_symm_apply, EvenUnitary.apply_symm_apply]
-
-/-- `U_* (U⁻¹)_* K = K` on compact operators. -/
-lemma evenUnitary_embCompacts_symm (U : EvenUnitary A E E') (K : 𝒦[A](E')) :
-    U.toIsometry.embCompacts (U.symm.toIsometry.embCompacts K) = K :=
-  Subtype.ext ((EvenUnitary.embCompacts_toIsometry _ _).trans
-    ((congrArg U.conj (EvenUnitary.embCompacts_toIsometry _ _)).trans
-      (evenUnitary_conj_symm_conj U _)))
-
-/-- Conjugation by an even unitary is bijective on compact operators. -/
-lemma evenUnitary_embCompacts_bijective (U : EvenUnitary A E E') :
-    Function.Bijective U.toIsometry.embCompacts :=
-  ⟨EvenIsometry.embCompacts_injective _, fun K =>
-    ⟨U.symm.toIsometry.embCompacts K, evenUnitary_embCompacts_symm U K⟩⟩
-
-/-- Conjugations along a commuting square of even unitaries agree. -/
-lemma evenUnitary_conj_conj_of_comm {E₁ E₂ E₃ E₄ : Type*}
-    [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Aᵐᵒᵖ E₁] [CStarModule Aᵐᵒᵖ E₁]
-    [CompleteSpace E₁] [GradedHilbertModule A E₁]
-    [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Aᵐᵒᵖ E₂] [CStarModule Aᵐᵒᵖ E₂]
-    [CompleteSpace E₂] [GradedHilbertModule A E₂]
-    [NormedAddCommGroup E₃] [NormedSpace ℂ E₃] [SMul Aᵐᵒᵖ E₃] [CStarModule Aᵐᵒᵖ E₃]
-    [CompleteSpace E₃] [GradedHilbertModule A E₃]
-    [NormedAddCommGroup E₄] [NormedSpace ℂ E₄] [SMul Aᵐᵒᵖ E₄] [CStarModule Aᵐᵒᵖ E₄]
-    [CompleteSpace E₄] [GradedHilbertModule A E₄]
-    (M : EvenUnitary A E₁ E₂) (P' : EvenUnitary A E₂ E₄) (P : EvenUnitary A E₁ E₃)
-    (U : EvenUnitary A E₃ E₄) (h : ∀ u, P' (M u) = U (P u)) (T : 𝓛[A](E₁)) :
-    P'.conj (M.conj T) = U.conj (P.conj T) := by
-  rw [← EvenUnitary.conj_trans, ← EvenUnitary.conj_trans]
-  exact congrArg (fun W : EvenUnitary A E₁ E₄ => W.conj T)
-    (DFunLike.ext _ _ fun u => (EvenUnitary.trans_apply _ _ u).trans
-      ((h u).trans (EvenUnitary.trans_apply _ _ u).symm))
-
 /-- Every class in `K(B)` is represented on `ℓ̂² ⊗ B` (`K.exists_mk_stdHilbTensor`, with the
 carrier written as the bundled `GHilb.of StdHilb`). -/
 theorem K_exists_mk_stdGHilb {B : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B]
@@ -247,22 +185,6 @@ lemma coe_nondegKappaW (W : EvenUnitary A (K ⊗ᴴ[A] G) E') (S : 𝒦[D](K ⊗
 
 /-! #### Injectivity -/
 
-/-- For a faithful action `ι`, `S ↦ S ⊗ 1` is injective: if `S ⊗ 1 = 0` then
-`⟨g, ι⟨Sz, x'⟩ g'⟩ = ⟨(S ⊗ 1)(z ⊗ g), x' ⊗ g'⟩ = 0` for all `g, g'`, so `⟨Sz, x'⟩ = 0`. -/
-lemma tensorOne_eq_zero_of_injective (hιinj : Function.Injective ι) {S : 𝓛[D](E)}
-    (h : InteriorTensor.tensorOne ι S = 0) : S = 0 := by
-  refine Adjointable.ext fun z => ?_
-  rw [Adjointable.zero_apply]
-  refine hinner_ext (A := D) fun x' => ?_
-  rw [hinner_zero_right, ← star_hinner]
-  have hd : ι ⟪S z, x'⟫_[D] = 0 := by
-    refine Adjointable.ext fun g' => hinner_ext (A := A) fun g => ?_
-    have h1 := InteriorTensor.hinner_tmul ι (S z) x' g g'
-    rw [← InteriorTensor.tensorOne_tmul ι S z g, h, Adjointable.zero_apply,
-      hinner_zero_left] at h1
-    rw [← h1, Adjointable.zero_apply, hinner_zero_right]
-  rw [hιinj (hd.trans (map_zero ι).symm), star_zero]
-
 include hι in
 /-- `κ_W` is injective for a faithful action `ι`. -/
 theorem nondegKappaW_injective (hιinj : Function.Injective ι) (W : EvenUnitary A (K ⊗ᴴ[A] G) E') :
@@ -270,7 +192,8 @@ theorem nondegKappaW_injective (hιinj : Function.Injective ι) (W : EvenUnitary
   refine (EvenIsometry.embCompacts_injective _).comp
     ((EvenIsometry.embCompacts_injective _).comp ?_)
   refine (injective_iff_map_eq_zero (compactsTensorOne ι hιK (E := K ⊗ᴴ[D] D))).2
-    fun S hS => Subtype.ext (tensorOne_eq_zero_of_injective ι hιinj (congrArg Subtype.val hS))
+    fun S hS => Subtype.ext (InteriorTensor.tensorOne_eq_zero_of_injective ι hιinj
+      (congrArg Subtype.val hS))
 
 /-! #### Multipliers `X ⊗ 1` -/
 
@@ -345,7 +268,7 @@ lemma oneTensor_nondegMulUnitary_tmul (x : K ⊗ᴴ[D] D) (g : G) :
       continuous_gradingOp))
     (fun u v => by simp only [InteriorTensor.tmul_add_left, EvenUnitary.map_add,
       Adjointable.map_add])
-    (fun u v => by simp only [map_add, InteriorTensor.tmul_add_left, EvenUnitary.map_add])
+    (fun u v => by simp only [map_add, InteriorTensor.tmul_add_left])
     (fun ξ d => ?_) x
   change HilbTensor.oneTensor A K G c (nondegMulUnitary ι hι K
       (InteriorTensor.tmul ι (HilbTensor.tmul D ξ d) g)) =
@@ -450,8 +373,8 @@ theorem nondegKappaW_unitaryTensor (w : EvenUnitary ℂ K K') (W : EvenUnitary A
     ((EvenUnitary.conj_eq_iff _).2 fun u => InteriorTensor.unitaryTensor_tensorOne ι _ _ _
       (fun e => (EvenIsometry.embCompacts_apply wD.toIsometry S e).symm) u).symm
   rw [coe_nondegKappaW, coe_nondegKappaW, h1,
-    evenUnitary_conj_conj_of_comm _ _ _ _ (nondegMulUnitary_unitaryTensor ι hι w),
-    evenUnitary_conj_conj_of_comm _ _ _ _ h]
+    EvenUnitary.conj_conj_of_comm _ _ _ _ (nondegMulUnitary_unitaryTensor ι hι w),
+    EvenUnitary.conj_conj_of_comm _ _ _ _ h]
 
 include hc hcι in
 /-- If `W (1 ⊗̂ c) W⁻¹ = c'`, then `κ_W(S)` graded-commutes with `c'`:
@@ -670,7 +593,7 @@ lemma cliffAlpha_oneTensor_cliffR {c : 𝓛[A](G)} (hc : IsCliffGen c) (ξ η : 
   simp only [cliffAlpha_apply, hs, hc.star_eq, Adjointable.mul_apply, Adjointable.neg_apply,
     HilbTensor.oneTensor_tmul_of_isOdd A hc.odd, grading_adjointable_apply,
     HilbTensor.gradingOp_tmul, GradedHilbertModule.gradingOp_gradingOp, cliffR_tmul,
-    Adjointable.map_neg, Adjointable.map_smul, map_smul, HilbTensor.tmul_neg_right, smul_neg]
+    Adjointable.map_neg, map_smul, HilbTensor.tmul_neg_right, smul_neg]
 
 end RankOne
 
@@ -728,7 +651,8 @@ lemma nondegKappa_injective (hιinj : Function.Injective ι) :
     Function.Injective (nondegKappa ι hι hιK K) :=
   (EvenIsometry.embCompacts_injective _).comp
     ((injective_iff_map_eq_zero (compactsTensorOne ι hιK (E := K ⊗ᴴ[D] D))).2
-      fun _ hS => Subtype.ext (tensorOne_eq_zero_of_injective ι hιinj (congrArg Subtype.val hS)))
+      fun _ hS => Subtype.ext (InteriorTensor.tensorOne_eq_zero_of_injective ι hιinj
+        (congrArg Subtype.val hS)))
 
 lemma isClosed_range_nondegKappaₗ (hιinj : Function.Injective ι) :
     IsClosed (LinearMap.range (nondegKappaₗ ι hι hιK K) : Set 𝓛[A](K ⊗ᴴ[A] G)) := by
@@ -747,7 +671,7 @@ lemma cliffR_mem_closure_range (ξ η : K) (d : D) :
   have : (CStarAlgebra.approximateUnit D).NeBot := hl.neBot
   have ht : Filter.Tendsto (fun e : D => cliffR ξ η (ι (d * e)))
       (CStarAlgebra.approximateUnit D) (nhds (cliffR ξ η (ι d))) :=
-    (((continuous_cliffR ξ η).comp (gradedHom_continuous ι)).tendsto d).comp
+    (((continuous_cliffR ξ η).comp (GradedHom.continuous ι)).tendsto d).comp
       (hl.tendsto_mul_left d)
   refine mem_closure_of_tendsto ht (Filter.Eventually.of_forall fun e => ?_)
   refine ⟨⟨θ D (HilbTensor.tmul D ξ d) (HilbTensor.tmul D η (star e)), θ_mem_compacts _ _⟩, ?_⟩
@@ -842,7 +766,7 @@ theorem exists_nondegKappaW_eq {ι' : Type*} [Finite ι']
   obtain ⟨S, hS⟩ := exists_nondegKappa_eq ι hι hιK hιinj u hu hcomm hD hTK hfix
   refine ⟨S, ?_⟩
   rw [coe_nondegKappaW, ← coe_nondegKappa ι hι hιK S, hS]
-  exact evenUnitary_conj_symm_conj W T₀
+  exact EvenUnitary.conj_conj_symm W T₀
 
 end NondegSurj
 
@@ -1230,16 +1154,16 @@ variable (H A m)
 
 /-- `T ↦ (T_x)_x` is a graded ⋆-isomorphism `𝒦_B(H ⊗ B) ≅ C₀(ℝᵐ, 𝒦_D(H ⊗ D))`. -/
 theorem cliffStdFamily_bijective : Function.Bijective (cliffStdFamily H A m) :=
-  ⟨fun _ _ h => (evenUnitary_embCompacts_bijective _).1
+  ⟨fun _ _ h => (EvenUnitary.embCompacts_bijective _).1
       ((C0.famHom_famInv _).symm.trans ((congrArg C0.famHom h).trans (C0.famHom_famInv _))),
     fun F => ⟨(C0.stdUnitary (Y := V m) (A := (cliffCoeff A m).Carrier)
       H).symm.toIsometry.embCompacts
-      (C0.famHom F), (congrArg C0.famInv (evenUnitary_embCompacts_symm _ _)).trans
+      (C0.famHom F), (congrArg C0.famInv (EvenUnitary.embCompacts_symm_embCompacts _ _)).trans
         (C0.famInv_famHom F)⟩⟩
 
 /-- Vault `clifford_bridge`, item 3: `Θ_H` is a graded ⋆-isomorphism. -/
 theorem cliffBridge_bijective : Function.Bijective (cliffBridge H A m) :=
-  (C0_map_bijective _ (cliffKappa_bijective H A m)).comp (cliffStdFamily_bijective H A m)
+  (C0.map_bijective _ (cliffKappa_bijective H A m)).comp (cliffStdFamily_bijective H A m)
 
 /-- The inverse `Θ_H⁻¹ : C₀(ℝᵐ, 𝒦^H_{m,A}) → 𝒦_B(H ⊗ B)` of the Clifford bridge, a graded
 ⋆-homomorphism. -/
@@ -1270,24 +1194,6 @@ variable {F F' : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Aᵐᵒ
   [CStarModule Aᵐᵒᵖ F] [CompleteSpace F] [GradedHilbertModule A F]
   [NormedAddCommGroup F'] [NormedSpace ℂ F'] [SMul Aᵐᵒᵖ F'] [CStarModule Aᵐᵒᵖ F']
   [CompleteSpace F'] [GradedHilbertModule A F']
-
-/-- An even unitary `W : F ≅ F'`, as a map twisted by `id_A`. -/
-def unitaryTwisted (W : EvenUnitary A F F') : TwistedIsometry F F' (GradedHom.id A) where
-  toCLM := ⟨W.toLinearMap, W.continuous_coe⟩
-  hinner_map' x y := W.hinner_map x y
-  map_gradingOp' x := W.map_gradingOp x
-  map_smul_op' x a := W.map_smul_op x a
-
-/-- `1 ⊗ W` (as a twisted map) is the unitary `moduleUnitary : K ⊗ F ≅ K ⊗ F'`. -/
-lemma unitaryTwisted_tensorLeft (W : EvenUnitary A F F') {K : Type*} [NormedAddCommGroup K]
-    [NormedSpace ℂ K] [SMul ℂᵐᵒᵖ K] [CStarModule ℂᵐᵒᵖ K] [CompleteSpace K]
-    [GradedHilbertModule ℂ K] (u : K ⊗ᴴ[A] F) :
-    (unitaryTwisted W).tensorLeft K u = HilbTensor.moduleUnitary A K W u :=
-  InteriorTensor.eq_of_tmul (scalarHom A F) (f := fun u => (unitaryTwisted W).tensorLeft K u)
-    (g := fun u => HilbTensor.moduleUnitary A K W u) ((unitaryTwisted W).tensorLeft K).continuous
-    (EvenUnitary.continuous_coe _) (map_add _) (EvenUnitary.map_add _)
-    (fun ξ x => (TwistedIsometry.tensorLeft_tmul _ ξ x).trans
-      (HilbTensor.moduleUnitary_tmul A W ξ x).symm) u
 
 variable (A) in
 /-- Conjugation by `1 ⊗ W : Λ_m ⊗ F ≅ Λ_m ⊗ F'` for an even unitary `W : F ≅ F'`, as a graded
@@ -1444,7 +1350,7 @@ def cliffSumHom :
 
 theorem continuous_cliffSumValue (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) (f : 𝒮) :
     Continuous fun x => cliffSumHom H H' A l (Θ f x, Θ' f x) :=
-  (gradedHom_continuous _).comp ((Θ f).continuous.prodMk (Θ' f).continuous)
+  (GradedHom.continuous _).comp ((Θ f).continuous.prodMk (Θ' f).continuous)
 
 theorem tendsto_cliffSumValue (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) (f : 𝒮) :
     Filter.Tendsto (fun x => cliffSumHom H H' A l (Θ f x, Θ' f x)) (Filter.cocompact (V l))
@@ -1739,11 +1645,6 @@ variable {D : Type*} [NonUnitalCStarAlgebra D] [PartialOrder D] [StarOrderedRing
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Dᵐᵒᵖ E] [CStarModule Dᵐᵒᵖ E]
   [CompleteSpace E] [GradedHilbertModule D E]
 
-lemma continuous_C0_apply {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] (y : Y) :
-    Continuous fun g : C₀(Y, X) => g y :=
-  AddMonoidHomClass.continuous_of_bound (C0.evalₗ X y) 1 fun g => by
-    rw [one_mul]; exact C0.norm_apply_le g y
-
 /-- `T_y` is determined by `(T s)(y) = T_y (s y)` for all sections `s`. -/
 lemma famInv_apply_eq_of (X : 𝒦[C₀(Y, D)](C₀(Y, E))) (y : Y) (Z : 𝒦[D](E))
     (h : ∀ s : C₀(Y, E), (X : 𝓛[C₀(Y, D)](C₀(Y, E))) s y = (Z : 𝓛[D](E)) (s y)) :
@@ -1776,16 +1677,16 @@ lemma sumUnitary_stdUnitary_apply (x : (K₁ ⊕[ℂ] K₂) ⊗ᴴ[C₀(Y, D)] C
           (scalarHom C₀(Y, D) C₀(Y, D)) x).1 y)
         (C0.stdUnitary (Y := Y) (A := D) K₂ (InteriorTensor.sumUnitary
           (scalarHom C₀(Y, D) C₀(Y, D)) x).2 y))
-    ((EvenUnitary.continuous_coe _).comp ((continuous_C0_apply y).comp
+    ((EvenUnitary.continuous_coe _).comp ((C0.continuous_eval_const y).comp
       (EvenUnitary.continuous_coe _)))
     (by
       refine (WithCStarModule.uniformEquiv (A := Dᵐᵒᵖ)
         (E := (K₁ ⊗ᴴ[D] D) × (K₂ ⊗ᴴ[D] D))).symm.continuous.comp (Continuous.prodMk ?_ ?_)
-      · exact (continuous_C0_apply y).comp ((EvenUnitary.continuous_coe _).comp
+      · exact (C0.continuous_eval_const y).comp ((EvenUnitary.continuous_coe _).comp
           ((continuous_fst.comp (WithCStarModule.uniformEquiv (A := (C₀(Y, D))ᵐᵒᵖ)
             (E := (K₁ ⊗ᴴ[C₀(Y, D)] C₀(Y, D)) × (K₂ ⊗ᴴ[C₀(Y, D)] C₀(Y, D)))).continuous).comp
             (EvenUnitary.continuous_coe _)))
-      · exact (continuous_C0_apply y).comp ((EvenUnitary.continuous_coe _).comp
+      · exact (C0.continuous_eval_const y).comp ((EvenUnitary.continuous_coe _).comp
           ((continuous_snd.comp (WithCStarModule.uniformEquiv (A := (C₀(Y, D))ᵐᵒᵖ)
             (E := (K₁ ⊗ᴴ[C₀(Y, D)] C₀(Y, D)) × (K₂ ⊗ᴴ[C₀(Y, D)] C₀(Y, D)))).continuous).comp
             (EvenUnitary.continuous_coe _))))
@@ -1837,7 +1738,7 @@ theorem famInv_stdUnitary_blockDiag (T : 𝒦[C₀(Y, D)](K₁ ⊗ᴴ[C₀(Y, D)
   refine famInv_apply_eq_of _ y _ fun s => ?_
   rw [EvenIsometry.embCompacts_unitary_apply, EvenIsometry.embCompacts_unitary_apply,
     EvenIsometry.embCompacts_unitary_apply]
-  rw [evenUnitary_symm_symm_apply, evenUnitary_symm_symm_apply]
+  rw [EvenUnitary.symm_symm_apply, EvenUnitary.symm_symm_apply]
   apply (InteriorTensor.sumUnitary (scalarHom D D)).injective
   obtain ⟨x, rfl⟩ := (C0.stdUnitary (Y := Y) (A := D) (K₁ ⊕[ℂ] K₂)).surjective s
   rw [EvenUnitary.symm_apply_apply, EvenUnitary.apply_symm_apply, sumUnitary_stdUnitary_apply,
@@ -1898,6 +1799,26 @@ theorem cliffBridge_blockDiag (T : 𝒦[cliffCoeffAlg A l](H ⊗ᴴ[cliffCoeffAl
   (congrArg (cliffKappa (H.sum H') A l) (famInv_stdUnitary_blockDiag T T' x)).trans
     (cliffKappa_blockDiag _ _)
 
+/-- If `Ψ = U₃⁻¹ (Φ ⊕ Φ') U₃` on `(H ⊕ H') ⊗ B`, then `U₃` intertwines `Ψ` and `Φ ⊕ Φ'`. -/
+lemma sumUnitary_blockDiag_apply {B : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B]
+    [StarOrderedRing B] [Grading B] {H H' : GHilb ℂ} {Φ : 𝒮 →⋆ᵍ 𝒦[B](H ⊗ᴴ[B] B)}
+    {Φ' : 𝒮 →⋆ᵍ 𝒦[B](H' ⊗ᴴ[B] B)} {Ψ : 𝒮 →⋆ᵍ 𝒦[B]((H.sum H' : GHilb ℂ) ⊗ᴴ[B] B)}
+    (h : ∀ f, Ψ f = (InteriorTensor.sumUnitary (E := H) (E' := H')
+      (scalarHom B B)).symm.toIsometry.embCompacts
+        ⟨((Φ f : 𝒦[B](H ⊗ᴴ[B] B)) : 𝓛[B](H ⊗ᴴ[B] B)).blockDiag
+          ((Φ' f : 𝒦[B](H' ⊗ᴴ[B] B)) : 𝓛[B](H' ⊗ᴴ[B] B)),
+          Adjointable.blockDiag_mem_compacts (Φ f).2 (Φ' f).2⟩)
+    (f : 𝒮) (e : (H.sum H' : GHilb ℂ) ⊗ᴴ[B] B) :
+    ((Φ f : 𝒦[B](H ⊗ᴴ[B] B)) : 𝓛[B](H ⊗ᴴ[B] B)).blockDiag
+        ((Φ' f : 𝒦[B](H' ⊗ᴴ[B] B)) : 𝓛[B](H' ⊗ᴴ[B] B))
+        (InteriorTensor.sumUnitary (E := H) (E' := H') (scalarHom B B) e) =
+      InteriorTensor.sumUnitary (E := H) (E' := H') (scalarHom B B)
+        (((Ψ f : 𝒦[B]((H.sum H' : GHilb ℂ) ⊗ᴴ[B] B)) : 𝓛[B]((H.sum H' : GHilb ℂ) ⊗ᴴ[B] B)) e) := by
+  rw [h]
+  exact EvenUnitary.apply_symm_embCompacts
+    (InteriorTensor.sumUnitary (E := H) (E' := H') (scalarHom B B))
+    ⟨_, Adjointable.blockDiag_mem_compacts (Φ f).2 (Φ' f).2⟩ e
+
 /-- The class of `U₃⁻¹ (Φ ⊕ Φ') U₃` on `(H ⊕ H') ⊗ B` is `[H ⊗ B, Φ] + [H' ⊗ B, Φ']`. -/
 lemma K_mk_sumUnitary {B : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B]
     [StarOrderedRing B] [Grading B] {H H' : GHilb ℂ} (Φ : 𝒮 →⋆ᵍ 𝒦[B](H ⊗ᴴ[B] B))
@@ -1909,15 +1830,8 @@ lemma K_mk_sumUnitary {B : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B]
           Adjointable.blockDiag_mem_compacts (Φ f).2 (Φ' f).2⟩) :
     K.mk ⟨GHilb.of ((H.sum H' : GHilb ℂ) ⊗ᴴ[B] B), Ψ⟩ =
       K.mk ⟨GHilb.of (H ⊗ᴴ[B] B), Φ⟩ + K.mk ⟨GHilb.of (H' ⊗ᴴ[B] B), Φ'⟩ := by
-  refine (K.mk_eq_mk.2 (.of_iso ⟨⟨InteriorTensor.sumUnitary (scalarHom B B), fun f e => ?_⟩⟩)).trans
-    (K.mk_add_mk _ _).symm
-  change ((Φ f : 𝒦[B](H ⊗ᴴ[B] B)) : 𝓛[B](H ⊗ᴴ[B] B)).blockDiag
-      ((Φ' f : 𝒦[B](H' ⊗ᴴ[B] B)) : 𝓛[B](H' ⊗ᴴ[B] B))
-      (InteriorTensor.sumUnitary (scalarHom B B) e) =
-    InteriorTensor.sumUnitary (scalarHom B B)
-      (((Ψ f : 𝒦[B]((H.sum H' : GHilb ℂ) ⊗ᴴ[B] B)) : 𝓛[B]((H.sum H' : GHilb ℂ) ⊗ᴴ[B] B)) e)
-  rw [h, EvenIsometry.embCompacts_unitary_apply, EvenUnitary.apply_symm_apply,
-    evenUnitary_symm_symm_apply]
+  exact (K.mk_eq_mk.2 (.of_iso ⟨⟨InteriorTensor.sumUnitary (scalarHom B B),
+    sumUnitary_blockDiag_apply h⟩⟩)).trans (K.mk_add_mk _ _).symm
 
 /-- `W P = (P₁ ⊕ P₂) J` for the point unitaries `P : Λ_0 ⊗ F ≅ F`. -/
 lemma pointUnitary_tensorSumUnitary' {B : Type*} [NonUnitalCStarAlgebra B] [PartialOrder B]
@@ -1960,13 +1874,40 @@ lemma nonempty_sum_stdHilb_unitary (H : Type) [NormedAddCommGroup H] [NormedSpac
     [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H] [CompleteSpace H] [GradedHilbertModule ℂ H]
     [TopologicalSpace.SeparableSpace H] :
     Nonempty (EvenUnitary ℂ (H ⊕[ℂ] StdHilb) StdHilb) := by
-  have hone : ∀ x : H, x <• (1 : ℂ) = x := fun x =>
-    hinner_ext (A := ℂ) fun z => by rw [hinner_smul_op_right, mul_one]
-  have hcg : CountablyGenerated ℂ H := by
-    refine ⟨TopologicalSpace.denseSeq H, (TopologicalSpace.denseRange_denseSeq H).mono ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact Submodule.subset_span ⟨(n, 1), hone _⟩
-  exact StandardModule.stabilization_of_countablyGenerated hcg
+  exact StandardModule.stabilization_of_countablyGenerated
+    (CountablyGenerated.of_separableSpace H)
+
+/-- The transport to `ℓ̂² ⊗ B` of the orthogonal sum of two standard homomorphisms is, up to the
+unitary `w ⊗ 1`, the orthogonal sum `U₃⁻¹ (· ⊕ ·) U₃` of the transports. -/
+lemma stdTransport_sumUnitary (U : EvenUnitary B (StdHilb ⊗ᴴ[B] B) (StandardModule B))
+    (w : EvenUnitary ℂ (StdHilb ⊕[ℂ] StdHilb) StdHilb) (φ φ' : StandardHom B) :
+    U.symm.toIsometry.embCompacts.comp
+        ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')) =
+      (InteriorTensor.unitaryTensor (scalarHom B B) w).toIsometry.embCompacts.comp
+        ((InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb)
+          (scalarHom B B)).symm.toIsometry.embCompacts.comp
+          ((U.symm.toIsometry.embCompacts.comp φ).directSum
+            (U.symm.toIsometry.embCompacts.comp φ'))) := by
+  have hc : ∀ X Y : 𝓛[B](StandardModule B),
+      U.symm.conj ((stdSumUnitary U w).conj (X.blockDiag Y)) =
+        (InteriorTensor.unitaryTensor (scalarHom B B) w).conj
+          ((InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb) (scalarHom B B)).symm.conj
+            ((U.symm.conj X).blockDiag (U.symm.conj Y))) := fun X Y => by
+    rw [stdSumUnitary, EvenUnitary.conj_trans, EvenUnitary.conj_trans,
+      EvenUnitary.conj_symm_conj, tensorSumUnitary, EvenUnitary.conj_trans,
+      sumMap_conj_blockDiag]
+  exact GradedHom.ext fun f => Subtype.ext <|
+    ((EvenUnitary.embCompacts_toIsometry _ _).trans
+      ((congrArg U.symm.conj (EvenUnitary.embCompacts_toIsometry _ _)).trans
+        (hc _ _))).trans
+    ((EvenUnitary.embCompacts_toIsometry _ _).trans
+      (congrArg (InteriorTensor.unitaryTensor (scalarHom B B) w).conj
+        ((EvenUnitary.embCompacts_toIsometry _ _).trans
+          (congrArg (InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb)
+            (scalarHom B B)).symm.conj
+            (congrArg₂ Adjointable.blockDiag
+              (EvenUnitary.embCompacts_toIsometry _ _)
+              (EvenUnitary.embCompacts_toIsometry _ _)))))).symm
 
 set_option maxHeartbeats 4000000 in
 -- the defeq checks between `H.sum H'` and the direct-sum module structures are slow
@@ -2004,7 +1945,7 @@ theorem hilbCycle_descent {Z : Type*} [AddCommGroup Z]
   have hR : ∀ φ φ', StandardEquiv φ φ' → R φ = R φ' := by
     rintro _ _ ⟨χ, rfl, rfl⟩
     exact h2 S (fun s => U.symm.toIsometry.embCompacts.comp (χ.toFun s)) fun f =>
-      (gradedHom_continuous U.symm.toIsometry.embCompacts).comp
+      (GradedHom.continuous U.symm.toIsometry.embCompacts).comp
         (continuous_induced_rng.2 (χ.continuous_apply f))
   have hSS : TopologicalSpace.SeparableSpace (S.sum S) :=
     w.symm.surjective.denseRange.separableSpace w.symm.continuous_coe
@@ -2016,30 +1957,7 @@ theorem hilbCycle_descent {Z : Type*} [AddCommGroup Z]
       (InteriorTensor.sumUnitary (E := S) (E' := S)
         (scalarHom B B)).symm.toIsometry.embCompacts.comp
         ((U.symm.toIsometry.embCompacts.comp φ).directSum (U.symm.toIsometry.embCompacts.comp φ'))
-    have hc : ∀ X Y : 𝓛[B](StandardModule B),
-        U.symm.conj ((stdSumUnitary U w).conj (X.blockDiag Y)) =
-          (InteriorTensor.unitaryTensor (scalarHom B B) w).conj
-            ((InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb) (scalarHom B B)).symm.conj
-              ((U.symm.conj X).blockDiag (U.symm.conj Y))) := fun X Y => by
-      rw [stdSumUnitary, EvenUnitary.conj_trans, EvenUnitary.conj_trans,
-        EvenUnitary.conj_symm_conj, tensorSumUnitary, EvenUnitary.conj_trans,
-        sumMap_conj_blockDiag]
-    have e : U.symm.toIsometry.embCompacts.comp
-        ((stdSumUnitary U w).toIsometry.embCompacts.comp (φ.directSum φ')) =
-        (InteriorTensor.unitaryTensor (scalarHom B B) w).toIsometry.embCompacts.comp Ψ :=
-      GradedHom.ext fun f => Subtype.ext <|
-        ((EvenUnitary.embCompacts_toIsometry _ _).trans
-          ((congrArg U.symm.conj (EvenUnitary.embCompacts_toIsometry _ _)).trans
-            (hc _ _))).trans
-        ((EvenUnitary.embCompacts_toIsometry _ _).trans
-          (congrArg (InteriorTensor.unitaryTensor (scalarHom B B) w).conj
-            ((EvenUnitary.embCompacts_toIsometry _ _).trans
-              (congrArg (InteriorTensor.sumUnitary (E := StdHilb) (E' := StdHilb)
-                (scalarHom B B)).symm.conj
-                (congrArg₂ Adjointable.blockDiag
-                  (EvenUnitary.embCompacts_toIsometry _ _)
-                  (EvenUnitary.embCompacts_toIsometry _ _)))))).symm
-    have q1 := congrArg (J S) e
+    have q1 := congrArg (J S) (stdTransport_sumUnitary U w φ φ')
     have q2 := @h1 (S.sum S) S hSS hS w Ψ
     have q3 := @h3 S S hS hS hSS (U.symm.toIsometry.embCompacts.comp φ)
       (U.symm.toIsometry.embCompacts.comp φ') Ψ fun _ => rfl
@@ -2067,14 +1985,9 @@ theorem hilbCycle_descent {Z : Type*} [AddCommGroup Z]
         K.mk (Cycle.standard (j.embCompacts.comp Ψ)) :=
       (K.mk_embCompacts (G := GHilb.of ((H.sum S : GHilb ℂ) ⊗ᴴ[B] B))
         (G' := GHilb.of (StandardModule B)) j Ψ).symm
-    have e : U.symm.toIsometry.comp j =
-        (InteriorTensor.unitaryTensor (scalarHom B B) u).toIsometry :=
-      EvenIsometry.ext fun x => U.symm_apply_apply _
     have ht : U.symm.toIsometry.embCompacts.comp (j.embCompacts.comp Ψ) =
         (InteriorTensor.unitaryTensor (scalarHom B B) u).toIsometry.embCompacts.comp Ψ :=
-      GradedHom.ext fun f =>
-        (DFunLike.congr_fun (EvenIsometry.embCompacts_comp U.symm.toIsometry j) (Ψ f)).symm.trans
-          (congrArg (fun k : EvenIsometry B _ (StdHilb ⊗ᴴ[B] B) => k.embCompacts (Ψ f)) e)
+      U.symm_embCompacts_comp_comp _ Ψ
     rw [hK, hm, K.liftStandardHom_mk_standard]
     change J S _ = _
     rw [ht, @h1 (H.sum S) S hHS hS u Ψ, hΨ]
@@ -2132,7 +2045,7 @@ def cliffFamilyOfHom0 (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) : CliffFamily
 
 lemma cliffFamilyHom0_ofHom0 (Φ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) :
     cliffFamilyHom0 H A (cliffFamilyOfHom0 H A Φ) = Φ :=
-  GradedHom.ext fun f => evenUnitary_embCompacts_symm _ (Φ f)
+  GradedHom.ext fun f => EvenUnitary.embCompacts_symm_embCompacts _ (Φ f)
 
 end Class
 
@@ -2232,21 +2145,26 @@ theorem cliffFamilyClass_cliffBridge_comp
     KTheory.Cycle (cliffCoeffAlg A l)))
     (GradedHom.ext fun f => cliffBridgeInv_cliffBridge (Φ f))
 
+/-- The cycle homomorphism of `Ad(1 ⊗ (w ⊗ 1)) ∘ Θ` is `Ad(w ⊗ 1)` of that of `Θ`. -/
+lemma cliffFamilyCycleHom_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A l) (f : 𝒮) :
+    cliffFamilyCycleHom H' A l (cliffFamilyConj w Θ) f =
+      (InteriorTensor.unitaryTensor (scalarHom (cliffCoeffAlg A l) (cliffCoeffAlg A l))
+        w).toIsometry.embCompacts (cliffFamilyCycleHom H A l Θ f) :=
+  (cliffBridge_bijective H' A l).1 (ZeroAtInftyContinuousMap.ext fun x =>
+    (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (cliffFamilyConj w Θ f)) x).trans
+      ((congrArg (cliffConjHom A (InteriorTensor.unitaryTensor (scalarHom A A) w) l)
+        (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ f)) x)).symm.trans
+        (cliffBridge_unitaryTensor w _ x).symm))
+
 /-- Vault `clifford_family_class_properties`, item 1 (unitaries):
 `[Ad(1 ⊗ (w ⊗ 1)) ∘ Θ]_l = [Θ]_l`. -/
 theorem cliffFamilyClass_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A l) :
     cliffFamilyClass (cliffFamilyConj w Θ) = cliffFamilyClass Θ := by
   set U := InteriorTensor.unitaryTensor (scalarHom (cliffCoeffAlg A l) (cliffCoeffAlg A l)) w
-  have key : ∀ f, cliffFamilyCycleHom H' A l (cliffFamilyConj w Θ) f =
-      U.toIsometry.embCompacts (cliffFamilyCycleHom H A l Θ f) := fun f =>
-    (cliffBridge_bijective H' A l).1 (ZeroAtInftyContinuousMap.ext fun x =>
-      (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (cliffFamilyConj w Θ f)) x).trans
-        ((congrArg (cliffConjHom A (InteriorTensor.unitaryTensor (scalarHom A A) w) l)
-          (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ f)) x)).symm.trans
-          (cliffBridge_unitaryTensor w _ x).symm))
   refine (K.mk_eq_mk.2 (.of_iso ⟨⟨U, fun f e => ?_⟩⟩)).symm
   exact (congrArg (fun K : 𝒦[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l) =>
-    (K : 𝓛[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l)) (U e)) (key f)).trans
+    (K : 𝓛[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l)) (U e))
+      (cliffFamilyCycleHom_conj w Θ f)).trans
     (EvenIsometry.embCompacts_apply U.toIsometry _ e)
 
 /-- Vault `clifford_family_class_properties`, item 2 (homotopy): if `s ↦ Θ_s(f)` is continuous for
@@ -2256,18 +2174,30 @@ theorem cliffFamilyClass_eq_of_homotopy (Θ : unitInterval → CliffFamily H A l
   K.mk_eq_mk.2 (Cycle.Equiv.of_homFamily
     (H := GHilb.of (H ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l))
     ⟨fun s => cliffFamilyCycleHom H A l (Θ s), fun f =>
-      continuous_subtypeVal.comp ((gradedHom_continuous (cliffBridgeInv H A l)).comp (hΘ f))⟩)
+      continuous_subtypeVal.comp ((GradedHom.continuous (cliffBridgeInv H A l)).comp (hΘ f))⟩)
+
+/-- The cycle homomorphism of `Θ ⊕ Θ'` is `U₃⁻¹ (· ⊕ ·) U₃` of those of `Θ` and `Θ'`. -/
+lemma cliffFamilyCycleHom_sum (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) (f : 𝒮) :
+    cliffFamilyCycleHom (H.sum H') A l (cliffFamilySum Θ Θ') f =
+      (InteriorTensor.sumUnitary (E := H) (E' := H')
+        (scalarHom (cliffCoeffAlg A l) (cliffCoeffAlg A l))).symm.toIsometry.embCompacts
+        ⟨((cliffFamilyCycleHom H A l Θ f : 𝒦[cliffCoeffAlg A l](_)) :
+            𝓛[cliffCoeffAlg A l](H ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l)).blockDiag
+          ((cliffFamilyCycleHom H' A l Θ' f : 𝒦[cliffCoeffAlg A l](_)) :
+            𝓛[cliffCoeffAlg A l](H' ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l)),
+          Adjointable.blockDiag_mem_compacts (cliffFamilyCycleHom H A l Θ f).2
+            (cliffFamilyCycleHom H' A l Θ' f).2⟩ :=
+  (cliffBridge_bijective (H.sum H') A l).1 (ZeroAtInftyContinuousMap.ext fun x =>
+    (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (cliffFamilySum Θ Θ' f)) x).trans
+      ((congrArg₂ (fun a b => cliffSumHom H H' A l (a, b))
+        (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ f)) x).symm
+        (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ' f)) x).symm).trans
+        (cliffBridge_blockDiag _ _ x).symm))
 
 /-- Vault `clifford_family_class_properties`, item 3 (sums): `[Θ ⊕ Θ']_l = [Θ]_l + [Θ']_l`. -/
 theorem cliffFamilyClass_sum (Θ : CliffFamily H A l) (Θ' : CliffFamily H' A l) :
     cliffFamilyClass (cliffFamilySum Θ Θ') = cliffFamilyClass Θ + cliffFamilyClass Θ' :=
-  K_mk_sumUnitary _ _ _ fun f =>
-    (cliffBridge_bijective (H.sum H') A l).1 (ZeroAtInftyContinuousMap.ext fun x =>
-      (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (cliffFamilySum Θ Θ' f)) x).trans
-        ((congrArg₂ (fun a b => cliffSumHom H H' A l (a, b))
-          (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ f)) x).symm
-          (DFunLike.congr_fun (cliffBridge_cliffBridgeInv (Θ' f)) x).symm).trans
-          (cliffBridge_blockDiag _ _ x).symm))
+  K_mk_sumUnitary _ _ _ (cliffFamilyCycleHom_sum Θ Θ')
 
 
 /-- Vault `clifford_family_class_properties`, item 3: `[0]_l = 0`. -/
@@ -2324,7 +2254,7 @@ theorem cliffFamilyClass_descent {Z : Type*} [AddCommGroup Z]
       (∀ f, Continuous fun s => Φ s f) →
         J H ((cliffBridge H A l).comp (Φ 0)) = J H ((cliffBridge H A l).comp (Φ 1)) :=
     fun H _ Φ hΦ => h2 H (fun s => (cliffBridge H A l).comp (Φ s))
-      fun f => (gradedHom_continuous (cliffBridge H A l)).comp (hΦ f)
+      fun f => (GradedHom.continuous (cliffBridge H A l)).comp (hΦ f)
   have h0' : ∀ (H : GHilb ℂ) [TopologicalSpace.SeparableSpace H],
       J H ((cliffBridge H A l).comp 0) = J H 0 := fun H _ =>
     congrArg (J H) (GradedHom.ext fun _ => map_zero (cliffBridge H A l))
@@ -2345,91 +2275,6 @@ theorem cliffFamilyClass_descent {Z : Type*} [AddCommGroup Z]
     (hκ H ((cliffBridge H A l).comp Φ))
 
 /-! #### The case `l = 0` (classes in `K(A)`) -/
-
-/-- Vault `clifford_family_class_properties`, item 1, for `l = 0`. -/
-theorem cliffFamilyClass0_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A 0) :
-    cliffFamilyClass0 (cliffFamilyConj w Θ) = cliffFamilyClass0 Θ := by
-  set U := InteriorTensor.unitaryTensor (scalarHom A A) w
-  have hPM : ∀ u, pointUnitary A (H' ⊗ᴴ[A] A) (HilbTensor.moduleUnitary A (ExtH 0) U u) =
-      U (pointUnitary A (H ⊗ᴴ[A] A) u) := fun u =>
-    InteriorTensor.eq_of_tmul (scalarHom A (H ⊗ᴴ[A] A))
-      (f := fun u => pointUnitary A (H' ⊗ᴴ[A] A) (HilbTensor.moduleUnitary A (ExtH 0) U u))
-      (g := fun u => U (pointUnitary A (H ⊗ᴴ[A] A) u))
-      ((EvenUnitary.continuous_coe _).comp (EvenUnitary.continuous_coe _))
-      ((EvenUnitary.continuous_coe _).comp (EvenUnitary.continuous_coe _))
-      (fun u v => by simp only [EvenUnitary.map_add])
-      (fun u v => by simp only [EvenUnitary.map_add])
-      (fun ξ x => by
-        change pointUnitary A (H' ⊗ᴴ[A] A) (HilbTensor.moduleUnitary A (ExtH 0) U
-            (HilbTensor.tmul A ξ x)) = U (pointUnitary A (H ⊗ᴴ[A] A) (HilbTensor.tmul A ξ x))
-        rw [HilbTensor.moduleUnitary_tmul, pointUnitary_tmul, pointUnitary_tmul,
-          EvenUnitary.map_smul]) u
-  have key : ∀ f, (cliffFamilyHom0 H' A (cliffFamilyConj w Θ) f : 𝓛[A](H' ⊗ᴴ[A] A)) =
-      U.conj (cliffFamilyHom0 H A Θ f : 𝓛[A](H ⊗ᴴ[A] A)) := fun f =>
-    (coe_cliffFamilyHom0 _ f).trans ((congrArg (pointUnitary A (H' ⊗ᴴ[A] A)).conj
-      (incl_cliffFamilyConj_apply w Θ f 0)).trans
-      ((evenUnitary_conj_conj_of_comm _ _ _ _ hPM _).trans
-        (congrArg U.conj (coe_cliffFamilyHom0 Θ f).symm)))
-  exact (K.mk_eq_mk.2 (.of_iso ⟨⟨U, fun f e =>
-    (congrArg (fun T : 𝓛[A](H' ⊗ᴴ[A] A) => T (U e)) (key f)).trans
-      (EvenUnitary.conj_apply_apply U _ e)⟩⟩)).symm
-
-/-- Vault `clifford_family_class_properties`, item 2, for `l = 0`. -/
-theorem cliffFamilyClass0_eq_of_homotopy (Θ : unitInterval → CliffFamily H A 0)
-    (hΘ : ∀ f, Continuous fun s => Θ s f) :
-    cliffFamilyClass0 (Θ 0) = cliffFamilyClass0 (Θ 1) :=
-  K.mk_eq_mk.2 (Cycle.Equiv.of_homFamily (H := GHilb.of (H ⊗ᴴ[A] A))
-    ⟨fun s => cliffFamilyHom0 H A (Θ s), fun f =>
-      continuous_subtypeVal.comp ((gradedHom_continuous
-        ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
-          ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
-            𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0))))).comp (hΘ f))⟩)
-
-/-- Vault `clifford_family_class_properties`, item 3, for `l = 0`. -/
-theorem cliffFamilyClass0_sum (Θ : CliffFamily H A 0) (Θ' : CliffFamily H' A 0) :
-    cliffFamilyClass0 (cliffFamilySum Θ Θ') = cliffFamilyClass0 Θ + cliffFamilyClass0 Θ' := by
-  have hU : ∀ B : 𝓛[A]((ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A)) ⊕[A] (ExtH 0 ⊗ᴴ[A] (H' ⊗ᴴ[A] A))),
-      (pointUnitary A ((H.sum H' : GHilb ℂ) ⊗ᴴ[A] A)).conj
-          ((cliffSumUnitary H H' A 0).symm.conj B) =
-        (InteriorTensor.sumUnitary (E := H) (E' := H') (scalarHom A A)).symm.conj
-          (((pointUnitary A (H ⊗ᴴ[A] A)).sumMap (pointUnitary A (H' ⊗ᴴ[A] A))).conj B) :=
-        fun B => by
-    rw [← EvenUnitary.conj_trans, ← EvenUnitary.conj_trans]
-    refine congrArg (fun V => EvenUnitary.conj V B) (DFunLike.ext _ _ fun z =>
-      (InteriorTensor.sumUnitary (scalarHom A A)).injective ?_)
-    simp only [EvenUnitary.trans_apply]
-    rw [EvenUnitary.apply_symm_apply, pointUnitary_tensorSumUnitary']
-    exact congrArg _ (EvenUnitary.apply_symm_apply (cliffSumUnitary H H' A 0) z)
-  have key : ∀ f, cliffFamilyHom0 (H.sum H') A (cliffFamilySum Θ Θ') f =
-      (InteriorTensor.sumUnitary (E := H) (E' := H') (scalarHom A A)).symm.toIsometry.embCompacts
-        ⟨((cliffFamilyHom0 H A Θ f : 𝒦[A](H ⊗ᴴ[A] A)) : 𝓛[A](H ⊗ᴴ[A] A)).blockDiag
-          ((cliffFamilyHom0 H' A Θ' f : 𝒦[A](H' ⊗ᴴ[A] A)) : 𝓛[A](H' ⊗ᴴ[A] A)),
-          Adjointable.blockDiag_mem_compacts (cliffFamilyHom0 H A Θ f).2
-            (cliffFamilyHom0 H' A Θ' f).2⟩ := fun f => Subtype.ext (by
-    refine (coe_cliffFamilyHom0 _ f).trans ?_
-    refine ((congrArg _ (incl_cliffFamilySum_apply Θ Θ' f 0)).trans (hU _)).trans ?_
-    refine Eq.trans ?_ (EvenUnitary.embCompacts_toIsometry _ _).symm
-    refine (congrArg _ (sumMap_conj_blockDiag _ _ _ _)).trans ?_
-    exact congrArg _ (congrArg₂ Adjointable.blockDiag (coe_cliffFamilyHom0 Θ f).symm
-      (coe_cliffFamilyHom0 Θ' f).symm))
-  exact K_mk_sumUnitary _ _ _ key
-
-
-/-- Vault `clifford_family_class_properties`, item 3, for `l = 0`: `[0]_0 = 0`. -/
-theorem cliffFamilyClass0_zero : cliffFamilyClass0 (0 : CliffFamily H A 0) = 0 :=
-  (congrArg (fun φ => K.mk (⟨GHilb.of (H ⊗ᴴ[A] A), φ⟩ : KTheory.Cycle A))
-    (GradedHom.ext fun _ => map_zero ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
-      ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
-        𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0)))) :
-      cliffFamilyHom0 H A 0 = 0)).trans (K.mk_zeroOn _)
-
-variable (A) in
-/-- Vault `clifford_family_class_properties`, item 4, for `l = 0`. -/
-theorem cliffFamilyClass0_surjective (x : K A) :
-    ∃ Θ : CliffFamily (GHilb.of StdHilb) A 0, cliffFamilyClass0 Θ = x := by
-  obtain ⟨Φ, rfl⟩ := K_exists_mk_stdGHilb x
-  exact ⟨cliffFamilyOfHom0 _ A Φ, congrArg (fun φ => K.mk (⟨GHilb.of
-    ((GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[A] A), φ⟩ : KTheory.Cycle A)) (cliffFamilyHom0_ofHom0 Φ)⟩
 
 /-- `θ` of `Ad(1 ⊗ (w ⊗ 1)) ∘ Θ` is `Ad(w ⊗ 1) ∘ θ`. -/
 lemma cliffFamilyHom0_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A 0) (f : 𝒮) :
@@ -2453,7 +2298,7 @@ lemma cliffFamilyHom0_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A 0) (
           EvenUnitary.map_smul]) u
   exact Subtype.ext ((coe_cliffFamilyHom0 _ f).trans ((congrArg (pointUnitary A (H' ⊗ᴴ[A] A)).conj
       (incl_cliffFamilyConj_apply w Θ f 0)).trans
-      ((evenUnitary_conj_conj_of_comm _ _ _ _ hPM _).trans
+      ((EvenUnitary.conj_conj_of_comm _ _ _ _ hPM _).trans
         ((congrArg U.conj (coe_cliffFamilyHom0 Θ f).symm).trans
           (EvenUnitary.embCompacts_toIsometry U _).symm))))
 
@@ -2484,6 +2329,47 @@ lemma cliffFamilyHom0_sum (Θ : CliffFamily H A 0) (Θ' : CliffFamily H' A 0) (f
   refine (congrArg _ (sumMap_conj_blockDiag _ _ _ _)).trans ?_
   exact congrArg _ (congrArg₂ Adjointable.blockDiag (coe_cliffFamilyHom0 Θ f).symm
     (coe_cliffFamilyHom0 Θ' f).symm)
+
+/-- Vault `clifford_family_class_properties`, item 1, for `l = 0`. -/
+theorem cliffFamilyClass0_conj (w : EvenUnitary ℂ H H') (Θ : CliffFamily H A 0) :
+    cliffFamilyClass0 (cliffFamilyConj w Θ) = cliffFamilyClass0 Θ := by
+  set U := InteriorTensor.unitaryTensor (scalarHom A A) w
+  exact (K.mk_eq_mk.2 (.of_iso ⟨⟨U, fun f e =>
+    (congrArg (fun K : 𝒦[A](H' ⊗ᴴ[A] A) => (K : 𝓛[A](H' ⊗ᴴ[A] A)) (U e))
+      (cliffFamilyHom0_conj w Θ f)).trans (EvenIsometry.embCompacts_apply U.toIsometry _ e)⟩⟩)).symm
+
+/-- Vault `clifford_family_class_properties`, item 2, for `l = 0`. -/
+theorem cliffFamilyClass0_eq_of_homotopy (Θ : unitInterval → CliffFamily H A 0)
+    (hΘ : ∀ f, Continuous fun s => Θ s f) :
+    cliffFamilyClass0 (Θ 0) = cliffFamilyClass0 (Θ 1) :=
+  K.mk_eq_mk.2 (Cycle.Equiv.of_homFamily (H := GHilb.of (H ⊗ᴴ[A] A))
+    ⟨fun s => cliffFamilyHom0 H A (Θ s), fun f =>
+      continuous_subtypeVal.comp ((GradedHom.continuous
+        ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
+          ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
+            𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0))))).comp (hΘ f))⟩)
+
+/-- Vault `clifford_family_class_properties`, item 3, for `l = 0`. -/
+theorem cliffFamilyClass0_sum (Θ : CliffFamily H A 0) (Θ' : CliffFamily H' A 0) :
+    cliffFamilyClass0 (cliffFamilySum Θ Θ') = cliffFamilyClass0 Θ + cliffFamilyClass0 Θ' :=
+  K_mk_sumUnitary _ _ _ (cliffFamilyHom0_sum Θ Θ')
+
+
+/-- Vault `clifford_family_class_properties`, item 3, for `l = 0`: `[0]_0 = 0`. -/
+theorem cliffFamilyClass0_zero : cliffFamilyClass0 (0 : CliffFamily H A 0) = 0 :=
+  (congrArg (fun φ => K.mk (⟨GHilb.of (H ⊗ᴴ[A] A), φ⟩ : KTheory.Cycle A))
+    (GradedHom.ext fun _ => map_zero ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
+      ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
+        𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0)))) :
+      cliffFamilyHom0 H A 0 = 0)).trans (K.mk_zeroOn _)
+
+variable (A) in
+/-- Vault `clifford_family_class_properties`, item 4, for `l = 0`. -/
+theorem cliffFamilyClass0_surjective (x : K A) :
+    ∃ Θ : CliffFamily (GHilb.of StdHilb) A 0, cliffFamilyClass0 Θ = x := by
+  obtain ⟨Φ, rfl⟩ := K_exists_mk_stdGHilb x
+  exact ⟨cliffFamilyOfHom0 _ A Φ, congrArg (fun φ => K.mk (⟨GHilb.of
+    ((GHilb.of StdHilb : GHilb ℂ) ⊗ᴴ[A] A), φ⟩ : KTheory.Cycle A)) (cliffFamilyHom0_ofHom0 Φ)⟩
 
 /-- A `0`-family is determined by `θ`: `cliffFamilyOfHom0 (cliffFamilyHom0 Θ) = Θ`. -/
 lemma cliffFamilyOfHom0_hom0 (Θ : CliffFamily H A 0) :
@@ -2538,12 +2424,12 @@ lemma continuous_cliffFamilyOfHom0 {Φ : unitInterval → 𝒮 →⋆ᵍ 𝒦[A]
           𝓛[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A)))
         (mem_cliffCompactsGen_dim_zero.mpr
           ((pointUnitary A (H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts K).2)) :=
-    (gradedHom_continuous (C0const (V 0) (cliffCompacts H A 0).Carrier)).comp
+    (GradedHom.continuous (C0const (V 0) (cliffCompacts H A 0).Carrier)).comp
       (GradedSubalgebra.continuous_iff.2 (show Continuous fun K : 𝒦[A](H ⊗ᴴ[A] A) =>
         (((pointUnitary A (H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts K :
           𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))) : 𝓛[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))) from
         continuous_subtypeVal.comp
-          (gradedHom_continuous (pointUnitary A (H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts)))
+          (GradedHom.continuous (pointUnitary A (H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts)))
   exact hG.comp (hΦ f)
 
 set_option maxHeartbeats 4000000 in

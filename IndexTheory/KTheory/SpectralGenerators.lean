@@ -5,6 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
+public import IndexTheory.Analysis.Gaussian
 public import IndexTheory.KTheory.FunctionAlgebras
 public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
@@ -117,18 +118,6 @@ lemma tendsto_atBot (f : 𝒮) : Tendsto f atBot (𝓝 0) :=
 
 /-! ### The standard elements -/
 
-lemma tendsto_sq_cocompact : Tendsto (fun x : ℝ => x ^ 2) (cocompact ℝ) atTop := by
-  have := (tendsto_pow_atTop (n := 2) (by norm_num)).comp
-    (tendsto_norm_cocompact_atTop (E := ℝ))
-  refine this.congr fun x => ?_
-  simp [Real.norm_eq_abs, sq_abs]
-
-/-- `e^{-c x²} → 0` at infinity for `c > 0`. -/
-lemma tendsto_gauss {c : ℝ} (hc : 0 < c) :
-    Tendsto (fun x : ℝ => Real.exp (-(c * x ^ 2))) (cocompact ℝ) (𝓝 0) :=
-  Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp
-    (tendsto_sq_cocompact.const_mul_atTop hc))
-
 lemma abs_mul_exp_le (x : ℝ) : |x * Real.exp (-x ^ 2)| ≤ Real.exp (-(1 / 2 * x ^ 2)) := by
   rw [abs_mul, abs_of_pos (Real.exp_pos _)]
   have h1 : |x| ≤ Real.exp (1 / 2 * x ^ 2) := by
@@ -142,7 +131,8 @@ lemma abs_mul_exp_le (x : ℝ) : |x * Real.exp (-x ^ 2)| ≤ Real.exp (-(1 / 2 *
 def u : 𝒮 :=
   mk (fun x => (Real.exp (-x ^ 2) : ℂ)) (by fun_prop)
     (by
-      have h := (continuous_ofReal.tendsto 0).comp (tendsto_gauss (c := 1) one_pos)
+      have h := (continuous_ofReal.tendsto 0).comp
+        (Analysis.tendsto_gauss_cocompact (c := 1) one_pos)
       rw [ofReal_zero] at h
       exact h.congr fun x => by simp)
 
@@ -152,7 +142,7 @@ def v : 𝒮 :=
     (by
       have h : Tendsto (fun x : ℝ => x * Real.exp (-x ^ 2)) (cocompact ℝ) (𝓝 0) :=
         squeeze_zero_norm (fun x => by rw [Real.norm_eq_abs]; exact abs_mul_exp_le x)
-          (tendsto_gauss (by norm_num))
+          (Analysis.tendsto_gauss_cocompact (by norm_num))
       have h' := (continuous_ofReal.tendsto 0).comp h
       rw [ofReal_zero] at h'
       exact h')
@@ -161,7 +151,8 @@ def v : 𝒮 :=
 def sqrtU : 𝒮 :=
   mk (fun x => (Real.exp (-(1 / 2 * x ^ 2)) : ℂ)) (by fun_prop)
     (by
-      have h := (continuous_ofReal.tendsto 0).comp (tendsto_gauss (c := 1 / 2) (by norm_num))
+      have h := (continuous_ofReal.tendsto 0).comp
+        (Analysis.tendsto_gauss_cocompact (c := 1 / 2) (by norm_num))
       rw [ofReal_zero] at h
       exact h)
 
@@ -390,12 +381,6 @@ lemma pullback_surjective : Function.Surjective pullback := fun f =>
   ⟨⟨⟨fun z : Γ => Gfun f z,
     (continuousOn_Gfun f).comp_continuous continuous_subtypeVal fun z => z.2⟩,
     Gfun_zero f⟩, by ext x; exact Gfun_c f x⟩
-
-/-- ⋆-homomorphisms between C⋆-algebras are continuous. -/
-lemma _root_.NonUnitalStarAlgHom.continuous_of_cstar {C D : Type*} [NonUnitalCStarAlgebra C]
-    [NonUnitalCStarAlgebra D] (φ : C →⋆ₙₐ[ℂ] D) : Continuous φ :=
-  AddMonoidHomClass.continuous_of_bound φ 1 fun x => by
-    rw [one_mul]; exact NonUnitalStarAlgHom.norm_apply_le φ x
 
 /-- Vault `generators_of_the_spectral_algebra`, part 1: `w = u + i v` generates `𝒮`. -/
 lemma dense_adjoin_w : Dense (NonUnitalStarAlgebra.adjoin ℂ {w} : Set 𝒮) := by

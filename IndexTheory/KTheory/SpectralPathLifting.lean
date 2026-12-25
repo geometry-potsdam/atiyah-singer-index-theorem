@@ -14,7 +14,8 @@ public import Mathlib.Topology.UnitInterval
 /-!
 # Lifting paths of homomorphisms out of the spectral algebra
 
-Vault: `statements/spectral_homomorphism_path_lifting.md` (adapted from Datta, Proposition 3.4).
+Vault: `statements/spectral_homomorphism_path_lifting.md`, adapted from Proposition 3.4 of Datta,
+*The spectral model of (Real) K-theory*, [arXiv:2410.21606v1](https://arxiv.org/abs/2410.21606v1).
 
 `exists_lift_path_hom`: a pointwise continuous path `(ψ_s)` of graded ⋆-homomorphisms
 `𝒮 → D'` lifts along a surjective graded ⋆-homomorphism `Q : D → D'`, with prescribed lift
@@ -29,6 +30,14 @@ evaluations at `0` as base point, lifts `r'_{i/N}` inductively to quasi-Cayley e
 `D[0,1]` with value `φ(κ - 1)` at `0`. (The vault instead lifts on the subintervals and
 restores unitarity by a polar decomposition.) The induction is `exists_quasiCayley_path_lift`,
 stated for any pointwise property of the lift that the lifting step maintains.
+
+## Relation to the source
+
+Datta's Proposition 3.4 asserts that `Hom(𝒮, A) → Hom(𝒮, B)` is a Serre fibration for a surjection
+`A → B`. Its proof passes to Cayley elements (Lemma 3.1 there), subdivides `[0,1]` and lifts
+inductively; this strategy is used here. Only the lifting of a single path with prescribed
+starting point is proved here, and the lifting step is different: it uses neither the
+Bartle–Graves selection theorem nor the retraction of the invertible elements onto the unitaries.
 
 Plain version only.
 -/

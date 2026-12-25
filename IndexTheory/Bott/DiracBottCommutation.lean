@@ -74,7 +74,7 @@ universe u
 namespace IndexTheory.Bott
 
 open HilbertModules KTheory KTheory.SpectralAlgebra HilbTensor
-open Analysis.Exterior (V stdVec appendVec)
+open Analysis.Exterior (V stdVec appendVec splitL splitR appendVec_split)
 
 /-! ### Separability of Hilbert-space tensor products -/
 
@@ -155,13 +155,13 @@ theorem alphaHatK_dbcAlphaInvK (F : C₀(Y, 𝒦[A](ExtH l ⊗ᴴ[A] (dcH' k H �
     alphaHatK k l A H Y (dbcAlphaInvK k l A H Y F) = F := by
   have h1 : (dcAssocL k l A H Y).toIsometry.embCompacts (dbcAlphaInvK k l A H Y F) =
       piFamInv (dcE' k l H) (C0.map (dcV k l A H).symm.toIsometry.embCompacts F) :=
-    evenUnitary_embCompacts_symm _ _
+    EvenUnitary.embCompacts_symm_embCompacts _ _
   have h2 : alphaHatK k l A H Y (dbcAlphaInvK k l A H Y F) =
       C0.map (dcV k l A H).toIsometry.embCompacts (piFam (dcE' k l H)
         ((dcAssocL k l A H Y).toIsometry.embCompacts (dbcAlphaInvK k l A H Y F))) := rfl
   refine h2.trans ((congrArg (C0.map (dcV k l A H).toIsometry.embCompacts)
     ((congrArg (piFam (dcE' k l H)) h1).trans (piFam_piFamInv _))).trans ?_)
-  exact ZeroAtInftyContinuousMap.ext fun y => evenUnitary_embCompacts_symm _ _
+  exact ZeroAtInftyContinuousMap.ext fun y => EvenUnitary.embCompacts_symm_embCompacts _ _
 
 set_option maxHeartbeats 400000 in
 -- unification through the `C₀(Y, A)`-module structures is slow
@@ -466,14 +466,17 @@ set_option maxHeartbeats 400000 in
 theorem dbcEvL_mulHom (y : Y) (k : ℕ) (h : C₀(Rk k, 𝓛[C₀(Y, A)](K ⊗ᴴ[C₀(Y, A)] C₀(Y, A)))) :
     dbcEvL K y k (mulHom h) = mulHom (C0.map (dbcEv K y) h) := by
   refine induction_elem (P := fun h : C₀(Rk k, 𝓛[C₀(Y, A)](K ⊗ᴴ[C₀(Y, A)] C₀(Y, A))) =>
-      dbcEvL K y k (mulHom h) = mulHom (C0.map (dbcEv K y) h))
-    (isClosed_eq ((gradedHom_continuous _).comp (gradedHom_continuous _))
-      ((gradedHom_continuous _).comp (gradedHom_continuous _)))
+      dbcEvL (A := A) K y k (mulHom h) = mulHom (C0.map (dbcEv (A := A) K y) h))
+    (isClosed_eq
+      ((dbcEvL K y k).comp
+        (mulHom (C := C₀(Y, A)) (F := K ⊗ᴴ[C₀(Y, A)] C₀(Y, A)) (k := k))).continuous
+      ((mulHom (C := A) (F := K ⊗ᴴ[A] A) (k := k)).comp
+        (C0.map (dbcEv (A := A) K y))).continuous)
     (by simp only [map_zero]) (fun a b ha hb => by simp only [map_add, ha, hb])
     (fun c a ha => by simp only [map_smul, ha]) (fun φ T _ => ?_) h
-  have e : C0.map (dbcEv K y) (elem φ T) = elem φ (dbcEv K y T) :=
-    ZeroAtInftyContinuousMap.ext fun x => map_smul (dbcEv K y) (φ x) T
-  change dbcEvL K y k (mulHom (elem φ T)) = mulHom (C0.map (dbcEv K y) (elem φ T))
+  have e : C0.map (dbcEv (A := A) K y) (elem φ T) = elem φ (dbcEv (A := A) K y T) :=
+    ZeroAtInftyContinuousMap.ext fun x => map_smul (dbcEv (A := A) K y) (φ x) T
+  beta_reduce
   rw [e, mulHom_elem, mulHom_elem, map_mul, dbcEvL_ampl, dbcEvL_idT]
 
 /-- Generic transport of the Dirac calculus: a graded ⋆-homomorphism fixing `X ⊗ 1` and carrying
@@ -534,19 +537,19 @@ lemma continuous_dbcOfHom0 (χ0 : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[A](L2FG A (Ext
           𝓛[A](ExtH 0 ⊗ᴴ[A] (dcH' n H ⊗ᴴ[A] A)))
         (mem_cliffCompactsGen_dim_zero.mpr
           ((pointUnitary A (dcH' n H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts K).2)) :=
-    (gradedHom_continuous (C0const (V 0) (cliffCompacts (dcH' n H) A 0).Carrier)).comp
+    (GradedHom.continuous (C0const (V 0) (cliffCompacts (dcH' n H) A 0).Carrier)).comp
       (GradedSubalgebra.continuous_iff.2 (show Continuous fun K : 𝒦[A](dcH' n H ⊗ᴴ[A] A) =>
         (((pointUnitary A (dcH' n H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts K :
           𝒦[A](ExtH 0 ⊗ᴴ[A] (dcH' n H ⊗ᴴ[A] A))) : 𝓛[A](ExtH 0 ⊗ᴴ[A] (dcH' n H ⊗ᴴ[A] A))) from
         continuous_subtypeVal.comp
-          (gradedHom_continuous (pointUnitary A (dcH' n H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts)))
+          (GradedHom.continuous (pointUnitary A (dcH' n H ⊗ᴴ[A] A)).symm.toIsometry.embCompacts)))
   exact hG.comp (show Continuous fun t : Ray => (dbcW A n H).toIsometry.embCompacts (χ0 f t) from
-    (gradedHom_continuous (dbcW A n H).toIsometry.embCompacts).comp (χ0 f).continuous)
+    (GradedHom.continuous (dbcW A n H).toIsometry.embCompacts).comp (χ0 f).continuous)
 
 lemma continuous_dbcBeta (χ0 : 𝒮 →⋆ᵍ (Ray →ᵇ 𝒦[A](L2FG A (ExtH n ⊗ᴴ[A] (H ⊗ᴴ[A] A)) n)))
     (f : 𝒮) : Continuous fun t : Ray =>
       dbcAlphaInv n n A H (V n) (dbcBeta χ0 t f) :=
-  (gradedHom_continuous _).comp
+  (GradedHom.continuous _).comp
     (continuous_cliffBottFamily (k := n) _ (continuous_dbcOfHom0 χ0) f)
 
 /-- The lift `χ_t = α̂⁻¹(β^n Φ_t)` with values in `K^G` (for `k = l = n`, `Y = ℝⁿ`). -/
@@ -588,43 +591,32 @@ theorem dbc_eq_extMapOp {m : ℕ} (g : V m ≃ₗᵢ[ℝ] V m)
   rw [Analysis.Exterior.basisVec_eq_wedge, aux, Analysis.Exterior.extMapOp_apply,
     Analysis.Exterior.extMap_wedge]
 
-/-- The two packagings `extSumUnitary`, `cliffBottSumUnitary` of `𝗃` agree. -/
-lemma dbc_extSum_eq {k l : ℕ} (z : ExtH k ⊗ᴴ[ℂ] ExtH l) :
-    extSumUnitary k l z = cliffBottSumUnitary k l z := by
-  refine InteriorTensor.eq_of_tmul (scalarHom ℂ (ExtH l)) (f := fun z => extSumUnitary k l z)
-    (g := fun z => cliffBottSumUnitary k l z) (EvenUnitary.continuous_coe _)
-    (EvenUnitary.continuous_coe _) (fun u v => EvenUnitary.map_add _ u v)
-    (fun u v => EvenUnitary.map_add _ u v) (fun a b => ?_) z
-  change extSumUnitary k l (HilbTensor.tmul ℂ a b) = cliffBottSumUnitary k l (HilbTensor.tmul ℂ a b)
-  rw [extSumUnitary_tmul, cliffBottSumUnitary_tmul']
-  rfl
-
 variable (n) in
 /-- `𝗃 σ 𝗃⁻¹` on `Λ_{2n}`, `σ` the Koszul-signed flip of `Λ_n ⊗ Λ_n`. -/
 def dbcFlipU : EvenUnitary ℂ (ExtH (n + n)) (ExtH (n + n)) :=
-  (cliffBottSumUnitary n n).symm.trans ((hilbFlip (ExtH n) (ExtH n)).trans (cliffBottSumUnitary n
+  (extSumUnitary n n).symm.trans ((hilbFlip (ExtH n) (ExtH n)).trans (extSumUnitary n
       n))
 
 /-- `𝗃 σ 𝗃⁻¹ (X(x, y)) (𝗃 σ 𝗃⁻¹)⁻¹ = X(y, x)` for `X = c₊`, `c₋` (given the corresponding
 `𝗃`-relations). -/
 lemma dbcFlipU_conj {X : ∀ m, V m → 𝓛[ℂ](ExtH m)}
-    (hX : ∀ x y : V n, (cliffBottSumUnitary n n).conj (tensorOne ℂ (ExtH n) (ExtH n) (X n x) +
+    (hX : ∀ x y : V n, (extSumUnitary n n).conj (tensorOne ℂ (ExtH n) (ExtH n) (X n x) +
       oneTensor ℂ (ExtH n) (ExtH n) (X n y)) = X (n + n) (appendVec x y)) (x y : V n) :
     (dbcFlipU n).conj (X (n + n) (appendVec x y)) = X (n + n) (appendVec y x) := by
   refine (EvenUnitary.conj_trans _ _ _).trans ((EvenUnitary.conj_trans _ _ _).trans ?_)
   rw [EvenUnitary.symm_conj_eq_of_conj_eq _ (hX x y), map_add, hilbFlip_conj_tensorOne,
     hilbFlip_conj_oneTensor]
-  exact (congrArg (cliffBottSumUnitary n n).conj (add_comm _ _)).trans (hX y x)
+  exact (congrArg (extSumUnitary n n).conj (add_comm _ _)).trans (hX y x)
 
 /-- Vault `exterior_algebra_of_a_sum` for the block exchange: `𝗃⁻¹ Λ(h) 𝗃` is the (Koszul-signed)
 flip of `Λ_n ⊗ Λ_n`. -/
 theorem dbc_extFlip {h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)}
     (hh : ∀ x y : V n, h (appendVec x y) = appendVec y x) (w : ExtH n ⊗ᴴ[ℂ] ExtH n) :
-    (extSumUnitary n n).symm (extUnitary h (cliffBottSumUnitary n n w)) =
+    (extSumUnitary n n).symm (extUnitary h (extSumUnitary n n w)) =
       hilbFlip (ExtH n) (ExtH n) w := by
   have hP := dbcFlipU_conj (n := n) (X := fun m v => ScalarHilb.toAdjointable _
-    (Analysis.Exterior.cPlus m v)) cliffBottSumUnitary_conj_cPlus
-  have hM := dbcFlipU_conj (n := n) (X := fun m v => cliffOp m v) cliffBottSumUnitary_conj_cliffOp
+    (Analysis.Exterior.cPlus m v)) extSumUnitary_conj_cPlus
+  have hM := dbcFlipU_conj (n := n) (X := fun m v => cliffOp m v) extSumUnitary_conj_cliffOp
   set L : Analysis.Exterior.Λ (n + n) →L[ℂ] Analysis.Exterior.Λ (n + n) :=
     ⟨(dbcFlipU n).toLinearMap, (dbcFlipU n).continuous_coe⟩ with hLdef
   have e2 : ∀ u : V (n + n), Analysis.Exterior.cPlus (n + n) u +
@@ -639,44 +631,44 @@ theorem dbc_extFlip {h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)}
   have hE : ∀ (v : V (n + n)) (z : Analysis.Exterior.Λ (n + n)),
       L (Analysis.Exterior.eps (n + n) v z) = Analysis.Exterior.eps (n + n) (h v) (L z) :=
     fun v z => by
-    have hv : v = appendVec (cliffBottSplitL v) (cliffBottSplitR v) :=
-      (appendVec_cliffBottSplit v).symm
-    have hP' := (EvenUnitary.conj_eq_iff _).1 (hP (cliffBottSplitL v) (cliffBottSplitR v)) z
-    have hM' := (EvenUnitary.conj_eq_iff _).1 (hM (cliffBottSplitL v) (cliffBottSplitR v)) z
+    have hv : v = appendVec (splitL v) (splitR v) :=
+      (appendVec_split v).symm
+    have hP' := (EvenUnitary.conj_eq_iff _).1 (hP (splitL v) (splitR v)) z
+    have hM' := (EvenUnitary.conj_eq_iff _).1 (hM (splitL v) (splitR v)) z
     rw [← hv, ← hh, ← hv] at hP' hM'
     rw [e, e, _root_.smul_apply, _root_.smul_apply,
       _root_.add_apply, _root_.add_apply, map_smul, map_add]
     exact congrArg ((2 : ℂ)⁻¹ • ·) (congrArg₂ (· + ·) hP' hM')
-  have hvac : cliffBottSumUnitary n n (HilbTensor.tmul ℂ
+  have hvac : extSumUnitary n n (HilbTensor.tmul ℂ
       (cliffBottExtEquiv n (Analysis.Exterior.basisVec ∅))
       (cliffBottExtEquiv n (Analysis.Exterior.basisVec ∅))) =
       cliffBottExtEquiv (n + n) (Analysis.Exterior.basisVec ∅) := by
-    rw [cliffBottSumUnitary_tmul, Analysis.Exterior.tmul_basisVec,
-      Analysis.Exterior.sumMap_single]
+    rw [extSumUnitary_tmul', LinearIsometryEquiv.symm_apply_apply,
+      Analysis.Exterior.tmul_basisVec, Analysis.Exterior.sumMap_single]
     congr 2
   have hev : gradingOp (A := ℂ) (cliffBottExtEquiv n (Analysis.Exterior.basisVec ∅)) =
       cliffBottExtEquiv n (Analysis.Exterior.basisVec ∅) := by
     rw [cliffBottGradingOp_eq, LinearIsometryEquiv.symm_apply_apply,
       Analysis.Exterior.grading_basisVec, Finset.card_empty, pow_zero, one_smul]
   have h0 : L (Analysis.Exterior.basisVec ∅) = Analysis.Exterior.basisVec ∅ := by
-    change cliffBottSumUnitary n n (hilbFlip (ExtH n) (ExtH n)
-      ((cliffBottSumUnitary n n).symm (cliffBottExtEquiv (n + n) (Analysis.Exterior.basisVec ∅)))) =
+    change extSumUnitary n n (hilbFlip (ExtH n) (ExtH n)
+      ((extSumUnitary n n).symm (cliffBottExtEquiv (n + n) (Analysis.Exterior.basisVec ∅)))) =
       cliffBottExtEquiv (n + n) (Analysis.Exterior.basisVec ∅)
     rw [← hvac, EvenUnitary.symm_apply_apply, hilbFlip_tmul_of_even hev]
   have hL := dbc_eq_extMapOp h L hE h0
-  have e1 : extUnitary h (cliffBottSumUnitary n n w) =
-      cliffBottSumUnitary n n (hilbFlip (ExtH n) (ExtH n) w) := by
-    refine (DFunLike.congr_fun hL (cliffBottSumUnitary n n w)).symm.trans ?_
-    change cliffBottSumUnitary n n (hilbFlip (ExtH n) (ExtH n)
-      ((cliffBottSumUnitary n n).symm (cliffBottSumUnitary n n w))) = _
+  have e1 : extUnitary h (extSumUnitary n n w) =
+      extSumUnitary n n (hilbFlip (ExtH n) (ExtH n) w) := by
+    refine (DFunLike.congr_fun hL (extSumUnitary n n w)).symm.trans ?_
+    change extSumUnitary n n (hilbFlip (ExtH n) (ExtH n)
+      ((extSumUnitary n n).symm (extSumUnitary n n w))) = _
     rw [EvenUnitary.symm_apply_apply]
-  rw [e1, ← dbc_extSum_eq, EvenUnitary.symm_apply_apply]
+  rw [e1, EvenUnitary.symm_apply_apply]
 
 /-- The Hilbert-space part of the transport: `dcShuffle` undoes `𝗃⁻¹ Λ(h) 𝗃`. -/
 theorem dbc_dcShuffle_tmul {h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)}
     (hh : ∀ x y : V n, h (appendVec x y) = appendVec y x) (ξ : L2H n) (μ ν : ExtH n) (η : H) :
     dcShuffle n n H (HilbTensor.tmul ℂ ξ (HilbTensor.tmul ℂ
-      (extUnitary h (cliffBottSumUnitary n n (HilbTensor.tmul ℂ μ ν))) η)) =
+      (extUnitary h (extSumUnitary n n (HilbTensor.tmul ℂ μ ν))) η)) =
       HilbTensor.tmul ℂ μ (HilbTensor.tmul ℂ ξ (HilbTensor.tmul ℂ ν η)) := by
   have e1 : HilbTensor.assoc ℂ (ExtH n) (ExtH n) H (HilbTensor.tmul ℂ
       (hilbFlip (ExtH n) (ExtH n) (HilbTensor.tmul ℂ μ ν)) η) =
@@ -698,7 +690,7 @@ def dbcOmega (h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)) :
 lemma dbcOmega_tmul (h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)) (μ ν : ExtH n) (η : H) (a : A) :
     dbcOmega A n H h (HilbTensor.tmul A μ (HilbTensor.tmul A ν (HilbTensor.tmul A η a))) =
       HilbTensor.tmul A (HilbTensor.tmul ℂ
-        (extUnitary h (cliffBottSumUnitary n n (HilbTensor.tmul ℂ μ ν))) η) a := by
+        (extUnitary h (extSumUnitary n n (HilbTensor.tmul ℂ μ ν))) η) a := by
   rw [dbcOmega, EvenUnitary.trans_apply, EvenUnitary.trans_apply, cliffBottSumTensor_tmul_tmul,
     extTensor_tmul, HilbTensor.assoc_symm_tmul_tmul]
 
@@ -810,9 +802,9 @@ theorem dbcU'_conj_mulHom (g : C₀(Rk n, 𝓛[A](ExtH n ⊗ᴴ[A] (H ⊗ᴴ[A] 
         (k := n) (C0.map (oneTensor A (ExtH n) (ExtH n ⊗ᴴ[A] (H ⊗ᴴ[A] A))) g)) =
       oneTensor A (ExtH n) (dcH' n H ⊗ᴴ[A] A) ((dbcW A n H).conj
         (mulHom (C := A) (F := ExtH n ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (k := n) g))) ?_ ?_ ?_ ?_ ?_ g
-  · exact isClosed_eq ((gradedHom_continuous _).comp ((gradedHom_continuous _).comp
-      (gradedHom_continuous _)))
-      ((gradedHom_continuous _).comp ((gradedHom_continuous _).comp (gradedHom_continuous _)))
+  · exact isClosed_eq ((GradedHom.continuous _).comp ((GradedHom.continuous _).comp
+      (GradedHom.continuous _)))
+      ((GradedHom.continuous _).comp ((GradedHom.continuous _).comp (GradedHom.continuous _)))
   · simp only [map_zero]
   · intro a b ha hb; simp only [map_add, ha, hb]
   · intro c a ha; simp only [map_smul, ha]
@@ -848,9 +840,9 @@ theorem dbcOmega_conj_oneTensor_cliffTensor {h : V (n + n) ≃ₗᵢ[ℝ] V (n +
         (cliffTensor A (H ⊗ᴴ[A] A) n v)) =
       tensorOne A (dcE n n H) A (tensorOne ℂ (ExtH (n + n)) H
         (cliffOp (n + n) (appendVec v 0))) := by
-  have h1 : (cliffBottSumUnitary n n).conj (oneTensor ℂ (ExtH n) (ExtH n) (cliffOp n v)) =
+  have h1 : (extSumUnitary n n).conj (oneTensor ℂ (ExtH n) (ExtH n) (cliffOp n v)) =
       cliffOp (n + n) (appendVec 0 v) := by
-    have := cliffBottSumUnitary_conj_cliffOp (k := n) (l := n) 0 v
+    have := extSumUnitary_conj_cliffOp (k := n) (l := n) 0 v
     rwa [cliffOp_zero, map_zero, zero_add] at this
   have h2 : (cliffBottSumTensor A (H ⊗ᴴ[A] A) n n).conj (oneTensor A (ExtH n)
       (ExtH n ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (cliffTensor A (H ⊗ᴴ[A] A) n v)) =
@@ -990,7 +982,7 @@ theorem dbcKfun_apply {h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)}
     (piFam_coeffForm_apply (famDatum (k := n) (l := n)
       (cliffFamilyRho h (cliffBottFamily n Θ))) f x y)
   have e3 := dbcEv_compacts (K := dcE n n H) y (piFamInv (dcE n n H) (C0.map (coeffVal n n A H)
-    (C0curry ((famDatum (k := n) (l := n) (cliffFamilyRho h (cliffBottFamily n Θ))) f) x)))
+    (C0.curry ((famDatum (k := n) (l := n) (cliffFamilyRho h (cliffBottFamily n Θ))) f) x)))
   exact (congrArg (dbcOmega A n H h).symm.conj ((e3.trans e2).trans
     (dbc_coeffVal_famDatum hh Θ f x y))).trans (EvenUnitary.conj_symm_conj _ _)
 
@@ -1090,7 +1082,7 @@ theorem dbc_alphaHatK_apply {h : V (n + n) ≃ₗᵢ[ℝ] V (n + n)}
       (ampU n (dbcOmega A n H h)).conj (U.conj (dbcEvL (A := A) (dcE n n H) y n
         (X : 𝓛[C₀(V n, A)](L2F C₀(V n, A) (dcF n n A H (V n)) n)))))
       (dbc_ampU_symm (dbcOmega A n H h)).symm).trans
-      (evenUnitary_conj_symm_conj _ _))).trans ?_
+      (EvenUnitary.conj_conj_symm _ _))).trans ?_
   exact EvenUnitary.conj_trans _ _ _
 
 /-- **The slice formula** (vault "The two families"): for `X = f(D_t) M_{Ψ^♮(c)_t}`,
@@ -1156,7 +1148,7 @@ theorem dbc_li0Unitary_apply {F : Type u} [NormedAddCommGroup F] [NormedSpace �
     (fun μ x => ?_) w
   change li0Unitary A F n (HilbTensor.tmul A μ x) = HilbTensor.tmul A μ x
   rw [li0Unitary, EvenUnitary.trans_apply, moduleUnitary_tmul, dbc_pointUnitary_symm,
-    cliffBottSumTensor_tmul_tmul, cliffBottSumUnitary_tmul']
+    cliffBottSumTensor_tmul_tmul, extSumUnitary_tmul']
   congr 1
   exact congrArg (cliffBottExtEquiv (n + 0)) (dbc_sumMap_zero _)
 
@@ -1175,7 +1167,7 @@ theorem dbc_incl_dbcBeta
       (cliffBottFiber (cliffFamilyOfHom0 (dcH' n H) A (dbcPhi χ0 t)) 0) =
       (𝒦[A](dcH' n H ⊗ᴴ[A] A)).incl.comp (dbcPhi χ0 t) :=
     GradedHom.ext fun g => (congrArg (pointUnitary A (dcH' n H ⊗ᴴ[A] A)).conj
-      (EvenUnitary.embCompacts_toIsometry _ _)).trans (evenUnitary_conj_symm_conj _ _)
+      (EvenUnitary.embCompacts_toIsometry _ _)).trans (EvenUnitary.conj_conj_symm _ _)
   have e1 := li0Unitary_conj_cliffBottSumHom (F := dcH' n H ⊗ᴴ[A] A) n y
     (cliffBottFiber (cliffFamilyOfHom0 (dcH' n H) A (dbcPhi χ0 t)) 0) f
   have e2 := ((dbc_li0Unitary_conj (F := dcH' n H ⊗ᴴ[A] A) _).symm.trans
@@ -1186,7 +1178,7 @@ theorem dbc_incl_dbcBeta
     (cliffFamilyOfHom0 (dcH' n H) A (dbcPhi χ0 t)) f y).trans
     (congrArg₂ (fun (x : V n) (z : V 0) => cliffBottValueAt n
       (cliffFamilyOfHom0 (dcH' n H) A (dbcPhi χ0 t)) x z f)
-      (cliffBottSplitL_zero (k := n) y) (cliffBott_V_zero_eq _ 0))
+      (splitL_zero (k := n) y) (cliffBott_V_zero_eq _ 0))
 
 end BetaFormula
 

@@ -43,7 +43,7 @@ universe u
 namespace IndexTheory.Bott
 
 open HilbertModules KTheory KTheory.SpectralAlgebra
-open Analysis.Exterior (V stdVec)
+open Analysis.Exterior (V stdVec splitL splitR)
 
 variable {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]
 
@@ -86,15 +86,6 @@ theorem li0Unitary_conj_cliffBottSumHom (k : ℕ) (x : V k)
   rw [li0Unitary, EvenUnitary.conj_trans]
   exact congrArg (cliffBottSumTensor A F k 0).conj h
 
-/-- The Dirac class only depends on the Clifford system and the family (not on the proofs). -/
-theorem li0_diracClass_congr {k : ℕ} {δ δ' : CliffordSystem k A F}
-    {Ψ Ψ' : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[A](F))} (hδ : δ = δ') (hΨ : Ψ = Ψ')
-    (hc : ∀ f x, Ψ f x ∈ δ.commutant) (hK : ∀ f x, Ψ f x ∈ 𝒦[A](F))
-    (hc' : ∀ f x, Ψ' f x ∈ δ'.commutant) (hK' : ∀ f x, Ψ' f x ∈ 𝒦[A](F)) :
-    δ.diracClass Ψ hc hK = δ'.diracClass Ψ' hc' hK' := by
-  subst hδ hΨ
-  rfl
-
 end Generic
 
 section Family
@@ -127,9 +118,34 @@ theorem li0_conj_bottFamily (k : ℕ) (Θ : CliffFamily H A 0) (f : 𝒮) (x : V
         (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k (cliffFamilyHom0 H A Θ) f x) =
       cliffNatForm (cliffBottFamily k Θ) f x := by
   rw [li0_bottFamily_apply, li0Unitary_conj_cliffBottSumHom]
-  change _ = cliffBottValueAt k Θ (cliffBottSplitL x) (cliffBottSplitR x) f
-  rw [cliffBottSplitL_zero, cliffBott_V_zero_eq (cliffBottSplitR x) 0]
+  change _ = cliffBottValueAt k Θ (splitL x) (splitR x) f
+  rw [splitL_zero, cliffBott_V_zero_eq (splitR x) 0]
   rfl
+
+/-- `Ad(U) ∘ β^k(θ)` is the natural form of `β^k Θ`, for `θ = Θ(0)` and `U = li0Unitary`. -/
+theorem li0_map_bottFamily (k : ℕ) (Θ : CliffFamily H A 0) :
+    (C0.map (li0Unitary A (H ⊗ᴴ[A] A) k).conj).comp
+        (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k (cliffFamilyHom0 H A Θ)) =
+      cliffNatForm (cliffBottFamily k Θ) :=
+  GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun x => li0_conj_bottFamily k Θ f x
+
+/-- The conjugated Bott family commutes (graded) with the conjugated Clifford system. -/
+theorem li0_bottFamily_mem_commutant (k : ℕ) (θ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) (f : 𝒮) (x : V k) :
+    (C0.map (li0Unitary A (H ⊗ᴴ[A] A) k).conj).comp
+        (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) f x ∈
+      ((cliffSystemOf k A (H ⊗ᴴ[A] A)).map (li0Unitary A (H ⊗ᴴ[A] A) k).conj
+        (EvenUnitary.conj_one' _)).commutant :=
+  (cliffSystemOf k A (H ⊗ᴴ[A] A)).map_mem_commutant (li0Unitary A (H ⊗ᴴ[A] A) k).conj _
+    (bottFamily_mem_commutant (F' := GHilb.of (H ⊗ᴴ[A] A)) θ f x)
+
+/-- The conjugated Bott family has compact values. -/
+theorem li0_bottFamily_mem_compacts (k : ℕ) (θ : 𝒮 →⋆ᵍ 𝒦[A](H ⊗ᴴ[A] A)) (f : 𝒮) (x : V k) :
+    (C0.map (li0Unitary A (H ⊗ᴴ[A] A) k).conj).comp
+        (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) f x ∈
+      𝒦[A](ExtH (k + 0) ⊗ᴴ[A] (H ⊗ᴴ[A] A)) := by
+  have h := ((li0Unitary A (H ⊗ᴴ[A] A) k).toIsometry.embCompacts
+    ⟨_, bottFamily_mem_compacts (F' := GHilb.of (H ⊗ᴴ[A] A)) θ f x⟩).2
+  rwa [EvenUnitary.embCompacts_toIsometry] at h
 
 /-- **Left-inverse identity for `l = 0`** (vault `bott_dirac_left_inverse`, `l = 0`): for a
 `0`-family `Θ` on `H`, `∂_δ(β^k Θ) = [Θ]_0` in `K(A)`. -/
@@ -137,24 +153,15 @@ theorem cliffDiracClass_cliffBottFamily (k : ℕ) (Θ : CliffFamily H A 0) :
     cliffDiracClass (cliffBottFamily k Θ) = cliffFamilyClass0 Θ := by
   let U := li0Unitary A (H ⊗ᴴ[A] A) k
   let θ := cliffFamilyHom0 H A Θ
-  have hΨ : (C0.map U.conj).comp (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) =
-      cliffNatForm (cliffBottFamily k Θ) :=
-    GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun x => li0_conj_bottFamily k Θ f x
-  have hc' : ∀ f x, (C0.map U.conj).comp (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) f x ∈
-      ((cliffSystemOf k A (H ⊗ᴴ[A] A)).map U.conj (EvenUnitary.conj_one' _)).commutant :=
-    fun f x => (cliffSystemOf k A (H ⊗ᴴ[A] A)).map_mem_commutant U.conj _
-      (bottFamily_mem_commutant (F' := GHilb.of (H ⊗ᴴ[A] A)) θ f x)
-  have hK' : ∀ f x, (C0.map U.conj).comp (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ) f x ∈
-      𝒦[A](ExtH (k + 0) ⊗ᴴ[A] (H ⊗ᴴ[A] A)) := fun f x => by
-    have h := (U.toIsometry.embCompacts
-      ⟨_, bottFamily_mem_compacts (F' := GHilb.of (H ⊗ᴴ[A] A)) θ f x⟩).2
-    rwa [EvenUnitary.embCompacts_toIsometry] at h
+  have hc' := li0_bottFamily_mem_commutant k θ
+  have hK' := li0_bottFamily_mem_compacts k θ
   have e1 := diracClass_conj (cliffSystemOf k A (H ⊗ᴴ[A] A)) U
     (bottFamily (F' := GHilb.of (H ⊗ᴴ[A] A)) k θ)
     (bottFamily_mem_commutant (F' := GHilb.of (H ⊗ᴴ[A] A)) θ)
     (bottFamily_mem_compacts (F' := GHilb.of (H ⊗ᴴ[A] A)) θ) hc' hK'
   have e2 := diracClass_bottFamily (k := k) (F' := GHilb.of (H ⊗ᴴ[A] A)) θ
-  exact (li0_diracClass_congr (li0_map_cliffSystemOf k).symm hΨ.symm _ _ hc' hK').trans
+  exact (CliffordSystem.diracClass_congr₂ (li0_map_cliffSystemOf k).symm
+    (li0_map_bottFamily k Θ).symm _ _ hc' hK').trans
     (e1.trans e2)
 
 end Family

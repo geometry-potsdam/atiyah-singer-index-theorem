@@ -122,6 +122,15 @@ lemma comp_kernelLift (h : ShortExact ι π) : ι.comp h.kernelLift = Kernel.inc
 
 end ShortExact
 
+/-- The operator homomorphism of the pushforward of a cycle along `0` is zero, because
+`E ⊗_0 B = 0`. -/
+lemma Cycle.pushforward_zero_φ (x : Cycle A) : (x.pushforward (0 : A →⋆ᵍ B)).φ = 0 := by
+  have hsub : ∀ u : (x.pushforward (0 : A →⋆ᵍ B)).E, u = 0 :=
+    InteriorTensor.eq_zero_of_apply_eq_zero _ (fun a => by
+      change leftMulHom ((0 : A →⋆ᵍ B) a) = 0
+      rw [GradedHom.zero_apply, map_zero])
+  exact GradedHom.ext fun f => Subtype.ext (Adjointable.ext fun e => (hsub _).trans (hsub _).symm)
+
 namespace K
 
 /-- Vault `k_theory_of_contractible_algebras`, item 1: the zero homomorphism induces the zero
@@ -129,14 +138,8 @@ map `K(A) → K(B)`: the module `E ⊗_0 B` is zero, so `0_*[E, φ] = [E ⊗_0 B
 @[simp] theorem map_zero : map (0 : A →⋆ᵍ B) = 0 := by
   refine AddMonoidHom.ext fun a => ?_
   induction a using K.ind with | h x => ?_
-  have hsub : ∀ u : (x.pushforward (0 : A →⋆ᵍ B)).E, u = 0 :=
-    InteriorTensor.eq_zero_of_apply_eq_zero _ (fun a => by
-      change leftMulHom ((0 : A →⋆ᵍ B) a) = 0
-      rw [GradedHom.zero_apply, _root_.map_zero])
-  have hφ : (x.pushforward (0 : A →⋆ᵍ B)).φ = 0 :=
-    GradedHom.ext fun f => Subtype.ext (Adjointable.ext fun e => (hsub _).trans (hsub _).symm)
   have hx : x.pushforward (0 : A →⋆ᵍ B) = Cycle.zeroOn (x.pushforward (0 : A →⋆ᵍ B)).E :=
-    congrArg (Cycle.mk (x.pushforward (0 : A →⋆ᵍ B)).E) hφ
+    congrArg (Cycle.mk (x.pushforward (0 : A →⋆ᵍ B)).E) x.pushforward_zero_φ
   rw [map_mk, hx, mk_zeroOn]
   rfl
 

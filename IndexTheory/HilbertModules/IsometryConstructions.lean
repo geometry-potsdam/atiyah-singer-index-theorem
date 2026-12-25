@@ -46,8 +46,6 @@ variable {E F R : Type*}
 
 namespace EvenIsometry
 
-@[ext] lemma ext {j k : EvenIsometry A E F} (h : ∀ e, j e = k e) : j = k := DFunLike.ext _ _ h
-
 /-! ### The summands of a direct sum -/
 
 variable (A E F) in
@@ -228,6 +226,23 @@ def factorUnitary (j : EvenIsometry A E R) (j' : EvenIsometry A F R)
   apply_factor j j' h.le e
 
 end EvenIsometry
+
+/-- `(φ ⊕ φ')(f) = ι₁_*(φ(f)) + ι₂_*(φ'(f))` for the summand inclusions `ι₁, ι₂`. -/
+theorem directSum_eq_add {C : Type*} [NonUnitalCStarAlgebra C] [Grading C]
+    (φ : C →⋆ᵍ 𝒦[A](E)) (φ' : C →⋆ᵍ 𝒦[A](F)) (f : C) :
+    φ.directSum φ' f = (EvenIsometry.inl A E F).embCompacts (φ f) +
+      (EvenIsometry.inr A E F).embCompacts (φ' f) := by
+  refine Subtype.ext ?_
+  change (φ f : 𝓛[A](E)).blockDiag (φ' f : 𝓛[A](F)) =
+    ((EvenIsometry.inl A E F).embCompacts (φ f) : 𝓛[A](E ⊕[A] F)) +
+      ((EvenIsometry.inr A E F).embCompacts (φ' f) : 𝓛[A](E ⊕[A] F))
+  rw [EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inl (φ f : 𝓛[A](E))),
+    EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inr (φ' f : 𝓛[A](F)))]
+  ext x
+  · change (φ f : 𝓛[A](E)) x.1 = (φ f : 𝓛[A](E)) x.1 + 0
+    rw [add_zero]
+  · change (φ' f : 𝓛[A](F)) x.2 = 0 + (φ' f : 𝓛[A](F)) x.2
+    rw [zero_add]
 
 /-! ### Closed graded submodules -/
 

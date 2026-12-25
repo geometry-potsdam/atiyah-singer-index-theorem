@@ -46,7 +46,7 @@ section Coord
 
 /-- `ε_A⁻¹ : 𝒞_0 ⊗̂ A → A`, as a Real homomorphism. -/
 def rbpPointInv : cliffCoeffAlg A 0 →⋆ᵍʳ A :=
-  ⟨bpPointInv A, isReal_gradedHomInverse _ (isReal_cliffPointHom A)⟩
+  ⟨bpPointInv A, isReal_gradedHomInv _ (isReal_cliffPointHom A)⟩
 
 /-- The Real coordinate Bott map: `β^n_{0,A}` for `n ≥ 1`, `(ε_A)_*` for `n = 0`. -/
 def rbpBottCoord : (n : ℕ) → KR A →+ KR (cliffCoeffAlg A n)

@@ -104,6 +104,13 @@ lemma bijective (U : EvenUnitary A E F) : Function.Bijective U := ⟨U.injective
 @[simp] lemma map_smul (U : EvenUnitary A E F) (c : ℂ) (e : E) : U (c • e) = c • U e :=
   U.toLinearMap.map_smul c e
 
+/-- Even unitaries are complex-linear, so Mathlib's `map_add`, `map_sum`, … apply. -/
+instance : LinearMapClass (EvenUnitary A E F) ℂ E F where
+  map_add U := U.map_add
+  map_smulₛₗ U := U.map_smul
+
+@[ext] lemma ext {U V : EvenUnitary A E F} (h : ∀ e, U e = V e) : U = V := DFunLike.ext _ _ h
+
 @[simp] lemma map_zero (U : EvenUnitary A E F) : U 0 = 0 := U.toLinearMap.map_zero
 
 variable (A E) in

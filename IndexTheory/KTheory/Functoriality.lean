@@ -194,6 +194,19 @@ lemma map_comp_apply (χ : B →⋆ᵍ C) (ψ : A →⋆ᵍ B) (a : K A) :
     induction a using K.ind with | h x => ?_
     exact mk_eq_mk.2 (.of_iso (Cycle.pushforward_id_iso x))
 
+/-- The isomorphism `K A ≃+ K B` induced by a graded ⋆-isomorphism `A ≅ B`. -/
+def congr (e : GradedIso A B) : K A ≃+ K B where
+  toFun := map e.hom
+  invFun := map e.inv
+  left_inv a := by rw [← map_comp_apply, e.inv_comp_hom, map_id]; rfl
+  right_inv b := by rw [← map_comp_apply, e.hom_comp_inv, map_id]; rfl
+  map_add' := _root_.map_add _
+
+@[simp] lemma congr_apply (e : GradedIso A B) (a : K A) : congr e a = map e.hom a := rfl
+
+@[simp] lemma congr_symm_apply (e : GradedIso A B) (b : K B) :
+    (congr e).symm b = map e.inv b := rfl
+
 /-- Vault `functoriality_and_homotopy_invariance`, part 3: homotopic graded ⋆-homomorphisms induce
 the same map. For a homotopy `(ψ_s)` with `Ψ : A → B[0,1]`, `Ψ_*(E, φ)` is a concordance from
 `(ψ₀)_*(E, φ)` to `(ψ₁)_*(E, φ)` up to the endpoint isomorphisms

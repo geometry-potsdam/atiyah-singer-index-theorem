@@ -346,12 +346,6 @@ lemma posSystemOf_δ (j : Fin k) :
     (posSystemOf k C F').δ j = tensorOne C (ExtH k) F'
       (ScalarHilb.toAdjointable _ (Analysis.OscFactor.cSym k (stdVec j))) := rfl
 
-/-- Clifford systems are determined by their operators. -/
-theorem CliffordSystem.ext_δ {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Cᵐᵒᵖ F]
-    [CStarModule Cᵐᵒᵖ F] [CompleteSpace F] [GradedHilbertModule C F]
-    {δ δ' : CliffordSystem k C F} (h : δ.δ = δ'.δ) : δ = δ' := by
-  cases δ; cases δ'; cases h; rfl
-
 /-- For `F' = A`, `cliffSystemOf` is the Clifford system of the Dirac morphism. -/
 theorem cliffSystemOf_eq (n : ℕ) (A : Type u) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [Grading A] : cliffSystemOf n A A = diracCliffSystem n A :=

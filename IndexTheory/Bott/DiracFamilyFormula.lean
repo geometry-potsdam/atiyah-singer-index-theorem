@@ -56,7 +56,8 @@ version only. This completes Milestone 1.
 
 ## Deviations
 
-* `cliffDiracClass_eq_alphaHat` does not need `H` separable (only the amplification `d_H` does).
+* `cliffDiracClass_eq_alphaHat` does not need `H` separable (only the formula `diracKMap_mk` for the
+  induced K-map does).
 * The vault's `[α̂(χ_t)]_0` "for any lift" is formalized for every lift with values in `K^G`
   and every `t ∈ [1, ∞)` (project convention for lifts).
 * The vault identifies the carriers via `α̂` "followed by the scalar identification `Λ_0 = ℂ`";
@@ -293,7 +294,7 @@ section Fibre
 variable {Y : Type*} [TopologicalSpace Y] [T2Space Y] [LocallyCompactSpace Y]
   {D : Type u} [NonUnitalCStarAlgebra D] [PartialOrder D] [StarOrderedRing D] [Grading D]
   {K : Type} [NormedAddCommGroup K] [NormedSpace ℂ K] [SMul ℂᵐᵒᵖ K] [CStarModule ℂᵐᵒᵖ K]
-  [CompleteSpace K] [GradedHilbertModule ℂ K] [TopologicalSpace.SeparableSpace K]
+  [CompleteSpace K] [GradedHilbertModule ℂ K]
 
 /-- `Y_K ((k ⊗ 1)(1 ⊗̂ L_a) z)(y) = (k ⊗ 1)(1 ⊗̂ L_{a(y)}) (Y_K z)(y)`. -/
 theorem dff_stdUnitary_tensorOne_oneTensor (X : 𝓛[ℂ](K)) (a : C₀(Y, D)) (y : Y)
@@ -307,9 +308,9 @@ theorem dff_stdUnitary_tensorOne_oneTensor (X : 𝓛[ℂ](K)) (a : C₀(Y, D)) (
         oneTensor C₀(Y, D) K C₀(Y, D) (leftMul a)) z) y)
     (g := fun z => (tensorOne D K D X * oneTensor D K D (leftMul (a y)))
       (C0.stdUnitary (Y := Y) (A := D) K z y))
-    ((continuous_C0_apply y).comp ((EvenUnitary.continuous_coe _).comp
+    ((C0.continuous_eval_const y).comp ((EvenUnitary.continuous_coe _).comp
       (Adjointable.continuous _)))
-    ((Adjointable.continuous _).comp ((continuous_C0_apply y).comp
+    ((Adjointable.continuous _).comp ((C0.continuous_eval_const y).comp
       (EvenUnitary.continuous_coe _)))
     (fun u v => by simp only [Adjointable.map_add, EvenUnitary.map_add, _root_.add_apply])
     (fun u v => by simp only [Adjointable.map_add, EvenUnitary.map_add, _root_.add_apply])
@@ -368,8 +369,8 @@ end Fibre
 
 section BridgeJ
 
-variable {H : GHilb ℂ} [TopologicalSpace.SeparableSpace H] {A : Type u}
-  [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A] {n : ℕ}
+variable {H : GHilb ℂ} {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
+  [StarOrderedRing A] [Grading A] {n : ℕ}
 
 /-- `κ_H(J(k ⊗̂ d)) = 𝗌 ((k ⊗ 1)(1 ⊗̂ ι(d))) 𝗌⁻¹ = (1 ⊗̂ (k ⊗ 1)) τ(ι(d))`. -/
 theorem dff_cliffKappa_ampJ (k : 𝒦[ℂ](H)) (d : (cliffCoeff A n).Carrier) :
@@ -467,8 +468,7 @@ section Generic
 
 variable {C B : Type u} [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
   [Grading C] [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
-  {F : GHilb B} (H : GHilb ℂ) [TopologicalSpace.SeparableSpace H]
-  {E : Type*} [NonUnitalCStarAlgebra E] [Grading E]
+  {F : GHilb B} (H : GHilb ℂ) {E : Type*} [NonUnitalCStarAlgebra E] [Grading E]
 
 /-- Generic comparison of the unified formula with a graded sum. -/
 theorem dff_suspCycleHom_eq (d : SuspAsymptoticHom C 𝒦[B](F))
@@ -494,8 +494,8 @@ end Generic
 
 section Key
 
-variable {H : GHilb ℂ} [TopologicalSpace.SeparableSpace H] {A : Type u}
-  [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A] {n : ℕ}
+variable {H : GHilb ℂ} {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
+  [StarOrderedRing A] [Grading A] {n : ℕ}
 
 variable (H A n) in
 /-- `ψ = ι ∘ Θ_H : 𝒦_C(H ⊗ C) → C₀(ℝⁿ, 𝓛_A(Λ_n ⊗ (H ⊗ A)))`, `C = 𝒞_n ⊗̂ A`. -/
@@ -617,7 +617,7 @@ theorem dff_map_suspCycleHom
 /-- **Vault `dirac_asymptotic_morphism`** (family formula, first form): for every `n`-family `Ψ`
 on a separable graded Hilbert space `H`, `(d_{n,A})_*[Ψ]_n` is the Dirac class `∂_δ(Ψ)` of `Ψ`
 for the Clifford system `δ_j = (i ĉ(e_j)) ⊗ 1` on `Λ_n ⊗ (H ⊗ A)`. -/
-theorem diracKMap_cliffFamilyClass (Ψ : CliffFamily H A n) :
+theorem diracKMap_cliffFamilyClass [TopologicalSpace.SeparableSpace H] (Ψ : CliffFamily H A n) :
     diracKMap n A (cliffFamilyClass Ψ) = cliffDiracClass Ψ := by
   have hΨ : (dffPsi H A n).comp (cliffFamilyCycleHom H A n Ψ) = cliffNatForm Ψ :=
     GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun x =>
@@ -650,17 +650,6 @@ end Key
 
 /-! ### The family formula with `α̂` (`l = 0`) -/
 
-/-- The Dirac class depends only on the Clifford system and on `Ψ`. -/
-lemma dff_diracClass_congr {k : ℕ} {C : Type u} [NonUnitalCStarAlgebra C] [PartialOrder C]
-    [StarOrderedRing C] [Grading C] {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [SMul Cᵐᵒᵖ F] [CStarModule Cᵐᵒᵖ F] [CompleteSpace F] [GradedHilbertModule C F]
-    {δ₁ δ₂ : CliffordSystem k C F} (hδ : δ₁ = δ₂) {Ψ₁ Ψ₂ : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))}
-    (hΨ : Ψ₁ = Ψ₂) (hc₁ : ∀ f x, Ψ₁ f x ∈ δ₁.commutant) (hK₁ : ∀ f x, Ψ₁ f x ∈ 𝒦[C](F))
-    (hc₂ : ∀ f x, Ψ₂ f x ∈ δ₂.commutant) (hK₂ : ∀ f x, Ψ₂ f x ∈ 𝒦[C](F)) :
-    δ₁.diracClass Ψ₁ hc₁ hK₁ = δ₂.diracClass Ψ₂ hc₂ hK₂ := by
-  subst hδ hΨ
-  rfl
-
 section EvalGeneric
 
 variable {Y : Type} [TopologicalSpace Y] [T2Space Y] [LocallyCompactSpace Y]
@@ -685,7 +674,7 @@ lemma dff_stdEvalUnitary_conj_piFamInv (y₀ : Y) (g : C₀(Y, 𝒦[D](K ⊗ᴴ[
       (piFamInv K g : 𝓛[C₀(Y, D)](K ⊗ᴴ[C₀(Y, D)] C₀(Y, D)))) = (g y₀ : 𝓛[D](K ⊗ᴴ[D] D)) :=
   (EvenUnitary.conj_eq_iff _).2 fun u => C0.stdEvalUnitary_tensorOne_of_conj K y₀
     ((congrArg (C0.stdUnitary (Y := Y) (A := D) K).conj
-      (EvenUnitary.embCompacts_toIsometry _ _)).trans (evenUnitary_conj_symm_conj _ _)) u
+      (EvenUnitary.embCompacts_toIsometry _ _)).trans (EvenUnitary.conj_conj_symm _ _)) u
 
 end EvalGeneric
 
@@ -732,12 +721,12 @@ theorem dff_coeff_coeffForm (Ψ : CliffFamily H A n) :
     change (dcAssoc n 0 A H).conj ((C0.stdEvalUnitary A (dcE n 0 H) (0 : V 0)).conj
       (InteriorTensor.tensorOne (leftMulHom.comp (C0.ev A (0 : V 0)))
         (piFamInv (dcE n 0 H) (C0.map (coeffVal n 0 A H)
-          (C0curry (famDatum (k := n) (l := 0) Ψ f) x)) :
+          (C0.curry (famDatum (k := n) (l := 0) Ψ f) x)) :
           𝓛[C₀(V 0, A)](dcF n 0 A H (V 0))))) = _
     rw [dff_stdEvalUnitary_conj_piFamInv]
     change (dcAssoc n 0 A H).conj (coeffVal n 0 A H (Ψ f (appendVec x (0 : V 0))) :
       𝓛[A](dcE n 0 H ⊗ᴴ[A] A)) = _
-    rw [coe_coeffVal, evenUnitary_conj_symm_conj]
+    rw [coe_coeffVal, EvenUnitary.conj_conj_symm]
     exact congrArg (fun v : V n => (cliffCompacts H A n).incl (Ψ f v))
       (dff_appendVec_zero x (0 : V 0))
 
@@ -756,7 +745,8 @@ theorem dff_cliffDiracClass_eq_map (Ψ : CliffFamily H A n) :
   have e1 := diracClass_coeff (C0.ev A (0 : V 0)) (diracSystem n 0 A H (V 0)) _ hc hK hc' hK'
   have e2 := diracClass_conj ((diracSystem n 0 A H (V 0)).coeff (C0.ev A (0 : V 0)))
     (dffEvU A H n) _ hc' hK' hc'' hK''
-  exact (dff_diracClass_congr dff_coeff_map_diracSystem.symm (dff_coeff_coeffForm Ψ).symm
+  exact (CliffordSystem.diracClass_congr₂ dff_coeff_map_diracSystem.symm
+    (dff_coeff_coeffForm Ψ).symm
     _ _ hc'' hK'').trans (e2.trans e1)
 
 variable (H A n) in

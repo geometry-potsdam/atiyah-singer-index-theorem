@@ -977,6 +977,47 @@ def appendVec (x : V k) (y : V l) : V (k + l) := WithLp.toLp 2 (Fin.append x.ofL
 @[simp] lemma appendVec_natAdd (x : V k) (y : V l) (b : Fin l) :
     appendVec x y (Fin.natAdd k b) = y b := Fin.append_right _ _ _
 
+/-- The first `k` coordinates `x` of `(x, y) ∈ ℝ^{k+l}`. -/
+def splitL (z : V (k + l)) : V k := WithLp.toLp 2 fun i => z (Fin.castAdd l i)
+
+/-- The last `l` coordinates `y` of `(x, y) ∈ ℝ^{k+l}`. -/
+def splitR (z : V (k + l)) : V l := WithLp.toLp 2 fun j => z (Fin.natAdd k j)
+
+@[simp] lemma splitL_appendVec (x : V k) (y : V l) : splitL (appendVec x y) = x := by
+  ext i; simp [splitL]
+
+@[simp] lemma splitR_appendVec (x : V k) (y : V l) : splitR (appendVec x y) = y := by
+  ext i; simp [splitR]
+
+@[simp] lemma appendVec_split (z : V (k + l)) : appendVec (splitL z) (splitR z) = z := by
+  ext i
+  refine Fin.addCases (fun a => ?_) (fun b => ?_) i
+  · simp [splitL]
+  · simp [splitR]
+
+variable (k l) in
+/-- `ℝ^{k+l} ≅ ℝᵏ × ℝˡ`, `z ↦ (x, y)`, with inverse `(x, y) ↦ appendVec x y`. -/
+def splitEquiv : V (k + l) ≃L[ℝ] V k × V l :=
+  LinearEquiv.toContinuousLinearEquiv
+    { toFun := fun z => (splitL z, splitR z)
+      invFun := fun p => appendVec p.1 p.2
+      map_add' := fun z w => Prod.ext (by ext i; simp [splitL]) (by ext i; simp [splitR])
+      map_smul' := fun c z => Prod.ext (by ext i; simp [splitL]) (by ext i; simp [splitR])
+      left_inv := appendVec_split
+      right_inv := fun p => Prod.ext (splitL_appendVec _ _) (splitR_appendVec _ _) }
+
+@[simp] lemma splitEquiv_apply (z : V (k + l)) : splitEquiv k l z = (splitL z, splitR z) := rfl
+
+lemma splitEquiv_appendVec (x : V k) (y : V l) : splitEquiv k l (appendVec x y) = (x, y) := by
+  simp
+
+variable (k l) in
+/-- The homeomorphism `ℝᵏ × ℝˡ ≅ ℝ^{k+l}`, `(x, y) ↦ appendVec x y`. -/
+def appendHomeomorph : V k × V l ≃ₜ V (k + l) := (splitEquiv k l).symm.toHomeomorph
+
+@[simp] lemma appendHomeomorph_apply (p : V k × V l) :
+    appendHomeomorph k l p = appendVec p.1 p.2 := rfl
+
 /-- The slice `z(·, J) ∈ Λ_k` of `z ∈ Λ_k ⊗ Λ_l`. -/
 def sliceLeft (J : Finset (Fin l)) : ΛTensor k l →L[ℂ] Λ k :=
   LinearMap.toContinuousLinearMap

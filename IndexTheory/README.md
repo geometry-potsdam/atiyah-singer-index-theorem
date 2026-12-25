@@ -4,7 +4,7 @@ The Lean 4 library `IndexTheory` is **Rudolf Zeidler's** formalisation of spectr
 Bott periodicity and the analytic ingredients of Higson's proof of the index theorem. It was
 developed in his IndexTheory project, alongside his *Higson index theory vault*, and is
 incorporated here with his permission as the starting point of the formalisation of this
-repository. All of the mathematics and the Lean code in this directory are his work.
+repository.
 
 ## Provenance
 
@@ -42,6 +42,49 @@ No statement, definition or proof was changed otherwise; no `sorry`, `admit` or 
 added. `scripts/CheckAxioms.lean` checks that every declaration of the library depends only on
 `propext`, `Classical.choice` and `Quot.sound`.
 
+## Changes made since the import
+
+- Files moved: `HilbertModules/GradedAlgebra.lean` and `KTheory/AsymptoticAlgebra.lean` are now in
+  `CStarAlgebra/`.
+- New files, mostly with material from existing ones: `CStarAlgebra/ZeroAtInfty.lean`,
+  `CStarAlgebra/Multipliers.lean`, `CStarAlgebra/GradedCommutant.lean`,
+  `HilbertModules/TwistedIsometry.lean`, `KTheory/TwistedCycles.lean`,
+  `KTheory/GradedHilbertSpaces.lean`, `KTheory/FunctionModuleCycles.lean`, `Analysis/Gaussian.lean`,
+  `Bott/ExteriorSum.lean` and `Bott/SpinorRepresentation.lean`.
+- New results: `KTheory/AsymptoticMorphismNaturality.lean`.
+- Repeated auxiliary definitions and lemmas were merged, and some were renamed. Graded
+  ⋆-isomorphisms are now the structure `GradedIso`, with `K.congr` for the induced isomorphism of
+  K-groups.
+- Separability hypotheses that the proofs do not use were removed from `KTheory/Amplification.lean`
+  and `KTheory/CornerStability.lean`.
+
+## Sources and attribution
+
+- **Mathlib.** The proof of `AddMonoidHom.surjective_of_approx` (`CStarAlgebra/PathLifting.lean`)
+  is taken, with small changes, from the proof of `ContinuousLinearMap.exists_preimage_norm_le` in
+  `Mathlib/Analysis/Normed/Operator/Banach.lean` (copyright (c) 2019 Sébastien Gouëzel, Apache 2.0).
+- **Trout**, *On graded K-theory, elliptic operators and the functional calculus*,
+  [arXiv:math/9906106v2](https://arxiv.org/abs/math/9906106v2): the spectral model of K-theory of
+  graded C⋆-algebras goes back to Trout. The items below use Datta's formulation of it.
+- **Datta**, *The spectral model of (Real) K-theory*,
+  [arXiv:2410.21606v1](https://arxiv.org/abs/2410.21606v1). According to the source notes of the
+  vault, the following is adapted from there. The vault notes describe the changes.
+  - Spectral cycles and the K-group (Definitions 2.12, 7.1 and 7.2): `KTheory/Cycles.lean`,
+    `KTheory/KGroup.lean`. Here the carriers are arbitrary graded Hilbert modules.
+  - Cayley elements (Lemma 3.1): `KTheory/QuasiCayley.lean`; path lifting (Proposition 3.4):
+    `KTheory/SpectralPathLifting.lean`, for a single path and with a different lifting step.
+  - The comultiplication of `𝒮` (Proposition 5.3): `KTheory/Comultiplication.lean`, with a different
+    construction.
+  - The asymptotic algebra (Definition 7.15): `CStarAlgebra/AsymptoticAlgebra.lean`.
+  - The long exact sequence (Theorem 3.3, Corollary 7.6(2)): `KTheory/HalfExactness.lean`,
+    `KTheory/LongExactSequence.lean`, with a different definition of the higher groups and a
+    different proof.
+  - Bott periodicity (Theorem 9.12): `Bott/BottPeriodicity.lean`. The coefficient algebra
+    `C₀(V, Cliff_ℂ(V)) ⊗̂ A` (Definition 9.8) is replaced by a concrete model;
+    `Bott/CliffordComparison.lean` compares the two.
+
+The full bibliography is part of the Blueprint.
+
 ## Connection with the Blueprint
 
 The module docstrings and many declaration docstrings cite the vault notes they formalise. The
@@ -52,10 +95,11 @@ Blueprint computes their status from the Lean code.
 
 ## Original documentation
 
-The remainder of this file is the README of the original project, unchanged except that its
-setup section is replaced by the build instructions of this repository (`lake exe cache get`,
-`lake build` from the repository root). References to `../Higson-Index-Theory-Vault` refer to
-the vault in the workspace repository; it is not part of this repository.
+The remainder of this file is the README of the original project. Its setup section is replaced by
+the build instructions of this repository (`lake exe cache get`, `lake build` from the repository
+root), and its descriptions of files are kept up to date with the changes listed above. References
+to `../Higson-Index-Theory-Vault` refer to the vault in the workspace repository; it is not part of
+this repository.
 
 ---
 
@@ -69,12 +113,22 @@ vault (`../Higson-Index-Theory-Vault`).
 - `IndexTheory.lean` — root module; import every file you add here.
 - `IndexTheory/Basic.lean` — scratch file to start from.
 - `IndexTheory/CStarAlgebra/` — general C⋆-algebra infrastructure missing from Mathlib.
+  - `GradedAlgebra.lean` — gradings on C⋆-algebras, graded ⋆-homomorphisms `A →⋆ᵍ B`, inverses of
+    bijective ones (`gradedHomInv`), graded ⋆-isomorphisms `GradedIso A B`.
   - `ClosedStarIdeal.lean` — closed ⋆-ideals `ClosedStarIdeal A` (closed ⋆-subalgebras absorbing
     multiplication; C⋆-algebras in their own right), their complete lattice, the ideal
     `ofClosure s` generated by a ⋆-closed absorbing set, and the restricted grading on
     grading-invariant ideals.
   - `Parity.lean` — even and odd parts `a₀, a₁` of an element of a graded C⋆-algebra, and the
     Koszul commutation rules for graded-commuting pairs without homogeneity assumptions.
+  - `GradedCommutant.lean` — graded commutation `GradedCommutesWith T s` and the graded commutant of
+    a set of homogeneous elements closed under `s ↦ ±s⋆`, as a closed graded ⋆-subalgebra.
+  - `ZeroAtInfty.lean` — the graded C⋆-algebras `C₀(Y, A)` and `C_b(T, A)`: evaluations, pullbacks,
+    postcomposition, currying `C₀(X × Y, D) ≅ C₀(X, C₀(Y, D))`, and `C₀(T, A)` as a closed ideal of
+    `C_b(T, A)`.
+  - `Multipliers.lean` — multipliers of a closed ideal, realised as adjointable operators, and the
+    extension of a nondegenerate ⋆-homomorphism from an ideal (ungraded;
+    `IndexTheory.MultiplierExt`).
   - `AlgGradedTensor.lean` — the algebraic graded tensor product `A ⊙̂ B` of unital graded
     C⋆-algebras (Mathlib's `GradedTensorProduct` for the `ZMod 2`-grading), its Koszul
     involution, grading and universal property as a ⋆-algebra.
@@ -111,7 +165,7 @@ vault (`../Higson-Index-Theory-Vault`).
   - `Conj.lean` — the conjugate `Conj X` (same type, scalar action `c • x = c̄ x`) as a C⋆-algebra
     with grading, `Conj.mapGraded`, `Conj.conjConj : Conj (Conj A) →⋆ᵍ A`, Real structures
     `RealStructure A` (`τ : A →⋆ᵍ Conj A` with `τ ∘ τ = id`), `realConj`, Real maps
-    `GradedHom.IsReal`.
+    `GradedHom.IsReal`; inverses of bijective Real homomorphisms are Real.
   - `Cfc.lean` — the functional calculus in the conjugate: `cfcₙ f x` in `Conj X` is
     `cfcₙ (z ↦ conj f(conj z))` in `X` (`Conj.ofConj_cfcₙ`); hence `τ(f(a)) = f̄(τ a)` for normal
     `a` (`realConj_cfcₙ`).
@@ -214,8 +268,7 @@ vault (`../Higson-Index-Theory-Vault`).
     Clifford commutants `𝒦^H_{m,A}`, `D_{m,A}` are Real; `Λ(g) ⊗ 1`, `ρ_g`, `Λ_0 ⊗ F ≅ F`, `ε_A`,
     Real twisted isometries and `id ⊗ ψ` are Real.
   - `FunctionModules.lean` — the Real Hilbert `C₀(Y, A)`-module `C₀(Y, E)`; `famHom`, `famInv`,
-    the standard unitary `H ⊗ C₀(Y, A) ≅ C₀(Y, H ⊗ A)` are Real; inverses of bijective Real
-    homomorphisms are Real.
+    the standard unitary `H ⊗ C₀(Y, A) ≅ C₀(Y, H ⊗ A)` are Real.
   - `CliffordBridge.lean` — maps commuting with `τ` on a set with dense span commute everywhere
     (nested tensor products); the Hilbert-space flip and associativity, the multiplication
     unitary, `κ_H` and the Clifford bridge `Θ_H` (and `Θ_H⁻¹`) are Real.
@@ -295,7 +348,6 @@ vault (`../Higson-Index-Theory-Vault`).
   All files in `Real/` are sorry-free.
 - `IndexTheory/HilbertModules/` — general (graded) Hilbert C⋆-module theory, not specific to
   K-theory. Lance's right Hilbert `A`-modules are modelled as Mathlib `CStarModule Aᵐᵒᵖ E`.
-  - `GradedAlgebra.lean` — gradings on C⋆-algebras, graded ⋆-homomorphisms `A →⋆ᵍ B`.
   - `Basic.lean` — `A`-valued inner product `⟪x, y⟫_[A]`, graded Hilbert modules, even unitaries,
     the examples `A`, `0`, `E ⊕ F`.
   - `Operators.lean` — adjointable operators `𝓛[A](E, F)`, the C⋆-algebra `𝓛[A](E)`, `θ x y`,
@@ -316,6 +368,9 @@ vault (`../Higson-Index-Theory-Vault`).
     operators `y ↦ x ⊗ y`, compactness of `T ⊗ 1` (Lance, Prop. 4.7) and `pushforwardHom`.
   - `InteriorTensorIso.lean` — `E ⊗_id A ≅ E`, `(E ⊗_ψ B) ⊗_χ C ≅ E ⊗_{χψ} C` and
     `U ⊗ 1 : E ⊗_ι F ≅ E' ⊗_ι F`, each compatible with `T ⊗ 1`.
+  - `TwistedIsometry.lean` — isometries `E → E'` twisted by a graded ⋆-homomorphism `ψ : A → A'`
+    (`⟨jx, jy⟩ = ψ⟨x, y⟩`), the induced maps `𝒦_A(E) → 𝒦_{A'}(E')`, and the coefficient maps
+    `id ⊗ ψ` on `H ⊗ A` and `𝒦_A(H ⊗ A)`.
   - `Submodules.lean` — closed graded submodules of Hilbert modules are Hilbert modules.
   - `Continuity.lean` — continuity of the right action, the inner product and the grading
     operator.
@@ -348,7 +403,9 @@ vault (`../Higson-Index-Theory-Vault`).
     `(E, φ) ⊕ (Eᵒᵖ, φ ∘ ε) ∼ (0, 0)`.
   - `KGroup.lean` — `K A` as an abelian group (`-[E, φ] = [Eᵒᵖ, φ ∘ ε]`).
   - `Functoriality.lean` — induced maps `K.map ψ : K A →+ K B`, functoriality, homotopies of
-    graded ⋆-homomorphisms and homotopy invariance.
+    graded ⋆-homomorphisms and homotopy invariance; `K.congr` for a graded ⋆-isomorphism.
+  - `TwistedCycles.lean` — the pushforward of a cycle along a twisted isometry,
+    `ϑ_*[E, Φ] = [E', τ.compacts ∘ Φ]` (`K_map_mk_twisted`).
 - The long exact sequence (vault `statements/long_exact_sequence_of_k_theory.md`), set up like
   Mathlib's long exact homology sequence (`ShortExact`, `δ`, `K_exact₁/₂/₃`, `δ_naturality`):
   - `CStarAlgebra/GradedSubalgebra.lean` — closed graded ⋆-subalgebras `GradedSubalgebra X` as
@@ -395,7 +452,7 @@ vault (`../Higson-Index-Theory-Vault`).
     `ShortExact.δ n : K_{n+1}(B) →+ K_n(J)`, exactness (`ShortExact.K_exact₁`, `K_exact₂`,
     `K_exact₃`, `ShortExact.long_exact_sequence`) and naturality (`ShortExact.δ_naturality`).
 
-  - `KTheory/AsymptoticAlgebra.lean` — the asymptotic algebra
+  - `CStarAlgebra/AsymptoticAlgebra.lean` — the asymptotic algebra
     `𝔄 D = C_b([1,∞), D) / C_0([1,∞), D)` (as the separation quotient for the seminorm
     `limsup_t ‖f t‖`), asymptotic morphisms `A →⋆ᵍ 𝔄 D` and their functoriality.
   - `KTheory/AsymptoticParameters.lean` — the compact-parameter map `nu : C(I, 𝔄 D) → 𝔄 C(I, D)`
@@ -406,8 +463,7 @@ vault (`../Higson-Index-Theory-Vault`).
   - `CStarAlgebra/MaxGradedTensorMaps.lean` — tensor products of maps `φ ⊗̂ ψ`, the graded flip,
     scalar units `ℂ ⊗̂ A ≅ A`, associativity and the signed regrouping
     `A ⊗̂ (B ⊗̂ C) ≅ B ⊗̂ (A ⊗̂ C)`. The associativity map is built by letting `(A ⊗̂ B) ⊗̂ C` act
-    by multipliers on `A ⊗̂ (B ⊗̂ C)` (`IndexTheory.MultiplierExt`, multipliers realised as
-    adjointable operators, extended from an ideal through an approximate unit).
+    by multipliers on `A ⊗̂ (B ⊗̂ C)` (`CStarAlgebra/Multipliers.lean`).
   - `HilbertModules/HilbertSpaceTensor.lean` — `H ⊗ᴴ[B] F` for a graded Hilbert space `H` (the
     interior tensor product along the scalar action), the Koszul-twisted `1 ⊗̂ T`, isometries
     `V ⊗ 1`, `A ≅ 𝒦_A(A)` and `ℓ̂² ⊗ A ≅ Ĥ_A`.
@@ -423,6 +479,10 @@ vault (`../Higson-Index-Theory-Vault`).
   - `KTheory/AsymptoticMorphism.lean` — the homomorphism `K(A) → K(B)` induced by a suspended
     asymptotic morphism `𝒮 ⊗̂ A ⇢ 𝒦_B(F)` (`suspKMap`, `suspKMap_mk`) and by an unsuspended one
     `A ⇢ 𝒦_B(F)` (`asympKMap`, `asympKMap_mk`), and identity normalization.
+  - `KTheory/AsymptoticMorphismNaturality.lean` — properties of `suspKMap` and `asympKMap`:
+    naturality in the source algebra and in the coefficients, invariance under even isometries of
+    the module `F`, and invariance under asymptotic homotopies and under pointwise norm-continuous
+    paths of homomorphisms into `𝔄 𝒦_B(F)`. These are not vault statements.
 - Bott periodicity (vault `statements/bott_periodicity.md`, plain/complex version) and the Dirac
   asymptotic morphism (vault `statements/dirac_asymptotic_morphism.md`). Every file states its vault
   notes and lists its deviations in the module docstring.
@@ -431,11 +491,14 @@ vault (`../Higson-Index-Theory-Vault`).
     multipliers `g(D)` on `L²(ℝⁿ)` (`FourierMultipliers.lean`), Hermite functions and Mehler's
     formula (`Hermite.lean`, `Mehler.lean`), the harmonic oscillator `B` on `L²(ℝⁿ, Λ_n)` and its
     functional calculus (`HarmonicOscillator.lean`), and the asymptotic factorization of the
-    oscillator into Dirac and Clifford operators (`OscillatorFactorization.lean`).
+    oscillator into Dirac and Clifford operators (`OscillatorFactorization.lean`). `Gaussian.lean`
+    contains the decay of `e^{-c x²}` at infinity.
   - `HilbertModules/ScalarHilbert.lean` (Mathlib Hilbert spaces as graded Hilbert `ℂ`-modules),
+    `KTheory/GradedHilbertSpaces.lean` (the examples `L²(ℝⁿ)`, `Λ_n`, … as objects of `GHilb ℂ`),
     `HilbertModules/HilbertSpaceTensorIdentities.lean` (associativity, flip, module unitaries),
-    `KTheory/FunctionAlgebrasC0.lean` (`C₀(Y, A)` graded, evaluations, graded sums of families),
-    `HilbertModules/FunctionModules.lean` (`C₀(Y, E)`, continuous families of compacts).
+    `KTheory/FunctionAlgebrasC0.lean` (graded sums of families over `C₀(Y, A)` and `C_b(T, A)`),
+    `HilbertModules/FunctionModules.lean` (`C₀(Y, E)`, continuous families of compacts),
+    `KTheory/FunctionModuleCycles.lean` (evaluation of cycles over `C₀(Y, A)` at a point).
   - `Bott/CliffordAlgebra.lean`, `Bott/CliffordCoefficients.lean` — `D_{m,A}`, `𝒦^H_{m,A}`,
     `𝒞_m ⊗̂ A = C₀(ℝᵐ, D_{m,A})` (`cliffCoeffAlg`), `l`-families (`CliffFamily`), `ρ_g`, `ε_A`.
   - `Bott/CliffordFamilies.lean`, `Bott/CliffordFamilyNaturality.lean` — the bridge
@@ -449,6 +512,8 @@ vault (`../Higson-Index-Theory-Vault`).
     (`diracKMap_cliffFamilyClass_eq_alphaHat`).
   - `Bott/OscillatorCollapse.lean`, `Bott/OscillatorBridge.lean`, `Bott/DiracBottIdentity.lean` —
     the Dirac–Bott identity.
+  - `Bott/ExteriorSum.lean` — the even unitary `𝗃 : Λ_k ⊗ Λ_l ≅ Λ_{k+l}` of graded Hilbert spaces
+    and its compatibility with `c±`.
   - `Bott/BottFamily.lean`, `Bott/DiracConstruction.lean`, `Bott/DiracMap.lean` — Bott families and
     `β^k_{l,A}`, the Dirac construction `α̂` and `α^k_{l,A}`.
   - `Bott/BottDiracLeftInverseZero.lean`, `Bott/BottDiracLeftInverse.lean`,
@@ -467,6 +532,9 @@ vault (`../Higson-Index-Theory-Vault`).
     Clifford generators of signature `(1,1)` acting by real operators on `Λ_1 = ℂ^{1|1}`),
     `KTheory/EuclideanSuspension.lean` (`C₀(ℝ, C) ≅ SC`, `C₀(ℝ^{k+l}, C) ≅ C₀(ℝ^k, C₀(ℝ^l, C))`),
     `KTheory/CompactsAlgebra.lean` (`𝒦_B(E)` with its C⋆-order, for `K`).
+  - `Bott/SpinorRepresentation.lean` — the graded ⋆-homomorphism `Cliff(ℝᵐ) → 𝓛_ℂ(Λ_n)` of a family
+    of anticommuting odd symmetries (`cliffRep`) and a criterion for its bijectivity; used for
+    `m = 2` (`Bott/CliffordSpinor.lean`) and `m = 8` (`Bott/CliffordSpinorEight.lean`).
   - `Bott/CliffordSpinorEight.lean` — vault `eight_clifford_coefficient_matrix`: the spinor
     representation `Cliff(ℝ⁸) ≅ 𝒦_ℂ(Λ_4)`, `c(e_j) ↦ c₊(e_j)`, `c(e_{4+j}) ↦ Q c₋(e_j)` with
     `Q = c₋(e_1)⋯c₋(e_4)` (`cliffSpinor8`; onto via the vacuum projection `∏ (1 + c₊c₋)/2` and the

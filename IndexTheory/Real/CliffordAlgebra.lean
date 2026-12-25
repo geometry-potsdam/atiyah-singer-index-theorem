@@ -161,7 +161,7 @@ variable {E E' : Type*}
 variable {ψ : A →⋆ᵍ A'} [ψ.IsRealHom]
 
 /-- A twisted isometry is **Real** if it commutes with the conjugations. -/
-def _root_.IndexTheory.Bott.TwistedIsometry.IsReal (τ : TwistedIsometry E E' ψ) : Prop :=
+def _root_.IndexTheory.HilbertModules.TwistedIsometry.IsReal (τ : TwistedIsometry E E' ψ) : Prop :=
   ∀ x, τ (realOp (A := A) x) = realOp (A := A') (τ x)
 
 lemma isReal_twistedPush {τ : TwistedIsometry E E' ψ} (hτ : τ.IsReal) : τ.push.IsReal :=

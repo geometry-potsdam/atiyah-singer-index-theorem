@@ -21,7 +21,6 @@ Vault: `definitions/continuous_family_module.md`, `statements/continuous_familie
 * `C₀(Y, E)` is a Real graded Hilbert `C₀(Y, A)`-module, `(τ f)(y) = τ_E (f y)`.
 * `famHom : C₀(Y, 𝒦_A(E)) ≅ 𝒦_{C₀(Y,A)}(C₀(Y, E))` and its inverse `famInv` are Real; so is the
   standard unitary `H ⊗ C₀(Y, A) ≅ C₀(Y, H ⊗ A)` for a Real Hilbert space `H`.
-* `isReal_gradedHomInv`: the inverse of a bijective Real graded ⋆-homomorphism is Real.
 -/
 
 open scoped ZeroAtInfty ComplexOrder RightActions
@@ -33,12 +32,6 @@ noncomputable section
 namespace IndexTheory.Real
 
 open HilbertModules KTheory Conj
-
-/-- The inverse of a bijective Real graded ⋆-homomorphism is Real. -/
-lemma isReal_gradedHomInv {C D : Type*} [NonUnitalCStarAlgebra C] [Grading C] [RealStructure C]
-    [NonUnitalCStarAlgebra D] [Grading D] [RealStructure D] {φ : C →⋆ᵍ D}
-    (hφ : Function.Bijective φ) (hr : φ.IsReal) : (gradedHomInv φ hφ).IsReal := fun d =>
-  hφ.1 <| by rw [apply_gradedHomInv, hr, apply_gradedHomInv]
 
 variable {Y : Type*} [TopologicalSpace Y]
 variable {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]

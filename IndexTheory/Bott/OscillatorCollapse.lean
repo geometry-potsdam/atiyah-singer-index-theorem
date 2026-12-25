@@ -6,7 +6,7 @@ Authors: Rudolf Zeidler
 module
 
 public import IndexTheory.Analysis.HarmonicOscillator
-public import IndexTheory.HilbertModules.ScalarHilbert
+public import IndexTheory.KTheory.GradedHilbertSpaces
 public import IndexTheory.Bott.CliffordAlgebra
 public import IndexTheory.KTheory.FunctionAlgebrasC0
 public import IndexTheory.KTheory.AsymptoticMorphism

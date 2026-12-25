@@ -6,6 +6,7 @@ Authors: Rudolf Zeidler
 module
 
 public import IndexTheory.Bott.CliffordFamilies
+public import IndexTheory.KTheory.TwistedCycles
 
 @[expose] public section
 
@@ -13,15 +14,12 @@ public import IndexTheory.Bott.CliffordFamilies
 # Naturality of classes of Clifford families in the coefficients
 
 Vault: `statements/clifford_coefficient_homomorphisms_properties.md`, items 2 and 3 (class
-identities), with the proof `proofs/clifford_coefficient_homomorphisms_properties_proof.md`, and
-`statements/pushforward_of_hilbert_space_cycles.md` (plain versions). The statements were moved
-here from `Bott/CliffordFamilies.lean`.
+identities), with the proof `proofs/clifford_coefficient_homomorphisms_properties_proof.md` (plain
+versions). The statements were moved here from `Bott/CliffordFamilies.lean`; pushforwards of cycles
+along twisted maps (`K_map_mk_twisted`) are in `KTheory/TwistedCycles.lean`.
 
 ## Main statements
 
-* `K_map_mk_twisted`: vault `pushforward_of_hilbert_space_cycles`,
-  `ϑ_*[E, Φ] = [E', j_* ∘ Ad(U) ∘ (Φ ⊗ 1)]`, where `j_* ∘ Ad(U) ∘ (· ⊗ 1) = τ.compacts` for a map
-  `τ : E → E'` twisted by `ϑ` (e.g. `ξ ⊗ b ↦ ξ ⊗ ϑ(b)` on `H ⊗ B`, `coeffTwisted`).
 * `cliffKRho_cliffFamilyClass` (item 2): `(ρ_g)_*[Θ]_m = [ρ_g Θ]_m`, and `cliffKRho_unique`
   (vault `clifford_orthogonal_action_properties`, item 2, uniqueness of `R_g`).
 * `cliffFamilyClass_cliffFamilyHom` (item 3): `(id ⊗ ψ)_*[Θ]_n = [ψ_♯ Θ]_n`, and
@@ -45,10 +43,6 @@ identification `pointUnitary` (`coeffCompacts_comp_cliffFamilyHom0`).
 
 ## Deviations
 
-* `pushforward_of_hilbert_space_cycles` is stated (`K_map_mk_twisted`) for an arbitrary map
-  `τ : E → E'` twisted by `ϑ` (`TwistedIsometry`), not only for `ξ ⊗ b ↦ ξ ⊗ ϑ(b)` on `H ⊗ B`;
-  the vault's statement is the instance `τ = coeffTwisted ϑ H`. The rank-one formula is
-  `TwistedIsometry.compacts_θ`.
 * The untwisted operator `R_{ξ,η}(X) = θ_{ξ,η} ⊗ X` of the vault proof is modelled as
   `θ_ξ X θ_η⋆` with the creation operators `θ_ξ : G → K ⊗ G` (`creationConj`), and only for
   compact `X` (all that is used); the vault's bound `‖R_{ξ,η}(X)‖ ≤ ‖ξ‖‖η‖‖X‖` is then automatic.
@@ -69,66 +63,6 @@ namespace IndexTheory.Bott
 
 open HilbertModules KTheory KTheory.SpectralAlgebra
 open Analysis.Exterior (V)
-
-/-! ### Pushforwards of cycles along twisted maps -/
-
-section TwistedGeneric
-
-variable {A A' : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-  [Grading A] [NonUnitalCStarAlgebra A'] [PartialOrder A'] [StarOrderedRing A'] [Grading A']
-variable {E₁ E₁' E₂ E₂' : Type*}
-  [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Aᵐᵒᵖ E₁] [CStarModule Aᵐᵒᵖ E₁]
-  [CompleteSpace E₁] [GradedHilbertModule A E₁]
-  [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Aᵐᵒᵖ E₂] [CStarModule Aᵐᵒᵖ E₂]
-  [CompleteSpace E₂] [GradedHilbertModule A E₂]
-  [NormedAddCommGroup E₁'] [NormedSpace ℂ E₁'] [SMul A'ᵐᵒᵖ E₁'] [CStarModule A'ᵐᵒᵖ E₁']
-  [CompleteSpace E₁'] [GradedHilbertModule A' E₁']
-  [NormedAddCommGroup E₂'] [NormedSpace ℂ E₂'] [SMul A'ᵐᵒᵖ E₂'] [CStarModule A'ᵐᵒᵖ E₂']
-  [CompleteSpace E₂'] [GradedHilbertModule A' E₂']
-
-/-- Naturality of `τ ↦ τ_*` along even isometries: if `τ₂ W = W' τ₁` then
-`τ₂_* ∘ W_* = W'_* ∘ τ₁_*`. -/
-theorem twistedCompacts_comp_embCompacts {ψ : A →⋆ᵍ A'} (τ₁ : TwistedIsometry E₁ E₁' ψ)
-    (τ₂ : TwistedIsometry E₂ E₂' ψ) (W : EvenIsometry A E₁ E₂) (W' : EvenIsometry A' E₁' E₂')
-    (h : ∀ x, τ₂ (W x) = W' (τ₁ x)) :
-    τ₂.compacts.comp W.embCompacts = W'.embCompacts.comp τ₁.compacts :=
-  compacts_hom_ext fun x y => by
-    have h1 : W.embCompacts ⟨θ A x y, θ_mem_compacts x y⟩ =
-        ⟨θ A (W x) (W y), θ_mem_compacts _ _⟩ := Subtype.ext (EvenIsometry.embCompacts_θ W x y)
-    have h2 : W'.embCompacts ⟨θ A' (τ₁ x) (τ₁ y), θ_mem_compacts _ _⟩ =
-        ⟨θ A' (W' (τ₁ x)) (W' (τ₁ y)), θ_mem_compacts _ _⟩ :=
-      Subtype.ext (EvenIsometry.embCompacts_θ W' _ _)
-    rw [GradedHom.comp_apply, GradedHom.comp_apply, h1, TwistedIsometry.compacts_θ',
-      TwistedIsometry.compacts_θ', h2, h, h]
-
-/-- For an even unitary `W`, the twisted map `W` (over `id`) induces conjugation by `W`. -/
-theorem unitaryTwisted_compacts (W : EvenUnitary A E₁ E₂) :
-    (unitaryTwisted W).compacts = W.toIsometry.embCompacts :=
-  compacts_hom_ext fun x y => by
-    rw [TwistedIsometry.compacts_θ']
-    exact (Subtype.ext (EvenIsometry.embCompacts_θ W.toIsometry x y)).symm
-
-end TwistedGeneric
-
-section PushforwardCycles
-
-variable {B B' : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-  [Grading B] [NonUnitalCStarAlgebra B'] [PartialOrder B'] [StarOrderedRing B'] [Grading B']
-variable {E E' : Type u}
-  [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
-  [CompleteSpace E] [GradedHilbertModule B E]
-  [NormedAddCommGroup E'] [NormedSpace ℂ E'] [SMul B'ᵐᵒᵖ E'] [CStarModule B'ᵐᵒᵖ E']
-  [CompleteSpace E'] [GradedHilbertModule B' E']
-
-/-- Vault `pushforward_of_hilbert_space_cycles` (generalised to any map `τ : E → E'` twisted by
-`ϑ`, e.g. `ξ ⊗ b ↦ ξ ⊗ ϑ(b)`, `coeffTwisted`): `ϑ_*[E, Φ] = [E', j_* ∘ Ad(U) ∘ (Φ ⊗ 1)]`, where
-`j_* ∘ Ad(U) ∘ (· ⊗ 1) = τ.compacts` for the pushforward isometry `U = τ.push`. -/
-theorem K_map_mk_twisted {ϑ : B →⋆ᵍ B'} (τ : TwistedIsometry E E' ϑ) (Φ : 𝒮 →⋆ᵍ 𝒦[B](E)) :
-    K.map ϑ (K.mk ⟨GHilb.of E, Φ⟩) = K.mk ⟨GHilb.of E', τ.compacts.comp Φ⟩ :=
-  (K.mk_embCompacts (G := GHilb.of (E ⊗_[leftMulHom.comp ϑ] B')) (G' := GHilb.of E') τ.push
-    (pushforwardHom ϑ Φ)).symm
-
-end PushforwardCycles
 
 /-! ### Coefficient changes on `C₀(Y, D)` and the families `T ↦ (T_y)` -/
 
@@ -158,12 +92,6 @@ theorem famInv_θ (f g : C₀(Y, F)) (y : Y) :
   rw [← h, C0.famInv_famHom]
   rfl
 
-omit [T2Space Y] [LocallyCompactSpace Y] in
-lemma continuous_C0_eval {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] (y : Y) :
-    Continuous fun g : C₀(Y, X) => g y :=
-  AddMonoidHomClass.continuous_of_bound (C0.evalₗ X y) 1 fun g => by
-    rw [one_mul]; exact C0.norm_apply_le g y
-
 /-- `Y_{H}' (1 ⊗ ϑ) = (1 ⊗ φ) Y_H` pointwise, for a coefficient map `ϑ(b)(y) = φ(b(e y))`. -/
 theorem stdUnitary_coeffMap_apply (φ : D →⋆ᵍ D') (ϑ : C₀(Y, D) →⋆ᵍ C₀(Y, D')) (e : Y → Y)
     (hϑ : ∀ b y, ϑ b y = φ (b (e y))) (u : K ⊗ᴴ[C₀(Y, D)] C₀(Y, D)) (y : Y) :
@@ -172,12 +100,12 @@ theorem stdUnitary_coeffMap_apply (φ : D →⋆ᵍ D') (ϑ : C₀(Y, D) →⋆�
   refine InteriorTensor.eq_of_tmul (scalarHom C₀(Y, D) C₀(Y, D))
     (f := fun u => C0.stdUnitary (A := D') K (coeffMap ϑ K u) y)
     (g := fun u => coeffMap φ K (C0.stdUnitary (A := D) K u (e y)))
-    ((continuous_C0_eval y).comp ((C0.stdUnitary K).continuous_coe.comp
+    ((C0.continuous_eval_const y).comp ((C0.stdUnitary K).continuous_coe.comp
       (coeffMap ϑ K).continuous))
-    ((coeffMap φ K).continuous.comp ((continuous_C0_eval (e y)).comp
+    ((coeffMap φ K).continuous.comp ((C0.continuous_eval_const (e y)).comp
       (C0.stdUnitary K).continuous_coe))
-    (fun u v => by simp only [map_add, EvenUnitary.map_add, _root_.add_apply])
-    (fun u v => by simp only [map_add, EvenUnitary.map_add, _root_.add_apply])
+    (fun u v => by simp only [map_add, _root_.add_apply])
+    (fun u v => by simp only [map_add, _root_.add_apply])
     (fun ξ b => ?_) u
   change C0.stdUnitary (A := D') K (coeffMap ϑ K (HilbTensor.tmul C₀(Y, D) ξ b)) y =
     coeffMap φ K (C0.stdUnitary (A := D) K (HilbTensor.tmul C₀(Y, D) ξ b) (e y))
@@ -340,8 +268,8 @@ theorem tensorLeft_compacts_creationConj {ψ : A →⋆ᵍ A'} (τ : TwistedIsom
     (τ.tensorLeft K).compacts (creationConj K ξ η X) = creationConj K ξ η (τ.compacts X) :=
   compacts_ext_of_θ (f := fun X => (τ.tensorLeft K).compacts (creationConj K ξ η X))
     (g := fun X => creationConj K ξ η (τ.compacts X))
-    ((gradedHom_continuous _).comp (continuous_creationConj ξ η))
-    ((continuous_creationConj ξ η).comp (gradedHom_continuous _))
+    ((GradedHom.continuous _).comp (continuous_creationConj ξ η))
+    ((continuous_creationConj ξ η).comp (GradedHom.continuous _))
     (fun X X' => by simp only [creationConj_add, map_add])
     (fun X X' => by simp only [creationConj_add, map_add])
     (fun c X => by simp only [creationConj_smul, map_smul])
@@ -387,11 +315,11 @@ lemma compacts_hom_ext_tmul {X : Type*} [NonUnitalCStarAlgebra X] [Grading X]
   refine compacts_hom_ext fun u w => ?_
   have hcont : ∀ φ : 𝒦[D](K ⊗ᴴ[D] D) →⋆ᵍ X, ∀ w : K ⊗ᴴ[D] D,
       Continuous fun u => φ ⟨θ D u w, θ_mem_compacts u w⟩ := fun φ w =>
-    (gradedHom_continuous φ).comp
+    (GradedHom.continuous φ).comp
       ((EvenIsometry.continuous_θ continuous_id continuous_const).subtype_mk _)
   have hcont' : ∀ φ : 𝒦[D](K ⊗ᴴ[D] D) →⋆ᵍ X, ∀ u : K ⊗ᴴ[D] D,
       Continuous fun w => φ ⟨θ D u w, θ_mem_compacts u w⟩ := fun φ u =>
-    (gradedHom_continuous φ).comp
+    (GradedHom.continuous φ).comp
       ((EvenIsometry.continuous_θ continuous_const continuous_id).subtype_mk _)
   refine InteriorTensor.eq_of_tmul (scalarHom D D)
     (f := fun u => f ⟨θ D u w, θ_mem_compacts u w⟩)
@@ -549,6 +477,35 @@ theorem cliffBridge_coeffCompacts {ψ : A →⋆ᵍ A'}
   (congrArg (fun S => (cliffCompacts H A' m).incl (cliffKappa H A' m S))
     (famInv_coeffCompacts φ ϑ e hϑ T y)).trans (cliffKappa_coeffCompacts φ τ τ₂ hφ hW _)
 
+/-- With the data of `cliffBridge_coeffCompacts` and a map `Fam` of function algebras with
+`Fam(G)(y) = τ₂_*(G(e y))`: `(id ⊗ ϑ) ∘ Θ_H⁻¹ = Θ_H⁻¹ ∘ Fam`. -/
+theorem coeffCompacts_cliffBridgeInv {ψ : A →⋆ᵍ A'}
+    (φ : (cliffCoeff A m).Carrier →⋆ᵍ (cliffCoeff A' m).Carrier)
+    (τ : TwistedIsometry (ExtH m ⊗ᴴ[A] A) (ExtH m ⊗ᴴ[A'] A') ψ)
+    (τ₂ : TwistedIsometry (ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A')) ψ)
+    (hφ : ∀ d, (cliffCoeff A' m).incl (φ d) = (τ.compacts ⟨(cliffCoeff A m).incl d,
+      cliffCoeff_incl_mem_compacts A m d⟩ : 𝓛[A'](ExtH m ⊗ᴴ[A'] A')))
+    (hW : ∀ u, τ₂ (HilbTensor.flipUnitary A H (ExtH m) A u) =
+      HilbTensor.flipUnitary A' H (ExtH m) A' (τ.tensorLeft H u))
+    (ϑ : cliffCoeffAlg A m →⋆ᵍ cliffCoeffAlg A' m) (e : V m → V m)
+    (hϑ : ∀ b y, ϑ b y = φ (b (e y)))
+    (Fam : C₀(V m, (cliffCompacts H A m).Carrier) →⋆ᵍ C₀(V m, (cliffCompacts H A' m).Carrier))
+    (hFam : ∀ f y, (cliffCompacts H A' m).incl (Fam f y) =
+      (τ₂.compacts (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) m)
+        𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (f (e y))) : 𝓛[A'](ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A'))))
+    (G : C₀(V m, (cliffCompacts H A m).Carrier)) :
+    coeffCompacts ϑ H (cliffBridgeInv H A m G) = cliffBridgeInv H A' m (Fam G) :=
+  (cliffBridge_bijective H A' m).1 (ZeroAtInftyContinuousMap.ext fun y => GradedSubalgebra.ext
+    ((cliffBridge_coeffCompacts φ τ τ₂ hφ hW ϑ e hϑ _ y).trans
+      ((congrArg (fun F : C₀(V m, (cliffCompacts H A m).Carrier) =>
+        (τ₂.compacts (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) m)
+          𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (F (e y))) :
+          𝓛[A'](ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A')))) (cliffBridge_cliffBridgeInv G)).trans
+        ((hFam G y).symm.trans
+          (congrArg (fun F : C₀(V m, (cliffCompacts H A' m).Carrier) =>
+            (cliffCompacts H A' m).incl (F y))
+            (cliffBridge_cliffBridgeInv (Fam G)).symm)))))
+
 /-- Classes of Clifford families under a coefficient change (vault
 `clifford_coefficient_homomorphisms_properties_proof`, items 2–3, last step): with the data of
 `cliffBridge_coeffCompacts` and a map `Fam` of families with `Fam(f)(y) = τ₂_*(f(e y))`,
@@ -569,21 +526,10 @@ theorem K_map_cliffFamilyClass {ψ : A →⋆ᵍ A'}
         𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (f (e y))) : 𝓛[A'](ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A'))))
     (Θ : CliffFamily H A m) :
     K.map ϑ (cliffFamilyClass Θ) = cliffFamilyClass (Fam.comp Θ) := by
-  have key : ∀ f, coeffCompacts ϑ H (cliffBridgeInv H A m (Θ f)) =
-      cliffBridgeInv H A' m (Fam (Θ f)) := fun f =>
-    (cliffBridge_bijective H A' m).1 (ZeroAtInftyContinuousMap.ext fun y => GradedSubalgebra.ext
-      ((cliffBridge_coeffCompacts φ τ τ₂ hφ hW ϑ e hϑ _ y).trans
-        ((congrArg (fun F : C₀(V m, (cliffCompacts H A m).Carrier) =>
-          (τ₂.compacts (GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) m)
-            𝒦[A](ExtH m ⊗ᴴ[A] (H ⊗ᴴ[A] A)) (F (e y))) :
-            𝓛[A'](ExtH m ⊗ᴴ[A'] (H ⊗ᴴ[A'] A')))) (cliffBridge_cliffBridgeInv (Θ f))).trans
-          ((hFam (Θ f) y).symm.trans
-            (congrArg (fun F : C₀(V m, (cliffCompacts H A' m).Carrier) =>
-              (cliffCompacts H A' m).incl (F y))
-              (cliffBridge_cliffBridgeInv (Fam (Θ f))).symm)))))
   exact (K_map_mk_twisted (coeffTwisted ϑ H) (cliffFamilyCycleHom H A m Θ)).trans
     (congrArg (fun φ => K.mk (⟨GHilb.of (H ⊗ᴴ[cliffCoeffAlg A' m] cliffCoeffAlg A' m), φ⟩ :
-      KTheory.Cycle (cliffCoeffAlg A' m))) (GradedHom.ext key))
+      KTheory.Cycle (cliffCoeffAlg A' m))) (GradedHom.ext fun f =>
+      coeffCompacts_cliffBridgeInv φ τ τ₂ hφ hW ϑ e hϑ Fam hFam (Θ f)))
 
 end CliffBridge
 

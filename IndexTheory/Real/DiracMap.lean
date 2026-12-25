@@ -53,15 +53,6 @@ variable {E E' : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐ�
   [NormedAddCommGroup E'] [NormedSpace ℂ E'] [SMul Bᵐᵒᵖ E'] [CStarModule Bᵐᵒᵖ E']
   [CompleteSpace E'] [GradedHilbertModule B E'] [RealHilbertModule B E']
 
-/-- `1 ⊗ J` is Real for Real `J`. -/
-lemma isReal_liOneTensorIso {W : EvenIsometry B E E'} (hW : W.IsReal) :
-    (liOneTensorIso K W).IsReal :=
-  InteriorTensor.realOp_comm_of_tmul (scalarHom B E) (liOneTensorIso K W).toLinearMap
-    (liOneTensorIso K W).continuous fun ξ x => by
-      change liOneTensorIso K W (HilbTensor.tmul B _ _) =
-        realOp (A := B) (liOneTensorIso K W (HilbTensor.tmul B ξ x))
-      rw [liOneTensorIso_tmul, liOneTensorIso_tmul, hW, realOp_hilbTensor_tmul]
-
 lemma isReal_tensorSumUnitary' {F₁ F₂ : Type u} [NormedAddCommGroup F₁] [NormedSpace ℂ F₁]
     [SMul Bᵐᵒᵖ F₁] [CStarModule Bᵐᵒᵖ F₁] [CompleteSpace F₁] [GradedHilbertModule B F₁]
     [RealHilbertModule B F₁] [NormedAddCommGroup F₂] [NormedSpace ℂ F₂] [SMul Bᵐᵒᵖ F₂]
@@ -160,13 +151,13 @@ instance realInvariant_dcKG_sum :
 
 variable (k l A H H' Y) in
 lemma isReal_dmJL1 : (dmJL1 k l A H.toGHilb H'.toGHilb Y).IsReal :=
-  isReal_liOneTensorIso (L2H k) (isReal_isometryTensor C₀(Y, A) C₀(Y, A)
-    (isReal_liOneTensorIso (ExtH (k + l)) isReal_isometry_inl))
+  isReal_moduleIsometry (L2H k) (isReal_isometryTensor C₀(Y, A) C₀(Y, A)
+    (isReal_moduleIsometry (ExtH (k + l)) isReal_isometry_inl))
 
 variable (k l A H H' Y) in
 lemma isReal_dmJL2 : (dmJL2 k l A H.toGHilb H'.toGHilb Y).IsReal :=
-  isReal_liOneTensorIso (L2H k) (isReal_isometryTensor C₀(Y, A) C₀(Y, A)
-    (isReal_liOneTensorIso (ExtH (k + l)) isReal_isometry_inr))
+  isReal_moduleIsometry (L2H k) (isReal_isometryTensor C₀(Y, A) C₀(Y, A)
+    (isReal_moduleIsometry (ExtH (k + l)) isReal_isometry_inr))
 
 variable (k l A H H' Y) in
 lemma isReal_dmPhi1 : (dmPhi1 k l A H.toGHilb H'.toGHilb Y).IsReal :=

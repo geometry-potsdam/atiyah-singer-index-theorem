@@ -130,7 +130,7 @@
   "comment": "`norm_mk` holds by definition, because of the separation-quotient model, and `mk_eq_mk_iff` states the convergence criterion. The Real version is the same statement, since the Real structure does not change the norm of $\\mathfrak AD$."
  },
  "bott_dirac_left_inverse": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.diracMap_cliffBottHom",
    "IndexTheory.Bott.diracKMap_cliffBottHom0"
@@ -140,7 +140,7 @@
    "IndexTheory.Real.rdiracKMap_rcliffBottHom0"
   ],
   "real_asserted": true,
-  "comment": "For l ≥ 1 the statement is `diracMap_cliffBottHom` (proved for all `k`, `l`). For l = 0 with `K_0(A) = K(A)` it is `diracKMap_cliffBottHom0`, where `α^k_{0,A}` is encoded as `(d_{k,A})_*`."
+  "comment": "For l ≥ 1 the statement is `diracMap_cliffBottHom` (proved for all `k`, `l`). For l = 0 with `K_0(A) = K(A)` it is `diracKMap_cliffBottHom0`, where `α^k_{0,A}` is encoded as `(d_{k,A})_*`. In the Real version `α^n_{0,A}` is `rdiracKMap = (d_{n,A})_*` by definition. Missing: its agreement with the formula of `clifford_dirac_map` in `KR(A)`, which is only proved in the form stated there."
  },
  "bott_map": {
   "status": "complete",
@@ -156,7 +156,7 @@
   "comment": "`bottMap` is computed with the fixed isometry `bpIso W`; `bottMap_eq_of_pos`/`_eq_of_zero` give the formula for every `ι`. For n = 0, `(ε_A)_*` is transported along `ρ_ι` into `𝒞(W) ⊗̂ A = C₀(W, D_{0,A})`. `rbottMap` uses the same fixed coordinates."
  },
  "bott_map_independent_of_coordinates": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.bott_map_independent_of_coordinates",
    "IndexTheory.Bott.dirac_map_independent_of_coordinates"
@@ -166,14 +166,14 @@
    "IndexTheory.Real.rdirac_map_independent_of_coordinates"
   ],
   "real_asserted": true,
-  "comment": "Both identities, plain (`bott_map_independent_of_coordinates`, `dirac_map_independent_of_coordinates`) and Real on `KR` (`rbott_map_independent_of_coordinates`, `rdirac_map_independent_of_coordinates`), for all `n` (the vault states `n ≥ 1`). Consequently `rbottMap_eq_of_iso`, `rdiracInverseMap_eq_of_iso`: the Real maps may be computed in any coordinates."
+  "comment": "Both identities, plain (`bott_map_independent_of_coordinates`, `dirac_map_independent_of_coordinates`) and Real on `KR` (`rbott_map_independent_of_coordinates`, `rdirac_map_independent_of_coordinates`), for all `n` (the vault states `n ≥ 1`). Consequently `rbottMap_eq_of_iso`, `rdiracInverseMap_eq_of_iso`: the Real maps may be computed in any coordinates. In the Real version `α^n_{0,A}` is `rdiracKMap = (d_{n,A})_*` by definition. Missing: its agreement with the formula of `clifford_dirac_map` in `KR(A)`, which is only proved in the form stated there."
  },
  "bott_periodicity": {
   "status": "complete",
   "plain": [
    "IndexTheory.Bott.bott_periodicity",
    "IndexTheory.Bott.bottMap_natural",
-   "IndexTheory.Bott.bottEquivVOf"
+   "IndexTheory.Bott.bottEquiv"
   ],
   "real": [
    "IndexTheory.Real.rbott_periodicity",
@@ -184,7 +184,7 @@
   "comment": "Periodicity (both inverse identities, for every finite-dimensional Euclidean `W`) and naturality in the coefficients: `bott_periodicity`, `bottMap_natural` (plain), `rbott_periodicity`, `rbottMap_natural` on `KR` with `id ⊗ ψ` the Real homomorphism `rcliffCoeffAlgHomV ψ W` (Real)."
  },
  "bott_periodicity_for_coordinate_spaces": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.bott_periodicity_for_coordinate_spaces",
    "IndexTheory.Bott.bottEquivCoord"
@@ -194,7 +194,7 @@
    "IndexTheory.Real.rbottEquivCoord"
   ],
   "real_asserted": true,
-  "comment": "Mutual inverseness of `cliffBottHom0 n A` and `diracKMap n A` (the encoding of `α^n_{0,A}`), stated for all `n`."
+  "comment": "Mutual inverseness of `cliffBottHom0 n A` and `diracKMap n A` (the encoding of `α^n_{0,A}`), stated for all `n`. In the Real version `α^n_{0,A}` is `rdiracKMap = (d_{n,A})_*` by definition. Missing: its agreement with the formula of `clifford_dirac_map` in `KR(A)`, which is only proved in the form stated there."
  },
  "c_star_algebra_conventions": {
   "status": "partial",
@@ -408,30 +408,36 @@
   "comment": "Items 1–3 are formalised in the plain version. Item 4 is only partly formalised: uniqueness (`alphaHat_injective`) and continuity (`continuous_alphaHat_of_slice`) are there, but the slice lifts `χ^{(s)}_t` and their lift property are not (per the module docstring). In the Real version, the existence of Real lifts in `K^G` (item 1) and the Real slices are not stated."
  },
  "clifford_dirac_map": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.diracMap",
-   "IndexTheory.Bott.diracMap_cliffFamilyClass_alphaHat"
+   "IndexTheory.Bott.diracMap_cliffFamilyClass_alphaHat",
+   "IndexTheory.Bott.diracKMap",
+   "IndexTheory.Bott.diracKMap_cliffFamilyClass_eq_alphaHat"
   ],
   "real": [
    "IndexTheory.Real.rdiracMap",
-   "IndexTheory.Real.rdiracMap_rcliffFamilyClass"
+   "IndexTheory.Real.rdiracMap_rcliffFamilyClass",
+   "IndexTheory.Real.rdiracKMap",
+   "IndexTheory.Real.rdiracKMap_rcliffFamilyClass"
   ],
   "real_asserted": true,
-  "comment": "`α^k_{l,A}` maps `K(𝒞_{k+l} ⊗̂ A) → K(𝒞_l ⊗̂ A)` for all `l` (for l = 0 the target is `K(𝒞_0 ⊗̂ A)`; the `K(A)`-valued `α^n_{0,A}` is `diracKMap`). The Real value formula goes through `rfamilyAlphaClass` and `rcliffFamilyClass_alphaHat`."
+  "comment": "For l ≥ 1 both versions are formalised: `diracMap`, `rdiracMap` with their values on families (the Real formula goes through `rfamilyAlphaClass` and `rcliffFamilyClass_alphaHat`). For l = 0 these maps have target `K(𝒞_0 ⊗̂ A)`, whereas the note's target is `K_0(A) = K(A)`. The `K(A)`-valued `α^k_{0,A}` is encoded as `diracKMap = (d_{k,A})_*`, with the value formula `diracKMap_cliffFamilyClass_eq_alphaHat` in the plain version. Missing: the formula `α^k_{0,A}[Ψ]_k = [α̂(χ_t)]_0` in `KR(A)` for Real lifts; for `rdiracKMap` only `(d_{k,A})_*[Ψ]_k = ∂_δ(Ψ)` is proved."
  },
  "clifford_dirac_map_well_defined": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.familyAlphaClass",
-   "IndexTheory.Bott.existsUnique_diracMap"
+   "IndexTheory.Bott.existsUnique_diracMap",
+   "IndexTheory.Bott.diracKMap_cliffFamilyClass_eq_alphaHat"
   ],
   "real": [
    "IndexTheory.Real.rfamilyAlphaClass",
-   "IndexTheory.Real.existsUnique_rdiracMap"
+   "IndexTheory.Real.existsUnique_rdiracMap",
+   "IndexTheory.Real.rdiracKMap_rcliffFamilyClass"
   ],
   "real_asserted": true,
-  "comment": "`J(Ψ)` is the lift-independent class `familyAlphaClass Ψ` (equal to `[α̂(χ_t)]_l` for every lift by `cliffFamilyClass_alphaHat`). The descent hypotheses are `familyAlphaClass_conj`, `_sum`, `_eq_of_homotopy`, `_zero`, with Real analogues in `Real/DiracMap.lean`."
+  "comment": "For l ≥ 1 both versions are formalised: `J(Ψ)` is the lift-independent class `familyAlphaClass Ψ` (equal to `[α̂(χ_t)]_l` for every lift by `cliffFamilyClass_alphaHat`), and the descent hypotheses are `familyAlphaClass_conj`, `_sum`, `_eq_of_homotopy`, `_zero`, with Real analogues in `Real/DiracMap.lean`. For l = 0 the two `∃!` statements concern maps into `K(𝒞_0 ⊗̂ A)`, not into `K_0(A) = K(A)`. Missing for the `K(A)`-valued map: the plain version has existence (`diracKMap` with `diracKMap_cliffFamilyClass_eq_alphaHat`) but no uniqueness statement; the Real version has neither uniqueness nor the formula `[α̂(χ_t)]_0` for Real lifts (only `rdiracKMap_rcliffFamilyClass`, with value `∂_δ(Ψ)`)."
  },
  "clifford_family_class": {
   "status": "complete",
@@ -474,7 +480,7 @@
   "comment": "`g ∈ O(m)` is encoded as `V m ≃ₗᵢ[ℝ] V m`; `ρ_g Θ` is defined directly as a `CliffFamily` (formula `incl_cliffFamilyRho_apply`), and `isReal_cliffFamilyRho` gives preservation of Real families."
  },
  "clifford_orthogonal_action_properties": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.cliffFamilyRho_mul",
    "IndexTheory.Bott.cliffKRho_cliffFamilyClass",
@@ -487,7 +493,7 @@
    "IndexTheory.Real.rcliffKRho_eq_of_path"
   ],
   "real_asserted": true,
-  "comment": "`R_g` is defined as `(ρ_g)_* = K.map (cliffCoeffAlgRho A g)` and shown to satisfy the family formula, uniqueness, the composition laws (`cliffKRho_mul`, `cliffKRho_one`) and path invariance. In the Real version uniqueness is not stated separately; it follows at once from `rcliffFamilyClass_surjective`."
+  "comment": "The plain version is complete: `R_g` is defined as `(ρ_g)_* = K.map (cliffCoeffAlgRho A g)` and shown to satisfy the family formula, uniqueness, the composition laws (`cliffKRho_mul`, `cliffKRho_one`) and path invariance. In the Real version the family formula, the composition laws (`rcliffKRho_mul`, `rcliffKRho_one`) and path invariance are formalised. Missing: uniqueness of the Real `R_g` (the analogue of `cliffKRho_unique`; it would follow from `rcliffFamilyClass_surjective`)."
  },
  "compact_matrices_in_a_homogeneous_basis": {
   "status": "related",
@@ -656,7 +662,7 @@
   "comment": "The plain statement is complete. In the Real version, `d_{n,A}` is Real and `(d_{n,A})_*[Ψ]_n = ∂_δ(Ψ)` in `KR(A)` (`rcliffDiracClass`). The Real comparison with `[α̂(χ_t)]_0` for Real lifts (the Real analogue of `cliffDiracClass_eq_alphaHat`) is not formalised."
  },
  "dirac_bott_commutation": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.cliffBottHom0_diracKMap"
   ],
@@ -664,7 +670,7 @@
    "IndexTheory.Real.rcliffBottHom0_rdiracKMap"
   ],
   "real_asserted": true,
-  "comment": "Stated as `β^n_{0,A}(α^n_{0,A} x) = α^n_{n,A}(R_h(β^n_{n,A} x))` with `h = blockSwap n` and `α^n_{0,A} = diracKMap`; the family form is `cliffBottHom0_cliffDiracClass`."
+  "comment": "Stated as `β^n_{0,A}(α^n_{0,A} x) = α^n_{n,A}(R_h(β^n_{n,A} x))` with `h = blockSwap n` and `α^n_{0,A} = diracKMap`; the family form is `cliffBottHom0_cliffDiracClass`. In the Real version `α^n_{0,A}` is `rdiracKMap = (d_{n,A})_*` by definition. Missing: its agreement with the formula of `clifford_dirac_map` in `KR(A)`, which is only proved in the form stated there."
  },
  "dirac_bott_identity": {
   "status": "complete",
@@ -727,17 +733,18 @@
   "comment": "The plain items 1–3 are complete. Missing in the Real version of item 2: there is no general Real-invariance of `K^G` (for `G` closed under `τ_F`) and no existence of Real lifts with values in `K^G`. These are only proved for the specific `G` of the Dirac construction (`realInvariant_dcKG`)."
  },
  "dirac_inverse_map": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Bott.diracInverseMap",
    "IndexTheory.Bott.diracInverseMap_eq_of_pos",
    "IndexTheory.Bott.diracInverseMap_eq_of_zero"
   ],
   "real": [
-   "IndexTheory.Real.rdiracInverseMap"
+   "IndexTheory.Real.rdiracInverseMap",
+   "IndexTheory.Real.rdiracInverseMap_eq_of_iso"
   ],
   "real_asserted": true,
-  "comment": "Computed with the fixed isometry `bpIso W`; `diracInverseMap_eq_of_pos` gives the formula for every `ι`. `α^n_{0,A}` is encoded as `diracKMap = (d_{n,A})_*`, whose value on families is `diracKMap_cliffFamilyClass_eq_alphaHat`; no separate lemma identifies it with `diracMap n 0` (which has target `K(𝒞_0 ⊗̂ A)`)."
+  "comment": "The defining formulas are formalised in both versions, computed with the fixed isometry `bpIso W`; `diracInverseMap_eq_of_pos`, `diracInverseMap_eq_of_zero` and, in the Real version, `rdiracInverseMap_eq_of_iso` give them for every `ι`. Missing: the note's assertion that `(d_{n,A})_*` is exactly `α^n_{0,A}` of `clifford_dirac_map`. In the plain version `diracKMap_cliffFamilyClass_eq_alphaHat` gives the value on every family, but uniqueness of the `K(A)`-valued map is not stated; in the Real version the value formula `[α̂(χ_t)]_0` is missing as well."
  },
  "direct_sum_respects_equivalence": {
   "status": "complete",
@@ -815,18 +822,18 @@
   "status": "complete",
   "plain": [
    "IndexTheory.Analysis.Exterior.sumMap",
-   "IndexTheory.Bott.cliffBottSumUnitary",
+   "IndexTheory.Bott.extSumUnitary",
    "IndexTheory.Analysis.Exterior.sumOp_conj_cPlus",
    "IndexTheory.Analysis.Exterior.sumOp_conj_degree"
   ],
   "real": [
-   "IndexTheory.Real.isReal_cliffBottSumUnitary"
+   "IndexTheory.Real.isReal_extSumUnitary"
   ],
   "real_asserted": true,
-  "comment": "$\\mathsf j$ is `sumMap` on the coordinate model `ΛTensor k l`, and `cliffBottSumUnitary` (also `extSumUnitary`) is the even unitary of graded Hilbert spaces. The conjugation formulas are `sumOp_conj_cPlus`/`sumOp_conj_cMinus`/`sumOp_conj_degree`, with `cliffBottSumUnitary_conj_cPlus` on the Hilbert tensor product. Uniqueness is immediate from the basis formula `sumMap_single_eq_wedge`."
+  "comment": "$\\mathsf j$ is `sumMap` on the coordinate model `ΛTensor k l`, and `extSumUnitary` is the even unitary of graded Hilbert spaces. The conjugation formulas are `sumOp_conj_cPlus`/`sumOp_conj_cMinus`/`sumOp_conj_degree`, with `extSumUnitary_conj_cPlus` on the Hilbert tensor product. Uniqueness is immediate from the basis formula `sumMap_single_eq_wedge`."
  },
  "exterior_algebra_operators": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Analysis.Exterior.Λ",
    "IndexTheory.Analysis.Exterior.eps",
@@ -838,10 +845,10 @@
    "IndexTheory.Real.Bott.instRealHilbertModuleExtH"
   ],
   "real_asserted": true,
-  "comment": "This uses a coordinate model: $\\Lambda_V$ is `Λ n = ℓ²(Finset (Fin n))` for $V=\\mathbb R^n$, with `eps`, `iota` (`iota_eq_adjoint`), `cPlus`, `cMinus`, `degree`, `grading`, and with `extMap g` for $g\\in O(n)$. A general $V$ (and an isometry $V\\to V'$) is handled by a chosen orthonormal basis, and `orthonormal_wedge` shows that the choice does not matter. The Real structure is `conjΛ`."
+  "comment": "Formalised only for $V=\\mathbb R^n$, in a coordinate model: $\\Lambda_{\\mathbb R^n}$ is `Λ n = ℓ²(Finset (Fin n))`, with `eps`, `iota` (`iota_eq_adjoint`), `cPlus`, `cMinus`, `degree`, `grading`, the Real structure `conjΛ`, and `extMap g` for $g\\in O(n)$; `orthonormal_wedge` shows that the wedges of every orthonormal basis of $\\mathbb R^n$ are orthonormal. Missing: $\\Lambda_V$ with its operators for a general finite-dimensional $V$, and $\\Lambda(g)$ for an isometry $g\\colon V\\to V'$ (elsewhere the library replaces $V$ by $\\mathbb R^{\\dim V}$ through a fixed orthonormal basis)."
  },
  "exterior_algebra_relations": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.Analysis.Exterior.iota_wedge",
    "IndexTheory.Analysis.Exterior.cPlus_anticomm",
@@ -853,7 +860,7 @@
    "IndexTheory.Real.Exterior.isRealOp_extMap"
   ],
   "real_asserted": false,
-  "comment": "All five items are proved in the coordinate model $V=\\mathbb R^n$ with $g\\in O(n)$ (`iota_wedge` with 0-based sign, `eps_anticomm`/`iota_eps_anticomm`, `star_cPlus`/`star_cMinus`, `grading_mul_cPlus`, `sum_eps_mul_iota`, `extMapOp_mem_unitary`, `extMapOp_mul_*`). Commutation with complex conjugation is `isRealOp_cPlus`/`isRealOp_cMinus`/`isRealOp_extMap` in `IndexTheory.Real.Exterior`."
+  "comment": "All five items are proved, but only for $V=\\mathbb R^n$ in the coordinate model and $g\\in O(n)$ (`iota_wedge` with 0-based sign, `eps_anticomm`/`iota_eps_anticomm`, `star_cPlus`/`star_cMinus`, `grading_mul_cPlus`, `sum_eps_mul_iota`, `extMapOp_mem_unitary`, `extMapOp_mul_*`). Commutation with complex conjugation is `isRealOp_cPlus`/`isRealOp_cMinus`/`isRealOp_extMap` in `IndexTheory.Real.Exterior`. Missing: a general finite-dimensional $V$ with an arbitrary orthonormal basis (item 4), and isometries $g\\colon V\\to V'$ (item 5)."
  },
  "exterior_inner_product": {
   "status": "partial",
@@ -1093,7 +1100,7 @@
   "comment": "`𝒮` is a type synonym of Mathlib's `C₀(ℝ, ℂ)` carrying the reflection grading. Evenness of `u` and oddness of `v` are `isEven_u`/`isOdd_v`; real-valuedness is `star_u`/`star_v`."
  },
  "graded_sum_existence": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.KTheory.gradedSum",
    "IndexTheory.KTheory.gradedSum_unique",
@@ -1104,7 +1111,7 @@
    "IndexTheory.Real.isReal_gradedSum"
   ],
   "real_asserted": true,
-  "comment": "Existence comes from `gradedSum` with `gradedSum_u` and `gradedSum_v`; uniqueness among all ⋆-homomorphisms from `gradedSum_unique`. The containment `χ(f) ∈ C⋆({U,V})` follows from the generic `SpectralAlgebra.mem_of_u_v` and is not stated separately."
+  "comment": "Existence comes from `gradedSum` with `gradedSum_u` and `gradedSum_v`; uniqueness among all ⋆-homomorphisms from `gradedSum_unique`; Realness from `isReal_gradedSum`. Missing: the containment `χ(f) ∈ C⋆({U,V})` is not stated (it would follow from the generic `SpectralAlgebra.mem_of_u_v`)."
  },
  "graded_sum_of_homomorphisms": {
   "status": "complete",
@@ -1573,7 +1580,7 @@
   "comment": "Formalised: positivity of the form (`tinner_self_nonneg`), that `(E ⊗ F)/N` is an inner-product module, and that the elements (4.3) lie in `N` (`InteriorTensor.smul_op_tmul`). Missing: the reverse inclusion `N ⊆ R`, i.e. the identification `N = R`."
  },
  "lance_interior_tensor_product": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.HilbertModules.InteriorTensor",
    "IndexTheory.HilbertModules.InteriorTensor.Alg",
@@ -1582,7 +1589,7 @@
   ],
   "real": [],
   "real_asserted": false,
-  "comment": "`E ⊗_[ι] F` is the completion of `Alg E ι`, the quotient of `E ⊗[ℂ] F` by the null space `N` of `tinner`; this matches the note's description `E ⊗_A F = (E ⊗_alg F)/N`. Everything is set up for graded `A`, `B`, `E`, `F` and graded `ι`; the ungraded case is the trivial grading."
+  "comment": "`E ⊗_[ι] F` is the completion of `Alg E ι`, the quotient of `E ⊗[ℂ] F` by the null space `N` of `tinner`, which is the note's second description `E ⊗_A F = (E ⊗_alg F)/N`. Missing: Lance's definition of `E ⊗_A F` as the quotient by the span of the elements (4.3), i.e. the identification of that span with `N` (only the inclusion in `N` is proved, `InteriorTensor.smul_op_tmul`; see `lance_interior_tensor_inner_product`). Everything is set up for graded `A`, `B`, `E`, `F` and graded `ι`; the ungraded case is the trivial grading."
  },
  "lance_tensor_one_homomorphism": {
   "status": "complete",
@@ -1887,10 +1894,10 @@
  "pushforward_of_hilbert_space_cycles": {
   "status": "complete",
   "plain": [
-   "IndexTheory.Bott.K_map_mk_twisted",
-   "IndexTheory.Bott.TwistedIsometry.compacts",
-   "IndexTheory.Bott.TwistedIsometry.compacts_θ",
-   "IndexTheory.Bott.coeffTwisted"
+   "IndexTheory.KTheory.K_map_mk_twisted",
+   "IndexTheory.HilbertModules.TwistedIsometry.compacts",
+   "IndexTheory.HilbertModules.TwistedIsometry.compacts_θ",
+   "IndexTheory.HilbertModules.coeffTwisted"
   ],
   "real": [
    "IndexTheory.Real.KR_map_mk_twisted",
@@ -1900,7 +1907,7 @@
   "comment": "Proved for an arbitrary twisted isometry `τ : E → E'` along `ϑ` and specialised via `coeffTwisted ϑ H`. `j_* ∘ Ad(U)` is encoded as the single map `τ.push.embCompacts` (in `TwistedIsometry.compacts`), and the rank-one formula is `TwistedIsometry.compacts_θ`."
  },
  "pushforward_respects_equivalence": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.KTheory.Cycle.Equiv.pushforward",
    "IndexTheory.KTheory.Cycle.pushforward_sum_iso",
@@ -1911,14 +1918,14 @@
    "IndexTheory.Real.RCycle.RIso.pushforwardSum"
   ],
   "real_asserted": true,
-  "comment": "Preservation of `∼` and `ψ_*(x ⊕ y) ≅ ψ_* x ⊕ ψ_* y` are formalised in both versions. The equality `ψ_*(0,0) = (0,0)` is not a separate lemma: in Lean `ψ_*(0,0)` is the zero homomorphism on `0 ⊗_ψ B`, and at the level of `K` it is `map_zero` of the additive `K.map`."
+  "comment": "Preservation of `∼` and `ψ_*(x ⊕ y) ≅ ψ_* x ⊕ ψ_* y` are formalised in both versions. Missing: `ψ_*(0,0) = (0,0)` is not stated for cycles, in either version; on classes it is `map_zero` of the additive `K.map`."
  },
  "pushforward_tensor_isometry": {
   "status": "complete",
   "plain": [
-   "IndexTheory.Bott.coeffTwisted",
-   "IndexTheory.Bott.TwistedIsometry.push",
-   "IndexTheory.Bott.coeffTwisted_push_tmul"
+   "IndexTheory.HilbertModules.coeffTwisted",
+   "IndexTheory.HilbertModules.TwistedIsometry.push",
+   "IndexTheory.HilbertModules.coeffTwisted_push_tmul"
   ],
   "real": [
    "IndexTheory.Real.isReal_coeffTwisted",
@@ -2015,7 +2022,7 @@
   "comment": "`Δ` (`comul`), its Realness (`isReal_comul`), the counit `ε = scalarCounit` (as `counit` into `ℂ`) and its Realness `isReal_scalarCounit` (`ε(f̄) = conj(ε f)`, with conjugation on `ℂ`) are formalised."
  },
  "spectral_comultiplication_existence": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.KTheory.comul",
    "IndexTheory.KTheory.comul_v",
@@ -2026,10 +2033,10 @@
    "IndexTheory.Real.isReal_comul"
   ],
   "real_asserted": true,
-  "comment": "`comul` is built by functional calculus, with `comul_u`, `comul_v`, and uniqueness among all ⋆-homomorphisms (`comul_unique`). The claim about the image follows by applying the generic `SpectralAlgebra.mem_of_u_v` to the closed ⋆-subalgebra generated by `Δ u` and `Δ v`; it is not stated as a separate lemma."
+  "comment": "`comul` is built by functional calculus, with `comul_u`, `comul_v`, uniqueness among all ⋆-homomorphisms (`comul_unique`) and Realness (`isReal_comul`). Missing: the claim that the image lies in the C⋆-subalgebra generated by `Δ u` and `Δ v` is not stated (it would follow from the generic `SpectralAlgebra.mem_of_u_v`)."
  },
  "spectral_comultiplication_laws": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.KTheory.assoc_comp_map_comul_comp_comul",
    "IndexTheory.KTheory.comm_comp_comul",
@@ -2038,7 +2045,7 @@
   ],
   "real": [],
   "real_asserted": true,
-  "comment": "Coassociativity is stated between the nested binary products, as `assoc ∘ (Δ ⊗̂ id) ∘ Δ = (id ⊗̂ Δ) ∘ Δ`, because there is no simultaneous triple product. The identities are the same in the Real version, so no separate Real declarations exist."
+  "comment": "Items 2 and 3 are formalised as stated. Item 1 is formalised only between the nested binary products, as `assoc ∘ (Δ ⊗̂ id) ∘ Δ = (id ⊗̂ Δ) ∘ Δ`. Missing: the simultaneous triple product `T(𝒮, 𝒮, 𝒮)` and the insertion maps into it, and hence coassociativity as an identity of maps `𝒮 → T(𝒮, 𝒮, 𝒮)`. The identities are the same in the Real version, so no separate Real declarations exist."
  },
  "spectral_cycle": {
   "status": "complete",
@@ -2110,7 +2117,7 @@
   "comment": "Item 3 is packaged as a descent principle on the quotient `K(A)` (`K.liftStandard` with `K.liftStandard_mk_standard`, and uniqueness by `K.funext_standard`), which is equivalent to the note's formulation. The proof follows a different route, Kasparov stabilisation over `A[0,1]`."
  },
  "standard_hilbert_module": {
-  "status": "complete",
+  "status": "partial",
   "plain": [
    "IndexTheory.HilbertModules.StandardModule",
    "IndexTheory.HilbertModules.nonempty_stdHilbTensorUnitary",
@@ -2122,7 +2129,7 @@
    "IndexTheory.Real.StandardModule.isReal_coordinates"
   ],
   "real_asserted": true,
-  "comment": "Encoding: `Ĥ_A` is defined as the completion `ℓ̂²(A)` of finitely supported `Bool × ℕ → A`, with `ℓ̂² = ℓ²(ℕ) ⊕ ℓ²(ℕ)ᵒᵖ` instead of `L²[0,∞)²`. `nonempty_stdHilbTensorUnitary` (Real: `Real.exists_isReal_stdHilbTensorUnitary`) identifies it with `ℓ̂² ⊗ A` by an even unitary. Standard cycles and homomorphisms are `Cycle.standard` and `StandardHom`."
+  "comment": "Formalised with a different model: `Ĥ_A` is the completion `ℓ̂²(A)` of finitely supported `Bool × ℕ → A`, and `ℓ̂²` is `ℓ²(ℕ) ⊕ ℓ²(ℕ)ᵒᵖ`. `nonempty_stdHilbTensorUnitary` (Real: `Real.exists_isReal_stdHilbTensorUnitary`) identifies `Ĥ_A` with `ℓ̂² ⊗ A` by an even unitary. Standard cycles and homomorphisms are `Cycle.standard` and `StandardHom`. Missing: the note's `ℓ̂² = L²([0,∞)) ⊕ L²([0,∞))` and an even (Real) unitary between it and the sequence model."
  },
  "standard_matrix_corner_restriction": {
   "status": "related",

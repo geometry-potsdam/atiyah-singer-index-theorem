@@ -109,12 +109,7 @@ theorem map_eq_of_realHomotopic {ψ₀ ψ₁ : A →⋆ᵍʳ B}
 @[simp] theorem map_zero : map (0 : A →⋆ᵍʳ B) = 0 := by
   refine AddMonoidHom.ext fun a => ?_
   induction a using KR.ind with | h x => ?_
-  have hsub : ∀ u : (x.pushforward (0 : A →⋆ᵍ B)).E, u = 0 :=
-    InteriorTensor.eq_zero_of_apply_eq_zero _ (fun a => by
-      change leftMulHom ((0 : A →⋆ᵍ B) a) = 0
-      rw [GradedHom.zero_apply, _root_.map_zero])
-  have hφ : (x.pushforward (0 : A →⋆ᵍ B)).φ = 0 :=
-    GradedHom.ext fun f => Subtype.ext (Adjointable.ext fun e => (hsub _).trans (hsub _).symm)
+  have hφ : (x.pushforward (0 : A →⋆ᵍ B)).φ = 0 := x.toCycle.pushforward_zero_φ
   change mk (x.pushforward (0 : A →⋆ᵍ B)) = 0
   rw [RCycle.eq_zeroOn_of_φ_eq_zero hφ]
   exact mk_eq_mk.2 (RCycle.Equiv.zeroOn_zero _)

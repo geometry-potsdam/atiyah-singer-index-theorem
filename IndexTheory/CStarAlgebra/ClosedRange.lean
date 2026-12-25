@@ -5,6 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
+public import IndexTheory.CStarAlgebra.GradedAlgebra
 public import IndexTheory.CStarAlgebra.PathLifting
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unique
@@ -31,10 +32,6 @@ namespace NonUnitalStarAlgHom
 
 variable {D D' : Type*} [NonUnitalCStarAlgebra D] [NonUnitalCStarAlgebra D']
 
-lemma continuous_of_cstar' (φ : D →⋆ₙₐ[ℂ] D') : Continuous φ :=
-  AddMonoidHomClass.continuous_of_bound φ 1 fun x => by
-    rw [one_mul]; exact NonUnitalStarAlgHom.norm_apply_le φ x
-
 /-- A self-adjoint element can be replaced, without changing its image under `φ`, by a
 self-adjoint element of norm at most `‖φ(a)‖`. -/
 lemma exists_selfAdjoint_lift (φ : D →⋆ₙₐ[ℂ] D') {a : D} (ha : IsSelfAdjoint a) :
@@ -47,7 +44,7 @@ lemma exists_selfAdjoint_lift (φ : D →⋆ₙₐ[ℂ] D') {a : D} (ha : IsSelf
     rw [min_eq_right hc, max_eq_right (by linarith)]
   have hφa : IsSelfAdjoint (φ a) := ha.map φ
   refine ⟨cfcₙ g a, ?_, ?_⟩
-  · rw [φ.map_cfcₙ g a hg.continuousOn hg0 φ.continuous_of_cstar' ha hφa]
+  · rw [φ.map_cfcₙ g a hg.continuousOn hg0 φ.continuous_of_cstar ha hφa]
     refine (cfcₙ_congr fun t ht => ?_).trans (cfcₙ_id ℝ (φ a))
     have h := quasispectrum.norm_le_norm_of_mem ht
     rw [Real.norm_eq_abs, abs_le] at h
@@ -98,7 +95,7 @@ lemma exists_lift_norm_le (φ : D →⋆ₙₐ[ℂ] D') (x : D) :
 /-- A ⋆-homomorphism of C⋆-algebras with dense range is surjective (its range is closed). -/
 theorem surjective_of_denseRange (φ : D →⋆ₙₐ[ℂ] D') (h : DenseRange φ) :
     Function.Surjective φ := by
-  refine AddMonoidHom.surjective_of_approx (φ : D →+ D') φ.continuous_of_cstar' (5 / 2)
+  refine AddMonoidHom.surjective_of_approx (φ : D →+ D') φ.continuous_of_cstar (5 / 2)
     (by norm_num) fun y => ?_
   rcases eq_or_ne y 0 with rfl | hy
   · exact ⟨0, by simp, by simp⟩

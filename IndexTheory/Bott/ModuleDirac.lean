@@ -7,7 +7,7 @@ module
 
 public import IndexTheory.Analysis.FourierMultipliers
 public import IndexTheory.Analysis.OscillatorFactorization
-public import IndexTheory.HilbertModules.ScalarHilbert
+public import IndexTheory.KTheory.GradedHilbertSpaces
 public import IndexTheory.HilbertModules.HilbertSpaceTensorIdentities
 public import IndexTheory.KTheory.FunctionAlgebrasC0
 public import IndexTheory.KTheory.AsymptoticMorphism
@@ -833,6 +833,10 @@ structure CliffordSystem where
   anticomm : ∀ i j, δ i * δ j + δ j * δ i = if i = j then 2 else 0
 
 namespace CliffordSystem
+
+/-- Clifford systems are determined by their operators. -/
+theorem ext_δ {δ δ' : CliffordSystem k C F} (h : δ.δ = δ'.δ) : δ = δ' := by
+  cases δ; cases δ'; cases h; rfl
 
 variable (δ : CliffordSystem k C F)
 

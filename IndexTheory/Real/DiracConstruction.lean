@@ -37,22 +37,9 @@ set_option linter.unusedSectionVars false
 namespace IndexTheory.Real
 
 open HilbertModules KTheory Conj IndexTheory.Bott HilbTensor
-open Analysis.Exterior (V stdVec)
-open IndexTheory.Real.Exterior (conjΛ)
+open Analysis.Exterior (V stdVec appendHomeomorph)
 
 universe u
-
-/-! ### `𝗃 : Λ_k ⊗ Λ_l ≅ Λ_{k+l}` -/
-
-variable (k l : ℕ) in
-lemma isReal_extSumUnitary : (extSumUnitary k l).IsReal :=
-  InteriorTensor.realOp_comm_of_tmul (scalarHom ℂ (ExtH l))
-    (extSumUnitary k l).toLinearMap (extSumUnitary k l).toIsometry.continuous
-    fun a b => by
-      change extSumUnitary k l (HilbTensor.tmul ℂ _ _) =
-        realOp (A := ℂ) (extSumUnitary k l (HilbTensor.tmul ℂ a b))
-      rw [extSumUnitary_tmul, extSumUnitary_tmul]
-      exact (conjΛ_sumMap_tmul _ _).symm
 
 /-! ### Currying and `Π_K` -/
 
@@ -61,7 +48,7 @@ section PiFam
 variable {X Y D : Type*} [TopologicalSpace X] [TopologicalSpace Y] [NonUnitalCStarAlgebra D]
   [Grading D] [RealStructure D]
 
-lemma isReal_C0curry : (C0curry : C₀(X × Y, D) →⋆ᵍ C₀(X, C₀(Y, D))).IsReal := fun _ => rfl
+lemma isReal_C0curry : (C0.curry : C₀(X × Y, D) →⋆ᵍ C₀(X, C₀(Y, D))).IsReal := fun _ => rfl
 
 variable [T2Space Y] [LocallyCompactSpace Y] [PartialOrder D] [StarOrderedRing D]
   (K : Type*) [NormedAddCommGroup K] [NormedSpace ℂ K] [SMul ℂᵐᵒᵖ K] [CStarModule ℂᵐᵒᵖ K]
@@ -217,15 +204,16 @@ theorem ralphaClass_eq_of_homotopy (Ψ : unitInterval → CliffDatum k l A H.toG
     ralphaClass (hr 0) = ralphaClass (hr 1) :=
   rcayleyClass_eq_of_homotopy (rdcG k l A H)
     (fun s => (AsymptoticAlgebra.map (alphaBridge k l A H.toGHilb)).comp (diracSumKG (Ψ s)))
-    (fun f => (gradedHom_continuous (AsymptoticAlgebra.map (alphaBridge k l A H.toGHilb))).comp
+    (fun f => (GradedHom.continuous (AsymptoticAlgebra.map (alphaBridge k l A H.toGHilb))).comp
       (continuous_diracSumKG Ψ hΨ f))
     (fun s => (isReal_asymptoticMap (isReal_alphaBridge k l A H)).comp (isReal_diracSumKG (hr s)))
 
 theorem ralphaClass_zero :
     ralphaClass (Ψ := (0 : CliffDatum k l A H.toGHilb (V l))) (fun _ => realConj_zero.symm) =
       0 :=
-  (rcayleyClass_congr' ((congrArg (GradedHom.comp _) diracSumKG_zero).trans
-    (dcComp_zero _))).trans (rcayleyClass_zero _)
+  (rcayleyClass_congr' ((congrArg
+    (GradedHom.comp (AsymptoticAlgebra.map (alphaBridge k l A H.toGHilb))) diracSumKG_zero).trans
+      (dcComp_zero _))).trans (rcayleyClass_zero _)
 
 lemma isReal_famDatum {Ψ : CliffFamily H.toGHilb A (k + l)} (hΨ : Ψ.IsReal) :
     (famDatum Ψ).IsReal :=
@@ -244,7 +232,7 @@ theorem rfamilyAlphaClass_eq_of_homotopy (Ψ : unitInterval → CliffFamily H.to
     (hΨ : ∀ f, Continuous fun s => Ψ s f) (hr : ∀ s, (Ψ s).IsReal) :
     rfamilyAlphaClass (hr 0) = rfamilyAlphaClass (hr 1) :=
   ralphaClass_eq_of_homotopy (fun s => famDatum (Ψ s))
-    (fun f => (gradedHom_continuous (C0.pullbackHomeomorph _ (appendHomeo k l))).comp (hΨ f))
+    (fun f => (GradedHom.continuous (C0.pullbackHomeomorph _ (appendHomeomorph k l))).comp (hΨ f))
     (fun s => isReal_famDatum (hr s))
 
 theorem rfamilyAlphaClass_zero :

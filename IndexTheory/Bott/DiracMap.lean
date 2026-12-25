@@ -38,8 +38,9 @@ Plain (complex) version only.
   compared through a lift at one time (`dm_alphaClass_eq_of_hom`) and `cliffFamilyClass_conj`.
 * Sums (`familyAlphaClass_sum`): every structural map is natural for even *isometries*
   `j : H → H''` (`dm_dcShuffle_iso`, `dm_dcV_iso`, `dm_dcAssocL_iso`, `dm_dcAssoc_symm_iso`,
-  `dm_alphaHatK_iso`; `1 ⊗ j` is `liOneTensorIso`, and the naturality of `Π` and of the Clifford
-  bridge are `li_piFam_isometryTensor`, `li_cliffBridge_iso` of `Bott/BottDiracLeftInverse.lean`).
+  `dm_alphaHatK_iso`; `1 ⊗ j` is `HilbTensor.moduleIsometry`, and the naturality of `Π` and of
+  the Clifford bridge are `li_piFam_isometryTensor`, `li_cliffBridge_iso` of
+  `Bott/BottDiracLeftInverse.lean`).
   With `ι₁, ι₂` the inclusions into `H ⊕ H'` and the distributivity unitary `P_F`
   (`dmPF`): `(Ψ ⊕ Ψ')^♮ = P_F⁻¹ (Ψ^♮ ⊕ Ψ'^♮) P_F` (`dm_PF_conj_coeffForm`), so by
   `dirac_class_properties`, item 4 (`map_sumU_conj_comp_diracSum`),
@@ -281,26 +282,6 @@ lemma dm_symm_comm (P : EvenUnitary B E₁ E₂) (P' : EvenUnitary B E₃ E₄)
 
 end Squares
 
-/-- Clifford systems with the same operators are equal. -/
-lemma dm_cliffordSystem_ext {k : ℕ} {C : Type u} [NonUnitalCStarAlgebra C] [PartialOrder C]
-    [StarOrderedRing C] [Grading C] {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [SMul Cᵐᵒᵖ F] [CStarModule Cᵐᵒᵖ F] [CompleteSpace F] [GradedHilbertModule C F]
-    {δ δ' : CliffordSystem k C F} (h : ∀ j, δ.δ j = δ'.δ j) : δ = δ' := by
-  obtain ⟨d, _, _, _⟩ := δ
-  obtain ⟨d', _, _, _⟩ := δ'
-  obtain rfl : d = d' := funext h
-  rfl
-
-/-- `σ^Ψ` only depends on `δ` and `Ψ` (not on the commutation proof). -/
-lemma dm_diracSum_congr {k : ℕ} {C : Type u} [NonUnitalCStarAlgebra C] [PartialOrder C]
-    [StarOrderedRing C] [Grading C] {F : Type u} [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [SMul Cᵐᵒᵖ F] [CStarModule Cᵐᵒᵖ F] [CompleteSpace F] [GradedHilbertModule C F]
-    {δ δ' : CliffordSystem k C F} (hδ : δ = δ') {Ψ Ψ' : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))} (hΨ : Ψ = Ψ')
-    (hc : ∀ f x, Ψ f x ∈ δ.commutant) (hc' : ∀ f x, Ψ' f x ∈ δ'.commutant) :
-    δ.diracSum Ψ hc = δ'.diracSum Ψ' hc' := by
-  subst hδ hΨ
-  rfl
-
 section Conj
 
 variable {k l : ℕ} {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -321,7 +302,7 @@ lemma dm_dcRho_conj (w : EvenUnitary ℂ H H') (X : 𝓛[ℂ](ExtH (k + l))) :
 lemma dm_diracSystem_map (w : EvenUnitary ℂ H H') :
     (diracSystem k l A H Y).map (dmWF k l A Y w).conj (EvenUnitary.conj_one' _) =
       diracSystem k l A H' Y :=
-  dm_cliffordSystem_ext fun j => dm_dcRho_conj w (dcCliff k l j)
+  CliffordSystem.ext_δ (funext fun j => dm_dcRho_conj w (dcCliff k l j))
 
 variable (k l) in
 /-- The Clifford datum `Ad(1 ⊗ (w ⊗ 1)) ∘ Ψ` on `H'`. -/
@@ -336,7 +317,7 @@ lemma dm_coeffVal_conj (w : EvenUnitary ℂ H H') (Z : (cliffCompacts H A (k + l
   refine Subtype.ext ((coe_coeffVal _).trans ?_)
   refine ((congrArg (dcAssoc k l A H').symm.conj (incl_cliffConjHom _ Z)).trans ?_).trans
     (EvenUnitary.embCompacts_toIsometry _ _).symm
-  refine (evenUnitary_conj_conj_of_comm _ _ _ _ (dm_symm_comm _ _ _ _
+  refine (EvenUnitary.conj_conj_of_comm _ _ _ _ (dm_symm_comm _ _ _ _
     (fun z => dm_assoc_unitaryTensor w z)) _).trans ?_
   exact congrArg _ (coe_coeffVal Z).symm
 
@@ -345,14 +326,14 @@ theorem dm_coeffForm_conj (w : EvenUnitary ℂ H H') (Ψ : CliffDatum k l A H Y)
     (C0.map (dmWF k l A Y w).conj).comp (coeffForm Ψ) = coeffForm (dmDatumConj k l w Ψ) := by
   refine GradedHom.ext fun f => ZeroAtInftyContinuousMap.ext fun x => ?_
   change (dmWF k l A Y w).conj ((piFamInv (dcE k l H)
-      (C0.map (coeffVal k l A H) (C0curry (Ψ f) x)) : 𝓛[C₀(Y, A)](dcF k l A H Y))) =
+      (C0.map (coeffVal k l A H) (C0.curry (Ψ f) x)) : 𝓛[C₀(Y, A)](dcF k l A H Y))) =
     ((piFamInv (dcE k l H') (C0.map (coeffVal k l A H')
-      (C0curry (dmDatumConj k l w Ψ f) x)) : 𝓛[C₀(Y, A)](dcF k l A H' Y)))
+      (C0.curry (dmDatumConj k l w Ψ f) x)) : 𝓛[C₀(Y, A)](dcF k l A H' Y)))
   refine (EvenUnitary.embCompacts_toIsometry _ _).symm.trans (congrArg Subtype.val ?_)
   refine piFam_injective (K := dcE k l H') ?_
   refine (famInv_stdUnitary_unitaryTensor (dmWE k l w) _).trans ?_
   refine ((congrArg (C0.map _) (piFam_piFamInv (C0.map (coeffVal k l A H)
-    (C0curry (Ψ f) x)))).trans ?_).trans (piFam_piFamInv _).symm
+    (C0.curry (Ψ f) x)))).trans ?_).trans (piFam_piFamInv _).symm
   exact ZeroAtInftyContinuousMap.ext fun y => (dm_coeffVal_conj w (Ψ f (x, y))).symm
 /-- `(1 ⊗ W) (1 ⊗ S) (1 ⊗ W)⁻¹ = 1 ⊗ S'` for `S ∈ G`, `S' ∈ G'`: membership in `K^G`. -/
 theorem dm_conj_mem_dcKG (w : EvenUnitary ℂ H H') (X : (dcKG k l A H Y).Carrier) :
@@ -394,7 +375,7 @@ theorem dm_map_dmKappa_diracSumKG (w : EvenUnitary ℂ H H') (Ψ : CliffDatum k 
     (map_incl_comp_diracSumKG Ψ)).trans ?_
   refine (map_ampU_conj_comp_diracSum _ _ _ _ fun f x =>
     conj_comp_mem_commutant _ _ (coeffForm_mem_commutant Ψ) f x).trans ?_
-  exact dm_diracSum_congr (dm_diracSystem_map w) (dm_coeffForm_conj w Ψ) _ _
+  exact CliffordSystem.diracSum_congr (dm_diracSystem_map w) (dm_coeffForm_conj w Ψ) _ _
 
 /-- Naturality of `𝗏`: `𝗏' ((1 ⊗ (1 ⊗ w)) ⊗ 1) = (1 ⊗ (w' ⊗ 1)) 𝗏`. -/
 theorem dm_dcV_natural (w : EvenUnitary ℂ H H') (z : dcE' k l H ⊗ᴴ[A] A) :
@@ -419,7 +400,7 @@ theorem dm_alphaHatHom_dmKappa (w : EvenUnitary ℂ H H') (X : (dcKG k l A H Y).
         ((dcAssocL k l A H Y).toIsometry.embCompacts (dcKGToCompacts k l A H Y X)) := by
     refine Subtype.ext ((EvenUnitary.embCompacts_toIsometry _ _).trans
       (Eq.trans ?_ (EvenUnitary.embCompacts_toIsometry _ _).symm))
-    refine (evenUnitary_conj_conj_of_comm (ampU k (dmWF k l A Y w)) (dcAssocL k l A H' Y)
+    refine (EvenUnitary.conj_conj_of_comm (ampU k (dmWF k l A Y w)) (dcAssocL k l A H' Y)
       (dcAssocL k l A H Y) (InteriorTensor.unitaryTensor (scalarHom C₀(Y, A) C₀(Y, A))
         (moduleUnitary ℂ (L2H k) (dmWE k l w))) (dm_symm_comm _ _ _ _
       (fun z => dm_assoc_unitaryTensor (dmWE k l w) z)) ((dcKG k l A H Y).incl X)).trans ?_
@@ -435,7 +416,7 @@ theorem dm_alphaHatHom_dmKappa (w : EvenUnitary ℂ H H') (X : (dcKG k l A H Y).
   refine (congrArg (fun T : 𝒦[A](dcE' k l H' ⊗ᴴ[A] A) =>
     (dcV k l A H').conj (T : 𝓛[A](dcE' k l H' ⊗ᴴ[A] A))) h2).trans ?_
   refine (congrArg (dcV k l A H').conj (EvenUnitary.embCompacts_toIsometry _ _)).trans ?_
-  exact (evenUnitary_conj_conj_of_comm (InteriorTensor.unitaryTensor (scalarHom A A)
+  exact (EvenUnitary.conj_conj_of_comm (InteriorTensor.unitaryTensor (scalarHom A A)
     (moduleUnitary ℂ (L2H k) (dmWE k l w))) (dcV k l A H') (dcV k l A H)
     (moduleUnitary A (ExtH l) (InteriorTensor.unitaryTensor (scalarHom A A) (dmWH k w)))
     (dm_dcV_natural w) _).trans (congrArg _ (coe_alphaHatK_apply _ y).symm)
@@ -502,13 +483,13 @@ variable {F F' F₁ F₂ F₃ F₄ : Type*}
 section ModuleIsometry
 
 variable (B) (K) in
-/-- The even isometry `1 ⊗ J : K ⊗ F → K ⊗ F'` (`liOneTensorIso`). -/
+/-- The even isometry `1 ⊗ J : K ⊗ F → K ⊗ F'` (`HilbTensor.moduleIsometry`). -/
 abbrev dmModIso (J : EvenIsometry B F F') : EvenIsometry B (K ⊗ᴴ[B] F) (K ⊗ᴴ[B] F') :=
-  liOneTensorIso K J
+  HilbTensor.moduleIsometry _ K J
 
 lemma dmModIso_tmul (J : EvenIsometry B F F') (ξ : K) (x : F) :
     dmModIso B K J (tmul B ξ x) = tmul B ξ (J x) :=
-  liOneTensorIso_tmul K J ξ x
+  HilbTensor.moduleIsometry_tmul _ J ξ x
 
 end ModuleIsometry
 
@@ -1132,11 +1113,11 @@ variable {k l : ℕ} {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [St
 theorem dm_piFamInv_sum (D : CliffDatum k l A H Y) (D' : CliffDatum k l A H' Y)
     (Ds : CliffDatum k l A (H.sum H') Y)
     (hDs : ∀ f p, Ds f p = cliffSumHom H H' A (k + l) (D f p, D' f p)) (f : 𝒮) (x : Rk k) :
-    piFamInv (dcE k l (H.sum H')) (C0.map (coeffVal k l A (H.sum H')) (C0curry (Ds f) x)) =
+    piFamInv (dcE k l (H.sum H')) (C0.map (coeffVal k l A (H.sum H')) (C0.curry (Ds f) x)) =
       (isometryTensor C₀(Y, A) C₀(Y, A) (dmJE1 k l H H')).embCompacts
-          (piFamInv (dcE k l H) (C0.map (coeffVal k l A H) (C0curry (D f) x))) +
+          (piFamInv (dcE k l H) (C0.map (coeffVal k l A H) (C0.curry (D f) x))) +
         (isometryTensor C₀(Y, A) C₀(Y, A) (dmJE2 k l H H')).embCompacts
-          (piFamInv (dcE k l H') (C0.map (coeffVal k l A H') (C0curry (D' f) x))) := by
+          (piFamInv (dcE k l H') (C0.map (coeffVal k l A H') (C0.curry (D' f) x))) := by
   refine piFam_injective (K := dcE k l (H.sum H')) (ZeroAtInftyContinuousMap.ext fun y => ?_)
   refine (DFunLike.congr_fun (piFam_piFamInv _) y).trans ?_
   refine Eq.trans ?_ (DFunLike.congr_fun (map_add (piFam (Y := Y) (D := A)
@@ -1180,12 +1161,12 @@ theorem dm_PF_conj_coeffForm (D : CliffDatum k l A H Y) (D' : CliffDatum k l A H
   refine congrArg₂ (· + ·) ((dm_conj_emb _ _ _).trans ?_) ((dm_conj_emb _ _ _).trans ?_)
   · exact (congrArg (fun j : EvenIsometry C₀(Y, A) (dcF k l A H Y)
         (dcF k l A H Y ⊕[C₀(Y, A)] dcF k l A H' Y) => (j.embCompacts
-          (piFamInv (dcE k l H) (C0.map (coeffVal k l A H) (C0curry (D f) x))) :
+          (piFamInv (dcE k l H) (C0.map (coeffVal k l A H) (C0.curry (D f) x))) :
             𝓛[C₀(Y, A)](dcF k l A H Y ⊕[C₀(Y, A)] dcF k l A H' Y))) e1).trans
       (EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inl _))
   · exact (congrArg (fun j : EvenIsometry C₀(Y, A) (dcF k l A H' Y)
         (dcF k l A H Y ⊕[C₀(Y, A)] dcF k l A H' Y) => (j.embCompacts
-          (piFamInv (dcE k l H') (C0.map (coeffVal k l A H') (C0curry (D' f) x))) :
+          (piFamInv (dcE k l H') (C0.map (coeffVal k l A H') (C0.curry (D' f) x))) :
             𝓛[C₀(Y, A)](dcF k l A H Y ⊕[C₀(Y, A)] dcF k l A H' Y))) e2).trans
       (EvenIsometry.embCompacts_eq_of_isEmb (EvenIsometry.isEmb_inr _))
 
@@ -1193,7 +1174,7 @@ theorem dm_PF_conj_coeffForm (D : CliffDatum k l A H Y) (D' : CliffDatum k l A H
 lemma dm_diracSystem_sum :
     (diracSystem k l A (H.sum H') Y).map (dmPF k l A H H' Y).conj (EvenUnitary.conj_one' _) =
       (diracSystem k l A H Y).sum (diracSystem k l A H' Y) :=
-  dm_cliffordSystem_ext fun j => dm_PF_conj_dcRho (dcCliff k l j)
+  CliffordSystem.ext_δ (funext fun j => dm_PF_conj_dcRho (dcCliff k l j))
 
 variable (k l A H H' Y) in
 /-- `Γ = U₃ ∘ (1 ⊗ P_F) : L²(ℝᵏ) ⊗ F_{H ⊕ H'} ≅ (L²(ℝᵏ) ⊗ F_H) ⊕ (L²(ℝᵏ) ⊗ F_{H'})`. -/
@@ -1344,7 +1325,7 @@ theorem dm_diracSumKG_sum (D : CliffDatum k l A H Y) (D' : CliffDatum k l A H' Y
         (sumC0 (coeffForm D) (coeffForm D')) hcs :=
     (map_ampU_conj_comp_diracSum _ _ _ _ fun f x =>
       conj_comp_mem_commutant _ _ (coeffForm_mem_commutant Ds) f x).trans
-      (dm_diracSum_congr hδ hΨ _ _)
+      (CliffordSystem.diracSum_congr hδ hΨ _ _)
   have key2 := map_sumU_conj_comp_diracSum (diracSystem k l A H Y) (diracSystem k l A H' Y)
     (coeffForm_mem_commutant D) (coeffForm_mem_commutant D') hcs
   have hG : (dmGam k l A H H' Y).conj =

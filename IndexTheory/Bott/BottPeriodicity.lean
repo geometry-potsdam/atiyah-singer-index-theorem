@@ -19,7 +19,9 @@ public import IndexTheory.Bott.DiracBottCommutation
 
 Vault: `statements/bott_periodicity.md` (plain version), with
 `statements/bott_periodicity_for_coordinate_spaces.md`, `statements/bott_dirac_left_inverse.md`,
-`statements/dirac_bott_commutation.md`.
+`statements/dirac_bott_commutation.md`. The vault statement is adapted from Theorem 9.12 of Datta,
+*The spectral model of (Real) K-theory*, [arXiv:2410.21606v1](https://arxiv.org/abs/2410.21606v1),
+and lists its deviations from it.
 
 This file assembles the identities proved in the files of the campaign:
 
@@ -118,19 +120,6 @@ def bottCliffEquiv (n : ℕ) : K A ≃+ K (C₀(V n, CliffTensor A n)) :=
 
 section General
 
-/-- Mutually inverse graded ⋆-homomorphisms induce mutually inverse maps on `K`. -/
-def bpKEquiv {B C : Type u} [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-    [Grading B] [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C] [Grading C]
-    (φ : B →⋆ᵍ C) (ψ : C →⋆ᵍ B) (h1 : ψ.comp φ = GradedHom.id B)
-    (h2 : φ.comp ψ = GradedHom.id C) : K B ≃+ K C where
-  toFun := K.map φ
-  invFun := K.map ψ
-  left_inv x := (K.map_comp_apply ψ φ x).symm.trans
-    ((congrArg (fun χ => K.map χ x) h1).trans (DFunLike.congr_fun K.map_id x))
-  right_inv x := (K.map_comp_apply φ ψ x).symm.trans
-    ((congrArg (fun χ => K.map χ x) h2).trans (DFunLike.congr_fun K.map_id x))
-  map_add' := map_add _
-
 variable {A}
 variable {W : Type} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 
@@ -153,12 +142,7 @@ variable (A W)
 `D_{W,A} = D_{n,A} ≅ Cliff(ℝⁿ) ⊗̂ A`. -/
 def cliffCoeffAlgVKEquiv :
     K (cliffCoeffAlgV A W) ≃+ K (C₀(W, CliffTensor A (Module.finrank ℝ W))) :=
-  bpKEquiv (C0.map (cliffComparisonInv A (Module.finrank ℝ W)))
-    (C0.map (cliffComparison A (Module.finrank ℝ W)))
-    ((C0.map_comp _ _).symm.trans
-      ((congrArg C0.map cliffComparison_comp_inv).trans C0.map_id))
-    ((C0.map_comp _ _).symm.trans
-      ((congrArg C0.map cliffComparisonInv_comp).trans C0.map_id))
+  K.congr (GradedIso.C0map (Y := W) (cliffComparisonIso A (Module.finrank ℝ W)))
 
 /-- Bott periodicity with Clifford algebras for a general space `W` of dimension `n`:
 `K(A) ≅ K(C₀(W, Cliff(ℝⁿ) ⊗̂ A))`, the Bott map `β_A` followed by the comparison

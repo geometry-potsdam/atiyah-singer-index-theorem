@@ -73,7 +73,7 @@ formula) needs the amplification `ampSusp` and the Clifford family classes and i
 ## Deviations
 
 * Lifts are parametrized by `T = [1, ∞)` (`t₀ = 1`, the project convention of
-  `KTheory/AsymptoticAlgebra.lean`); a vault lift `(χ_t)_{t ≥ t₀}` is extended by `χ_{t₀}`.
+  `CStarAlgebra/AsymptoticAlgebra.lean`); a vault lift `(χ_t)_{t ≥ t₀}` is extended by `χ_{t₀}`.
 * `k = 0` is allowed (the vault assumes `k ≥ 1`; nothing here uses it).
 * The operator identities for `f(D_t)` (`ampU_conj_diracCalc`, `coeffHom_diracCalc`,
   `sumU_conj_diracCalc`) assume `0 < t` (the parameter of the asymptotic algebra is `t ≥ 1`;
@@ -227,6 +227,13 @@ def diracSum (Ψ : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))) (hc : ∀ f x, Ψ f x 
     𝒮 →⋆ᵍ 𝔄 𝓛[C](L2F C F k) :=
   gradedSum δ.diracAsymp ((mulAsymp (C := C) (F := F) (k := k)).comp Ψ)
     (δ.gradedCommute_diracAsymp_fieldAsymp Ψ hc)
+
+/-- `σ^Ψ` depends only on `δ` and `Ψ` (not on the commutation proof). -/
+lemma diracSum_congr {δ δ' : CliffordSystem k C F} (hδ : δ = δ')
+    {Ψ Ψ' : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))} (hΨ : Ψ = Ψ') (hc : ∀ f x, Ψ f x ∈ δ.commutant)
+    (hc' : ∀ f x, Ψ' f x ∈ δ'.commutant) : δ.diracSum Ψ hc = δ'.diracSum Ψ' hc' := by
+  subst hδ hΨ
+  rfl
 
 end CliffordSystem
 
@@ -410,6 +417,16 @@ theorem diracClass_congr {Ψ' : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))} (hΨ : Ψ
     (hc' : ∀ f x, Ψ' f x ∈ δ.commutant) (hK' : ∀ f x, Ψ' f x ∈ 𝒦[C](F)) :
     δ.diracClass Ψ hc hK = δ.diracClass Ψ' hc' hK' := by
   subst hΨ; rfl
+
+omit hK hc in
+/-- The Dirac class only depends on `δ` and `Ψ` (not on the membership proofs). -/
+theorem diracClass_congr₂ {δ δ' : CliffordSystem k C F} (hδ : δ = δ')
+    {Ψ Ψ' : 𝒮 →⋆ᵍ C₀(Rk k, 𝓛[C](F))} (hΨ : Ψ = Ψ')
+    (hc : ∀ f x, Ψ f x ∈ δ.commutant) (hK : ∀ f x, Ψ f x ∈ 𝒦[C](F))
+    (hc' : ∀ f x, Ψ' f x ∈ δ'.commutant) (hK' : ∀ f x, Ψ' f x ∈ 𝒦[C](F)) :
+    δ.diracClass Ψ hc hK = δ'.diracClass Ψ' hc' hK' := by
+  subst hδ hΨ
+  rfl
 
 /-! ### Relation to the suspended Dirac morphism -/
 

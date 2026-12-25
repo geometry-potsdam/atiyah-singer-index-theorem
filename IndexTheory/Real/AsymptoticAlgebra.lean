@@ -6,7 +6,7 @@ Authors: Rudolf Zeidler
 module
 
 public import IndexTheory.Real.QuasiCayley
-public import IndexTheory.KTheory.AsymptoticAlgebra
+public import IndexTheory.CStarAlgebra.AsymptoticAlgebra
 
 @[expose] public section
 

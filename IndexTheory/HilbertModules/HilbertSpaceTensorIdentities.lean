@@ -33,7 +33,8 @@ Notation: `H ⊗ᴴ[B] F` is the tensor product of a graded Hilbert space `H` wi
 * `InteriorTensor.sliceUnitary`, `InteriorTensor.boundedLift`: the extension principle (below).
 * `HilbTensor.flipUnitary`: the flip unitary `𝗌 : H₁ ⊗ (H₂ ⊗ F) ≅ H₂ ⊗ (H₁ ⊗ F)`,
   `ξ ⊗ (η ⊗ x) ↦ (-1)^{∂ξ∂η} η ⊗ (ξ ⊗ x)` (vault `hilbert_space_tensor_maps`, item 2).
-* `HilbTensor.moduleUnitary`, `HilbTensor.sumUnitaryRight`, `HilbTensor.coeffUnitary`: the
+* `HilbTensor.moduleIsometry`, `HilbTensor.moduleUnitary`, `HilbTensor.sumUnitaryRight`,
+  `HilbTensor.coeffUnitary`: the
   unitaries `H ⊗ F ≅ H ⊗ F'` (`ξ ⊗ x ↦ ξ ⊗ W x`), `H ⊗ (F ⊕ F') ≅ (H ⊗ F) ⊕ (H ⊗ F')` and
   `(H ⊗ F) ⊗_ρ C' ≅ H ⊗ (F ⊗_ρ C')` (vault `hilbert_space_tensor_carrier_maps`).
 
@@ -154,6 +155,59 @@ lemma embCompacts_toIsometry (U : EvenUnitary A E E') (K : 𝒦[A](E)) :
 lemma symm_conj_eq_of_conj_eq (U : EvenUnitary A E E') {T : 𝓛[A](E)} {S : 𝓛[A](E')}
     (h : U.conj T = S) : U.symm.conj S = T := by
   rw [← h, conj_symm_conj]
+
+@[simp] lemma symm_symm_apply (U : EvenUnitary A E E') (x : E) : U.symm.symm x = U x :=
+  U.symm.injective ((U.symm.apply_symm_apply x).trans (U.symm_apply_apply x).symm)
+
+/-- `U (U⁻¹ T U) U⁻¹ = T`. -/
+lemma conj_conj_symm (U : EvenUnitary A E E') (T : 𝓛[A](E')) : U.conj (U.symm.conj T) = T :=
+  Adjointable.ext fun y => by
+    rw [conj_apply, conj_apply, apply_symm_apply, symm_symm_apply, apply_symm_apply]
+
+/-- `U_* (U⁻¹)_* K = K` on compact operators. -/
+lemma embCompacts_symm_embCompacts (U : EvenUnitary A E E') (K : 𝒦[A](E')) :
+    U.toIsometry.embCompacts (U.symm.toIsometry.embCompacts K) = K :=
+  Subtype.ext ((embCompacts_toIsometry _ _).trans
+    ((congrArg U.conj (embCompacts_toIsometry _ _)).trans (conj_conj_symm U _)))
+
+/-- Conjugation by an even unitary is bijective on compact operators. -/
+lemma embCompacts_bijective (U : EvenUnitary A E E') :
+    Function.Bijective U.toIsometry.embCompacts :=
+  ⟨EvenIsometry.embCompacts_injective _, fun K =>
+    ⟨U.symm.toIsometry.embCompacts K, embCompacts_symm_embCompacts U K⟩⟩
+
+/-- `K U = U (U⁻¹ K U)`, pointwise. -/
+lemma apply_symm_embCompacts (U : EvenUnitary A E E') (K : 𝒦[A](E')) (e : E) :
+    (K : 𝓛[A](E')) (U e) = U ((U.symm.toIsometry.embCompacts K : 𝓛[A](E)) e) := by
+  rw [EvenIsometry.embCompacts_unitary_apply, apply_symm_apply, symm_symm_apply]
+
+/-- `U⁻¹_* ∘ (U ∘ k)_* ∘ Φ = k_* ∘ Φ`. -/
+lemma symm_embCompacts_comp_comp {X : Type*} [NonUnitalCStarAlgebra X] [Grading X]
+    (U : EvenUnitary A E E') (k : EvenIsometry A E'' E) (Φ : X →⋆ᵍ 𝒦[A](E'')) :
+    U.symm.toIsometry.embCompacts.comp ((U.toIsometry.comp k).embCompacts.comp Φ) =
+      k.embCompacts.comp Φ := by
+  have e : U.symm.toIsometry.comp (U.toIsometry.comp k) = k :=
+    EvenIsometry.ext fun x => U.symm_apply_apply _
+  exact GradedHom.ext fun f =>
+    (DFunLike.congr_fun (EvenIsometry.embCompacts_comp U.symm.toIsometry (U.toIsometry.comp k))
+      (Φ f)).symm.trans (congrArg (fun j : EvenIsometry A E'' E => j.embCompacts (Φ f)) e)
+
+/-- Conjugations along a commuting square of even unitaries agree. -/
+lemma conj_conj_of_comm {E₁ E₂ E₃ E₄ : Type*}
+    [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Aᵐᵒᵖ E₁] [CStarModule Aᵐᵒᵖ E₁]
+    [CompleteSpace E₁] [GradedHilbertModule A E₁]
+    [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Aᵐᵒᵖ E₂] [CStarModule Aᵐᵒᵖ E₂]
+    [CompleteSpace E₂] [GradedHilbertModule A E₂]
+    [NormedAddCommGroup E₃] [NormedSpace ℂ E₃] [SMul Aᵐᵒᵖ E₃] [CStarModule Aᵐᵒᵖ E₃]
+    [CompleteSpace E₃] [GradedHilbertModule A E₃]
+    [NormedAddCommGroup E₄] [NormedSpace ℂ E₄] [SMul Aᵐᵒᵖ E₄] [CStarModule Aᵐᵒᵖ E₄]
+    [CompleteSpace E₄] [GradedHilbertModule A E₄]
+    (M : EvenUnitary A E₁ E₂) (P' : EvenUnitary A E₂ E₄) (P : EvenUnitary A E₁ E₃)
+    (U : EvenUnitary A E₃ E₄) (h : ∀ u, P' (M u) = U (P u)) (T : 𝓛[A](E₁)) :
+    P'.conj (M.conj T) = U.conj (P.conj T) := by
+  rw [← conj_trans, ← conj_trans]
+  exact congrArg (fun W : EvenUnitary A E₁ E₄ => W.conj T)
+    (DFunLike.ext _ _ fun u => (trans_apply _ _ u).trans ((h u).trans (trans_apply _ _ u).symm))
 
 end EvenUnitary
 
@@ -992,11 +1046,11 @@ theorem flip_conj_oneTensor_oneTensor (T : 𝓛[B](F)) :
 
 end Flip
 
-/-! #### Module unitaries `H ⊗ F ≅ H ⊗ F'` -/
+/-! #### Module isometries `H ⊗ F → H ⊗ F'` and unitaries `H ⊗ F ≅ H ⊗ F'` -/
 
-section ModuleUnitary
+section ModuleIsometry
 
-variable (W : EvenUnitary B F F')
+variable (W : EvenIsometry B F F')
 
 /-- `ξ ⊗ x ↦ ξ ⊗ W x` on the algebraic tensor product. -/
 def moduleTensorLinear : H ⊗[ℂ] F →ₗ[ℂ] H ⊗ᴴ[B] F' :=
@@ -1034,9 +1088,30 @@ lemma moduleTensorLinear_gradingTensor (z : H ⊗[ℂ] F) :
     rw [InteriorTensor.gradingTensor_tmul, moduleTensorLinear_tmul, moduleTensorLinear_tmul,
       gradingOp_tmul, W.map_gradingOp]
 
-lemma dense_range_moduleTensorLinear : Dense (Set.range (moduleTensorLinear (H := H) B W)) := by
+variable (H) in
+/-- For an even isometry `W : F → F'`, the even isometry `H ⊗ F → H ⊗ F'`, `ξ ⊗ x ↦ ξ ⊗ W x`
+(`moduleUnitary` is the case of a unitary). -/
+def moduleIsometry : EvenIsometry B (H ⊗ᴴ[B] F) (H ⊗ᴴ[B] F') where
+  toLinearMap := (InteriorTensor.lift (scalarHom B F) (moduleTensorLinear B W)
+    (moduleTensorLinear_hinner B W)).toLinearMap
+  map_smul_op' u b := InteriorTensor.lift_smul_op _ _ _ (moduleTensorLinear_rightAct B W) u b
+  hinner_map' := InteriorTensor.hinner_lift _ _ _
+  map_gradingOp' := InteriorTensor.lift_gradingOp _ _ _ (moduleTensorLinear_gradingTensor B W)
+
+@[simp] lemma moduleIsometry_tmul (ξ : H) (x : F) :
+    moduleIsometry B H W (tmul B ξ x) = tmul B ξ (W x) :=
+  InteriorTensor.lift_tmul _ _ _ ξ x
+
+end ModuleIsometry
+
+section ModuleUnitary
+
+variable (W : EvenUnitary B F F')
+
+lemma dense_range_moduleTensorLinear :
+    Dense (Set.range (moduleTensorLinear (H := H) B W.toIsometry)) := by
   refine (InteriorTensor.dense_span_tmul (scalarHom B F')).mono ?_
-  change _ ≤ LinearMap.range (moduleTensorLinear (H := H) B W)
+  change _ ≤ LinearMap.range (moduleTensorLinear (H := H) B W.toIsometry)
   rw [Submodule.span_le]
   rintro _ ⟨⟨ξ, x'⟩, rfl⟩
   obtain ⟨x, rfl⟩ := W.surjective x'
@@ -1047,8 +1122,9 @@ variable (H) in
 unitary `H ⊗ F → H ⊗ F'`, `ξ ⊗ x ↦ ξ ⊗ W x` (`moduleUnitary_tmul`); it is the unique bounded
 linear map with these values (`moduleUnitary_unique`). -/
 def moduleUnitary : EvenUnitary B (H ⊗ᴴ[B] F) (H ⊗ᴴ[B] F') :=
-  InteriorTensor.unitary (scalarHom B F) (moduleTensorLinear B W) (moduleTensorLinear_hinner B W)
-    (moduleTensorLinear_rightAct B W) (moduleTensorLinear_gradingTensor B W)
+  InteriorTensor.unitary (scalarHom B F) (moduleTensorLinear B W.toIsometry)
+    (moduleTensorLinear_hinner B W.toIsometry) (moduleTensorLinear_rightAct B W.toIsometry)
+    (moduleTensorLinear_gradingTensor B W.toIsometry)
     (dense_range_moduleTensorLinear B W)
 
 @[simp] lemma moduleUnitary_tmul (ξ : H) (x : F) :

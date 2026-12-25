@@ -11,7 +11,6 @@ public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import IndexTheory.KTheory.Cycles
 public import IndexTheory.HilbertModules.HilbertSpaceTensor
 
 @[expose] public section
@@ -24,8 +23,8 @@ Vault: `definitions/graded_hilbert_module.md` (item 5: graded Hilbert spaces; ev
 
 This file is the bridge between Mathlib's complex Hilbert spaces (`InnerProductSpace ℂ E`, bounded
 operators `E →L[ℂ] E` with `star = ContinuousLinearMap.adjoint`, `IsCompactOperator`, `Lp`) and the
-project's graded Hilbert `ℂ`-modules (`CStarModule ℂᵐᵒᵖ`, `GradedHilbertModule ℂ`, `GHilb ℂ`,
-`𝓛[ℂ](H)`, `𝒦[ℂ](H)`).
+project's graded Hilbert `ℂ`-modules (`CStarModule ℂᵐᵒᵖ`, `GradedHilbertModule ℂ`, `𝓛[ℂ](H)`,
+`𝒦[ℂ](H)`).
 
 ## Main definitions
 
@@ -38,7 +37,6 @@ project's graded Hilbert `ℂ`-modules (`CStarModule ℂᵐᵒᵖ`, `GradedHilbe
   `x <• c = c • x`, the Hilbert `ℂ`-module structure `⟪x, y⟫_[ℂ] = inner ℂ x y`
   (`ScalarHilb.hinner_eq_inner`; both are conjugate-linear in the first variable) and the grading
   `γ` (`ScalarHilb.gradingOp_eq`).
-* `GHilb.ofInner E γ : GHilb ℂ` (for `E : Type`).
 * `ScalarHilb.toAdjointable : (E →L[ℂ] E) ≃⋆ₐ[ℂ] 𝓛[ℂ](ScalarHilb E γ)`, an isometry
   (`norm_toAdjointable`), sending `rankOne ℂ x y` to `θ ℂ x y`, compatible with the gradings
   (`grading_toAdjointable`: the grading of `𝓛` corresponds to conjugation by `γ`).
@@ -49,10 +47,8 @@ project's graded Hilbert `ℂ`-modules (`CStarModule ℂᵐᵒᵖ`, `GradedHilbe
   isometries commuting with the gradings.
 * Examples: `HilbGrading.ofSign s` on `EuclideanSpace ℂ ι` (`γ e_i = s i • e_i`),
   `HilbGrading.exterior n` (`γ e_I = (-1)^{|I|} e_I` on `EuclideanSpace ℂ (Finset (Fin n))`),
-  the pointwise grading `HilbGrading.lp μ γ` on `Lp F 2 μ`, and the bundles `GHilb.ofSign`,
-  `GHilb.exterior`, `GHilb.L2 n` (`L²(ℝⁿ)`, trivially graded), `GHilb.L2Sign n s`
-  (`L²(ℝⁿ, EuclideanSpace ℂ ι)` with the pointwise sign grading), `GHilb.L2Exterior n`
-  (`L²(ℝⁿ, Λ_n)`), all separable.
+  the pointwise grading `HilbGrading.lp μ γ` on `Lp F 2 μ`. The bundles in `GHilb ℂ`
+  (`GHilb.ofInner`, `GHilb.exterior`, `GHilb.L2 n`, …) are in `KTheory/GradedHilbertSpaces.lean`.
 
 ## Deviations
 
@@ -480,59 +476,5 @@ end Operators
 end ScalarHilb
 
 end IndexTheory.HilbertModules
-
-namespace IndexTheory.KTheory
-
-open IndexTheory.HilbertModules MeasureTheory
-
-/-! ### Bundled graded Hilbert spaces -/
-
-/-- A complex Hilbert space `E` with grading `γ` (trivial by default), bundled as a graded Hilbert
-`ℂ`-module. -/
-abbrev GHilb.ofInner (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (γ : HilbGrading E := HilbGrading.trivial E) : GHilb ℂ :=
-  GHilb.of (ScalarHilb E γ)
-
-/-- `EuclideanSpace ℂ ι` with the sign grading `γ e_i = s(i) e_i`. -/
-abbrev GHilb.ofSign (ι : Type) [Fintype ι] (s : ι → ℤˣ) : GHilb ℂ :=
-  GHilb.ofInner (EuclideanSpace ℂ ι) (HilbGrading.ofSign s)
-
-/-- `Λ_n = EuclideanSpace ℂ (Finset (Fin n))` with `γ e_I = (-1)^{|I|} e_I`. -/
-abbrev GHilb.exterior (n : ℕ) : GHilb ℂ :=
-  GHilb.ofInner (EuclideanSpace ℂ (Finset (Fin n))) (HilbGrading.exterior n)
-
-/-- `L²(ℝⁿ) = Lp ℂ 2 volume` on `EuclideanSpace ℝ (Fin n)`, trivially graded. -/
-abbrev GHilb.L2 (n : ℕ) : GHilb ℂ :=
-  GHilb.ofInner (Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))))
-
-/-- `L²(ℝⁿ, EuclideanSpace ℂ ι)` with the pointwise sign grading `(γ f)(x) = γ_s (f x)`. -/
-abbrev GHilb.L2Sign (n : ℕ) {ι : Type} [Fintype ι] (s : ι → ℤˣ) : GHilb ℂ :=
-  GHilb.ofInner (Lp (EuclideanSpace ℂ ι) 2 (volume : Measure (EuclideanSpace ℝ (Fin n))))
-    (HilbGrading.lp volume (HilbGrading.ofSign s))
-
-/-- `ℋ_n = L²(ℝⁿ, Λ_n)` with the pointwise grading `γ_Λ`. -/
-abbrev GHilb.L2Exterior (n : ℕ) : GHilb ℂ :=
-  GHilb.ofInner
-    (Lp (EuclideanSpace ℂ (Finset (Fin n))) 2 (volume : Measure (EuclideanSpace ℝ (Fin n))))
-    (HilbGrading.lp volume (HilbGrading.exterior n))
-
-instance (ι : Type) [Fintype ι] (s : ι → ℤˣ) :
-    TopologicalSpace.SeparableSpace (GHilb.ofSign ι s) :=
-  inferInstanceAs (TopologicalSpace.SeparableSpace (EuclideanSpace ℂ ι))
-
-instance (n : ℕ) : TopologicalSpace.SeparableSpace (GHilb.exterior n) :=
-  inferInstanceAs (TopologicalSpace.SeparableSpace (EuclideanSpace ℂ (Finset (Fin n))))
-
-instance (n : ℕ) : TopologicalSpace.SeparableSpace (GHilb.L2 n) :=
-  HilbGrading.separableSpace_lp_two (F := ℂ) _
-
-instance (n : ℕ) {ι : Type} [Fintype ι] (s : ι → ℤˣ) :
-    TopologicalSpace.SeparableSpace (GHilb.L2Sign n s) :=
-  HilbGrading.separableSpace_lp_two (F := EuclideanSpace ℂ ι) _
-
-instance (n : ℕ) : TopologicalSpace.SeparableSpace (GHilb.L2Exterior n) :=
-  HilbGrading.separableSpace_lp_two (F := EuclideanSpace ℂ (Finset (Fin n))) _
-
-end IndexTheory.KTheory
 
 end

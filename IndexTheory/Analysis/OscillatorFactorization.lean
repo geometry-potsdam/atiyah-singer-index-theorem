@@ -11,6 +11,7 @@ public import Mathlib.Analysis.CStarAlgebra.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import IndexTheory.Analysis.ExteriorAlgebra
 public import IndexTheory.Analysis.FourierMultipliers
+public import IndexTheory.Analysis.Gaussian
 public import IndexTheory.Analysis.Mehler
 public import IndexTheory.Analysis.HarmonicOscillator
 
@@ -1125,16 +1126,6 @@ theorem tendsto_gradedCommutator (f g : C₀(ℝ, ℂ)) (p q : ℕ)
       simp only [compLpL_mul]
 
 /-! ### Item 3: asymptotic factorization of the oscillator -/
-
-theorem tendsto_mul_sq_cocompact {β : ℝ} (hβ : 0 < β) :
-    Tendsto (fun x : ℝ => β * x ^ 2) (cocompact ℝ) atTop := by
-  have h : Tendsto (fun x : ℝ => ‖x‖ ^ 2) (cocompact ℝ) atTop :=
-    (tendsto_pow_atTop two_ne_zero).comp tendsto_norm_cocompact_atTop
-  simpa [Real.norm_eq_abs, sq_abs] using h.const_mul_atTop hβ
-
-theorem tendsto_gauss_cocompact {β : ℝ} (hβ : 0 < β) :
-    Tendsto (fun x : ℝ => Real.exp (-(β * x ^ 2))) (cocompact ℝ) (𝓝 0) :=
-  Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_mul_sq_cocompact hβ)
 
 theorem abs_le_one_add_sq (x : ℝ) : |x| ≤ 1 + x ^ 2 := by
   nlinarith [abs_nonneg x, sq_abs x, sq_nonneg (|x| - 1)]

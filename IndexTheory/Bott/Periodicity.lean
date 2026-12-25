@@ -33,7 +33,7 @@ versions only.
   `bpDiracOfIso A ι` are the same maps computed with an arbitrary isometry `ι : ℝⁿ ≃ W`.
   The coordinate maps are `bpBottCoord A n` (`β^n_{0,A}` for `n ≥ 1`, `(ε_A)_*` for `n = 0`) and
   `bpDiracCoord A n` (`α^n_{0,A}` for `n ≥ 1`, `(ε_A⁻¹)_*` for `n = 0`).
-  `bpPointInv A = ε_A⁻¹` (`gradedHomInverse`).
+  `bpPointInv A = ε_A⁻¹` (`gradedHomInv`).
 * `bottEquivVOf W A hcoord : K(A) ≃+ K(𝒞(W) ⊗̂ A)`; `bottEquivZero A : K(A) ≃+ K(𝒞_0 ⊗̂ A)`.
 * Restatement with Clifford algebras: `bottCliffEquivOf A h : K(A) ≃+ K(C₀(ℝⁿ, Cliff(ℝⁿ) ⊗̂ A))`
   (`bottEquivOf A h` followed by `cliffCoeffAlgKEquiv`), `bottCliffEquivZero` for `n = 0`
@@ -99,7 +99,8 @@ universe u
 namespace IndexTheory.Bott
 
 open HilbertModules KTheory KTheory.SpectralAlgebra
-open Analysis.Exterior (V appendVec)
+open Analysis.Exterior (V appendVec splitL splitR splitEquiv appendVec_split splitL_appendVec
+  splitR_appendVec)
 
 /-! ### The block exchange and the rotation `g_θ` -/
 
@@ -116,24 +117,24 @@ lemma bp_inner_appendVec {k l : ℕ} (x x' : V k) (y y' : V l) :
 variable (n) in
 /-- The block exchange `h ∈ O(2n)`, `h(x, y) = (y, x)`. -/
 def blockSwap : V (n + n) ≃ₗᵢ[ℝ] V (n + n) where
-  toLinearEquiv := ((cliffBottSplitEquiv n n).toLinearEquiv.trans
-    (LinearEquiv.prodComm ℝ (V n) (V n))).trans (cliffBottSplitEquiv n n).symm.toLinearEquiv
+  toLinearEquiv := ((splitEquiv n n).toLinearEquiv.trans
+    (LinearEquiv.prodComm ℝ (V n) (V n))).trans (splitEquiv n n).symm.toLinearEquiv
   norm_map' z := by
-    change ‖appendVec (cliffBottSplitR z) (cliffBottSplitL z)‖ = ‖z‖
+    change ‖appendVec (splitR z) (splitL z)‖ = ‖z‖
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), cliffBott_norm_sq_appendVec, add_comm,
-      ← cliffBott_norm_sq_appendVec, appendVec_cliffBottSplit]
+      ← cliffBott_norm_sq_appendVec, appendVec_split]
 
 /-- `h(x, y) = (y, x)`. -/
 @[simp] lemma blockSwap_appendVec (x y : V n) : blockSwap n (appendVec x y) = appendVec y x := by
-  change appendVec (cliffBottSplitR (appendVec x y)) (cliffBottSplitL (appendVec x y)) = _
-  rw [cliffBottSplitL_appendVec, cliffBottSplitR_appendVec]
+  change appendVec (splitR (appendVec x y)) (splitL (appendVec x y)) = _
+  rw [splitL_appendVec, splitR_appendVec]
 
 /-- `(1 ⊕ (-1)) z ⊥ h z`. -/
 lemma bp_inner_oplus_blockSwap (z : V (n + n)) :
     inner ℝ (cliffBottOplus n (LinearIsometryEquiv.neg ℝ) z) (blockSwap n z) = 0 := by
-  rw [← appendVec_cliffBottSplit z, cliffBottOplus_appendVec, blockSwap_appendVec,
+  rw [← appendVec_split z, cliffBottOplus_appendVec, blockSwap_appendVec,
     bp_inner_appendVec]
-  change inner ℝ _ _ + inner ℝ (-cliffBottSplitR z) _ = 0
+  change inner ℝ _ _ + inner ℝ (-splitR z) _ = 0
   rw [inner_neg_left, real_inner_comm, add_neg_cancel]
 
 variable (n) in
@@ -285,7 +286,7 @@ variable (A : Type u) [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRin
 
 /-- `ε_A⁻¹ : 𝒞_0 ⊗̂ A → A`, the inverse of the graded ⋆-isomorphism `ε_A` (`cliffPointHom`). -/
 def bpPointInv : cliffCoeffAlg A 0 →⋆ᵍ A :=
-  gradedHomInverse (cliffPointHom A) cliffPointHom_bijective
+  gradedHomInv (cliffPointHom A) cliffPointHom_bijective
 
 /-- The coordinate Bott map `K(A) → K(𝒞_n ⊗̂ A)`: `β^n_{0,A}` for `n ≥ 1` and `(ε_A)_*` for `n = 0`
 (vault `bott_map` for `V = ℝⁿ`). -/
@@ -302,10 +303,10 @@ def bpDiracCoord : (n : ℕ) → K (cliffCoeffAlg A n) →+ K A
 variable {A}
 
 lemma bpPointInv_comp : (bpPointInv A).comp (cliffPointHom A) = GradedHom.id A :=
-  GradedHom.ext fun a => gradedHomInverse_apply (cliffPointHom A) cliffPointHom_bijective a
+  GradedHom.ext fun a => gradedHomInv_apply (cliffPointHom A) cliffPointHom_bijective a
 
 lemma comp_bpPointInv : (cliffPointHom A).comp (bpPointInv A) = GradedHom.id _ :=
-  GradedHom.ext fun a => apply_gradedHomInverse (cliffPointHom A) cliffPointHom_bijective a
+  GradedHom.ext fun a => apply_gradedHomInv (cliffPointHom A) cliffPointHom_bijective a
 
 /-- The case `n = 0` of Bott periodicity (vault `bott_periodicity_proof`, case `n = 0`): `(ε_A)_*`
 and `(ε_A⁻¹)_*` are mutually inverse (functoriality). -/

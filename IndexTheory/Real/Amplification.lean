@@ -144,8 +144,7 @@ section Amplification
 universe u
 
 variable (H : Type) [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul ℂᵐᵒᵖ H] [CStarModule ℂᵐᵒᵖ H]
-  [CompleteSpace H] [GradedHilbertModule ℂ H] [TopologicalSpace.SeparableSpace H]
-  [RealHilbertModule ℂ H]
+  [CompleteSpace H] [GradedHilbertModule ℂ H] [RealHilbertModule ℂ H]
 variable {A B : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Grading A]
   [RealStructure A] [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B] [Grading B]
   [RealStructure B]

@@ -63,11 +63,8 @@ variable (B : Type u) [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRin
 /-- `K(B) ≅ K(S²B)` for every graded C⋆-algebra `B`. -/
 def twoPeriodicityEquiv : K B ≃+ K (Suspension (Suspension B)) :=
   ((((bottEquivCoord B 2).trans
-    (bpKEquiv (C0.map (spinorHom B)) (C0.map (spinorInv B))
-      ((C0.map_comp _ _).symm.trans
-        ((congrArg C0.map (spinorInv_comp_spinorHom B)).trans C0.map_id))
-      ((C0.map_comp _ _).symm.trans
-        ((congrArg C0.map (spinorHom_comp_spinorInv B)).trans C0.map_id)))).trans
+    (K.congr (GradedIso.C0map (Y := V 2) ⟨spinorHom B, spinorInv B, spinorInv_comp_spinorHom B,
+      spinorHom_comp_spinorInv B⟩))).trans
     (C0compactsKEquiv (V 2) (GHilb.exterior 1) B)).trans
     (cornerKEquiv C₀(V 2, B) (GHilb.exterior 1) spinorVac gradingOp_spinorVac
       norm_spinorVac).symm).trans

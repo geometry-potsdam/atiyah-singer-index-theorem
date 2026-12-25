@@ -5,7 +5,7 @@ Authors: Rudolf Zeidler
 -/
 module
 
-public import IndexTheory.HilbertModules.GradedAlgebra
+public import IndexTheory.CStarAlgebra.GradedAlgebra
 public import Mathlib.Analysis.CStarAlgebra.ContinuousMap
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Topology.ContinuousMap.Ordered
@@ -86,7 +86,8 @@ abbrev IntervalAlgebra : Type _ := C(unitInterval, A)
 variable {A}
 
 /-- The pointwise grading `(ε f)(t) = ε_A (f t)` on `C([0,1], A)` as a ⋆-endomorphism. -/
-noncomputable def IntervalAlgebra.pointwiseGrading : C(unitInterval, A) →⋆ₙₐ[ℂ] C(unitInterval, A) where
+noncomputable def IntervalAlgebra.pointwiseGrading :
+    C(unitInterval, A) →⋆ₙₐ[ℂ] C(unitInterval, A) where
   toFun f := (⟨grading, map_continuous _⟩ : C(A, A)).comp f
   map_smul' _ _ := by ext; simp
   map_zero' := by ext; simp
