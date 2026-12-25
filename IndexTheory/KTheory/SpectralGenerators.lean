@@ -388,7 +388,7 @@ lemma pullback_id : pullback (.id Γ) = w := by
 
 lemma pullback_surjective : Function.Surjective pullback := fun f =>
   ⟨⟨⟨fun z : Γ => Gfun f z,
-    (continuousOn_Gfun f).comp_continuous continuous_subtype_val fun z => z.2⟩,
+    (continuousOn_Gfun f).comp_continuous continuous_subtypeVal fun z => z.2⟩,
     Gfun_zero f⟩, by ext x; exact Gfun_c f x⟩
 
 /-- ⋆-homomorphisms between C⋆-algebras are continuous. -/
@@ -401,9 +401,11 @@ lemma _root_.NonUnitalStarAlgHom.continuous_of_cstar {C D : Type*} [NonUnitalCSt
 lemma dense_adjoin_w : Dense (NonUnitalStarAlgebra.adjoin ℂ {w} : Set 𝒮) := by
   have hc : Continuous pullback := by
     have key : ∀ g g' : C(Γ, ℂ)₀,
-        dist (pullback g) (pullback g') ≤ dist (g : C(Γ, ℂ)) (g' : C(Γ, ℂ)) := fun g g' =>
+        dist (pullback g) (pullback g') ≤
+          dist (.ofClass g : C(Γ, ℂ)) (.ofClass g' : C(Γ, ℂ)) := fun g g' =>
       dist_le_of_forall dist_nonneg fun x =>
-        ContinuousMap.dist_apply_le_dist (f := (g : C(Γ, ℂ))) (g := (g' : C(Γ, ℂ))) (cΓ x)
+        ContinuousMap.dist_apply_le_dist (f := (.ofClass g : C(Γ, ℂ)))
+          (g := (.ofClass g' : C(Γ, ℂ))) (cΓ x)
     rw [continuous_iff_continuousAt]
     intro g
     rw [ContinuousAt, tendsto_iff_dist_tendsto_zero]

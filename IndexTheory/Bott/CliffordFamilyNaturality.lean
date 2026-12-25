@@ -331,7 +331,7 @@ lemma creationConj_smul (ξ η : K) (c : ℂ) (X : 𝒦[A](G)) :
 lemma continuous_creationConj (ξ η : K) : Continuous (creationConj (A := A) (G := G) K ξ η) :=
   (((InteriorTensor.creation (scalarHom A G) ξ).continuous_compLeftₗ).comp
     (((InteriorTensor.creation (scalarHom A G) η).adj.continuous_compRightₗ).comp
-      continuous_subtype_val)).subtype_mk _
+      continuous_subtypeVal)).subtype_mk _
 
 /-- Vault `clifford_coefficient_homomorphisms_properties_proof`, item 3, claim (c) (without the
 flip): `(1 ⊗ τ)_*(R_{ξ,η}(X)) = R'_{ξ,η}(τ_*(X))`. -/

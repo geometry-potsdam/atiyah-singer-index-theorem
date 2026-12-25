@@ -144,7 +144,7 @@ instance instCStarModule : CStarModule (C(I, A))ᵐᵒᵖ C(I, H) where
         simpa [inner_eq_op] using this
       exact (CStarModule.inner_self (A := Aᵐᵒᵖ)).mp (by rw [← op_hinner, hs, op_zero])
     · rintro rfl; apply unop_injective; ext s; simp [inner_eq_op]
-  inner_op_smul_right {b ξ η} := by
+  inner_smul_right {b ξ η} := by
     induction b using MulOpposite.rec' with | _ b => ?_
     apply unop_injective; ext s
     change ⟪ξ s, η s <• b s⟫_[A] = ⟪ξ s, η s⟫_[A] * b s
@@ -319,7 +319,7 @@ lemma pointwise_mem_compacts (T : C(I, 𝓛[A](H))) (hT : ∀ s, T s ∈ 𝒦[A]
     have hsum : ∑ i : t, ρ i s = 1 := by
       rw [← finsum_eq_sum_of_fintype]; exact ρ.sum_eq_one (Set.mem_univ s)
     have hdecomp : (T - S) s = ∑ i : t, ((ρ i s : ℝ) : ℂ) • (T s - T i) := by
-      simp only [ContinuousMap.sub_apply, S, ContinuousMap.coe_sum, Finset.sum_apply, scaledConst,
+      simp only [sub_apply, S, FunLike.coe_sum, Finset.sum_apply, scaledConst,
         ContinuousMap.coe_mk, smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul]
       rw [← Complex.ofReal_sum, hsum, Complex.ofReal_one, one_smul]
     rw [hdecomp]

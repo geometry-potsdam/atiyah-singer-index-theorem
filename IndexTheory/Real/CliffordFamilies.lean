@@ -273,7 +273,7 @@ theorem rcliffFamilyClass_eq_of_homotopy (H : RGHilb ℂ)
   KR.mk_eq_mk.2 (RCycle.Equiv.of_homFamily
     (H := RGHilb.of (H ⊗ᴴ[cliffCoeffAlg A l] cliffCoeffAlg A l))
     ⟨fun s => cliffFamilyCycleHom H.toGHilb A l (Θ s), fun f =>
-      continuous_subtype_val.comp
+      continuous_subtypeVal.comp
         ((gradedHom_continuous (cliffBridgeInv H.toGHilb A l)).comp (hΘ f))⟩
     (fun s => (isReal_cliffBridgeInv H A l).comp (hr s)) rfl rfl _ _)
 
@@ -438,7 +438,7 @@ theorem rcliffFamilyClass0_eq_of_homotopy (H : RGHilb ℂ)
     (hr : ∀ s, (Θ s).IsReal) : rcliffFamilyClass0 H (hr 0) = rcliffFamilyClass0 H (hr 1) :=
   KR.mk_eq_mk.2 (RCycle.Equiv.of_homFamily (H := RGHilb.of (H ⊗ᴴ[A] A))
     ⟨fun s => cliffFamilyHom0 H.toGHilb A (Θ s), fun f =>
-      continuous_subtype_val.comp ((gradedHom_continuous
+      continuous_subtypeVal.comp ((gradedHom_continuous
         ((pointUnitary A (H ⊗ᴴ[A] A)).toIsometry.embCompacts.comp
           ((GradedSubalgebra.infIdealToIdeal (cliffCommutant A (H ⊗ᴴ[A] A) 0)
             𝒦[A](ExtH 0 ⊗ᴴ[A] (H ⊗ᴴ[A] A))).comp (C0.ev _ (0 : V 0))))).comp (hΘ f))⟩

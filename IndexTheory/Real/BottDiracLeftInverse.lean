@@ -63,7 +63,7 @@ lemma realOp_liG : realOp (A := ℂ) (liG k) = liG k := by
     (Analysis.Hermite.hermite (n := k) 0).toLp 2 volume
   refine Lp.ext ?_
   filter_upwards [Lp.coeFn_star ((Analysis.Hermite.hermite (n := k) 0).toLp 2 volume : L2 k),
-    (Analysis.Hermite.hermite (n := k) 0).coeFn_toLp 2 volume] with y h1 h2
+    (Analysis.Hermite.hermite (n := k) 0).coeFn_toLp two_ne_zero volume] with y h1 h2
   rw [h1, Pi.star_apply, h2]
   exact Oscillator.conj_hermite 0 y
 

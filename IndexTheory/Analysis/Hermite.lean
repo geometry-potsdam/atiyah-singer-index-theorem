@@ -81,7 +81,7 @@ section Gaussian
 theorem one_add_pow_mul_exp_neg_sq_le (m : ℕ) {r : ℝ} (hr : 0 ≤ r) :
     (1 + r) ^ m * Real.exp (-(r ^ 2 / 2)) ≤ Real.exp ((m : ℝ) ^ 2 / 2) := by
   have h1 : (1 + r) ^ m ≤ Real.exp (m * r) := by
-    rw [Real.exp_nat_mul]
+    rw [Real.exp_natCast_mul]
     gcongr
     linarith [Real.add_one_le_exp r]
   calc (1 + r) ^ m * Real.exp (-(r ^ 2 / 2)) ≤ Real.exp (m * r) * Real.exp (-(r ^ 2 / 2)) := by
@@ -916,7 +916,7 @@ theorem inner_toLp_eq_integral (f : 𝓢(EuclideanSpace ℝ (Fin n), ℂ)) (g : 
     inner ℂ (f.toLp 2) g = ∫ y, (starRingEnd ℂ) (f y) * g y := by
   rw [MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [f.coeFn_toLp 2 volume] with y hy
+  filter_upwards [f.coeFn_toLp two_ne_zero volume] with y hy
   rw [hy, RCLike.inner_apply, mul_comm]
 
 /-- Vanishing moments: if `g ⊥ h_α` for all `α`, then `∫ ⟨y,ξ⟩^k e^{-|y|²/2} g(y) dy = 0`. -/
@@ -954,7 +954,7 @@ theorem integrable_exp_mul_gauss_mul (g : L²(n)) (ξ : EuclideanSpace ℝ (Fin 
     refine (memLp_two_iff_integrable_sq_norm (by fun_prop)).2 ?_
     refine (gaussian (EuclideanSpace ℝ (Fin n))).integrable.congr (ae_of_all _ fun y => ?_)
     beta_reduce
-    rw [gaussian_apply, Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_nat_mul]
+    rw [gaussian_apply, Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_natCast_mul]
     ring_nf
   have hD : Integrable fun y : EuclideanSpace ℝ (Fin n) =>
       Real.exp ((|c| * ‖ξ‖) ^ 2) * (Real.exp (-(‖y‖ ^ 2 / 4)) * ‖g y‖) :=
@@ -1028,7 +1028,7 @@ theorem orthogonal_span_hermiteLp_eq_bot :
   set G : EuclideanSpace ℝ (Fin n) → ℂ := fun y => ((Real.exp (-(‖y‖ ^ 2 / 2)) : ℝ) : ℂ) * g y
     with hG
   have hGint : Integrable G :=
-    ((gaussianC (EuclideanSpace ℝ (Fin n))).memLp 2).integrable_mul (Lp.memLp g)
+    ((gaussianC (EuclideanSpace ℝ (Fin n))).memLp 2 two_ne_zero).integrable_mul (Lp.memLp g)
   have hF : ∀ ξ, 𝓕 G ξ = 0 := fourier_gauss_mul_eq_zero hg
   have hflip : (innerₗ (EuclideanSpace ℝ (Fin n))).flip = innerₗ (EuclideanSpace ℝ (Fin n)) := by
     ext x y; simp

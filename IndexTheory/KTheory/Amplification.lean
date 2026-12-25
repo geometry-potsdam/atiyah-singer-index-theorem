@@ -204,7 +204,7 @@ lemma amp_left_mul_mem (a : A₁) (z : MaxGradedTensor A₁ A₂) :
     left A₁ A₂ a * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂ := by
   refine dense_span_tmul.induction
     (P := fun z : MaxGradedTensor A₁ A₂ => left A₁ A₂ a * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂)
-    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtype_val)) z
+    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtypeVal)) z
   induction hy using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨⟨a', b'⟩, rfl⟩ := hy
@@ -226,7 +226,7 @@ lemma amp_right_mul_mem (b : A₂) (z : MaxGradedTensor A₁ A₂) :
     right A₁ A₂ b * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂ := by
   refine dense_span_tmul.induction
     (P := fun z : MaxGradedTensor A₁ A₂ => right A₁ A₂ b * (z : Amb A₁ A₂) ∈ subalgebra A₁ A₂)
-    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtype_val)) z
+    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtypeVal)) z
   induction hy using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨⟨a', b'⟩, rfl⟩ := hy

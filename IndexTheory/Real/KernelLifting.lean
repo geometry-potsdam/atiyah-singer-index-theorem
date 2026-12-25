@@ -216,7 +216,7 @@ theorem exists_lift_realHomFamily (π : A →⋆ᵍ B) [hπr : π.IsRealHom]
     (surjective_pushforwardCompacts π hπ) ψ hψ hψr x₀.φ x₀.isReal hQ0
   refine ⟨⟨x₀.E, Φ 1, hΦr 1⟩, ?_, ⟨⟨⟨i.U, fun f e => ?_⟩, i.isReal⟩⟩⟩
   · have hfam : RCycle.Equiv ⟨x₀.E, x₀.φ, x₀.isReal⟩ ⟨x₀.E, Φ 1, hΦr 1⟩ :=
-      RCycle.Equiv.of_homFamily (H := x₀.E) ⟨Φ, fun f => continuous_subtype_val.comp (hΦc f)⟩
+      RCycle.Equiv.of_homFamily (H := x₀.E) ⟨Φ, fun f => continuous_subtypeVal.comp (hΦc f)⟩
         hΦr hΦ0 rfl x₀.isReal (hΦr 1)
     exact hfam.symm.trans (RCycle.Equiv.zeroSummand x' _).symm
   · have h1 : ((⟨x₀.E.toGHilb, Φ 1⟩ : KTheory.Cycle A).pushforward π).op f =

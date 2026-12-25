@@ -187,7 +187,7 @@ lemma coe_esSigma (x : ℝ) : (esSigma x : ℝ) = esOrderIso x := rfl
 
 lemma isOpenEmbedding_esSigma : IsOpenEmbedding esSigma :=
   (IsOpenEmbedding.inclusion Ioo_subset_Icc_self
-    (isOpen_Ioo.preimage continuous_subtype_val)).comp esOrderIso.toHomeomorph.isOpenEmbedding
+    (isOpen_Ioo.preimage continuous_subtypeVal)).comp esOrderIso.toHomeomorph.isOpenEmbedding
 
 lemma mem_range_esSigma {t : unitInterval} :
     t ∈ range esSigma ↔ 0 < (t : ℝ) ∧ (t : ℝ) < 1 := by

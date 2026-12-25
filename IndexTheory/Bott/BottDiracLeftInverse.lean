@@ -700,7 +700,7 @@ lemma li_continuousOn_etaK (Θ : CliffFamily H A l) (f : 𝒮) :
 def liLift (Θ : CliffFamily H A l) : 𝒮 →⋆ᵍ (Ray →ᵇ (dcKG k l A H (V l)).Carrier) :=
   BoundedPath.ofHomFamily (fun t : Ray => liEtaK (k := k) Θ t) fun f =>
     GradedSubalgebra.continuous_iff.2 ((li_continuousOn_etaK Θ f).comp_continuous
-      continuous_subtype_val fun t => le_trans zero_le_one t.2)
+      continuous_subtypeVal fun t => le_trans zero_le_one t.2)
 
 set_option maxHeartbeats 1000000 in
 -- unification through the `C₀(ℝˡ, A)`-module structures is slow
@@ -773,10 +773,11 @@ abbrev liE : ExtH k := Analysis.Exterior.basisVec (n := k) ∅
 theorem li_gaussH_eq : Analysis.Oscillator.gaussH k =
     Analysis.OscFactor.embL (Analysis.Exterior.basisVec ∅) (Analysis.Hermite.hermiteLp 0) := by
   refine MeasureTheory.Lp.ext ?_
-  filter_upwards [(Analysis.Oscillator.gaussVec k).coeFn_toLp 2 MeasureTheory.volume,
+  filter_upwards [(Analysis.Oscillator.gaussVec k).coeFn_toLp two_ne_zero MeasureTheory.volume,
     Analysis.OscFactor.coeFn_embL (Analysis.Exterior.basisVec ∅)
       (Analysis.Hermite.hermiteLp (n := k) 0),
-    (Analysis.Hermite.hermite (n := k) 0).coeFn_toLp 2 MeasureTheory.volume] with y h1 h2 h3
+    (Analysis.Hermite.hermite (n := k) 0).coeFn_toLp two_ne_zero MeasureTheory.volume]
+    with y h1 h2 h3
   rw [Analysis.Oscillator.gaussH, h1, h2, Analysis.Hermite.hermiteLp, h3]
   exact Analysis.Oscillator.hermiteVec_apply _ _ y
 
@@ -988,10 +989,10 @@ abbrev liPhiS (Θ : CliffFamily H A l) (s : ℝ) : 𝒮 →⋆ᵍ 𝒦[cliffCoef
 
 /-- `s ↦ φ_s`, `s ∈ [0, 1]`, as a continuous family of cycles. -/
 def liPhiFamily (Θ : CliffFamily H A l) : HomFamily 𝒮 (cliffCoeffAlg A l) (dcG k l A H) :=
-  ⟨fun s => liPhiS (k := k) Θ s, fun f => continuous_subtype_val.comp
+  ⟨fun s => liPhiS (k := k) Θ s, fun f => continuous_subtypeVal.comp
     ((gradedHom_continuous (alphaBridge k l A H)).comp
       (GradedSubalgebra.continuous_iff.2 ((li_continuousOn_etaK Θ f).comp_continuous
-        continuous_subtype_val fun s => s.2.1)))⟩
+        continuous_subtypeVal fun s => s.2.1)))⟩
 
 /-- Step 3 (collapse): `s ↦ φ_s`, `s ∈ [0, 1]`, is a homotopy. -/
 theorem li_homotopy (Θ : CliffFamily H A l) :

@@ -106,7 +106,7 @@ lemma fourierL2_star (u : L²(n)) : fourierL2 n (star u) = reflL2 (star (fourier
     (p := 2) ENNReal.ofNat_ne_top (μ := volume)
   refine hd.induction_on u hcl fun f => ?_
   exact fourierL2_star_of_integrable _ ((f.integrable (μ := volume)).congr
-    (f.coeFn_toLp 2 volume).symm)
+    (f.coeFn_toLp two_ne_zero volume).symm)
 
 lemma fourierL2_symm_reflL2_star (w : L²(n)) :
     (fourierL2 n).symm (reflL2 (star w)) = star ((fourierL2 n).symm w) := by

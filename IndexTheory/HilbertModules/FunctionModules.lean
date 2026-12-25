@@ -375,7 +375,7 @@ instance (priority := 100) instCStarModule : CStarModule (C₀(Y, A))ᵐᵒᵖ C
       exact (CStarModule.inner_self (A := Aᵐᵒᵖ)).mp (by rw [← op_hinner, hy, op_zero])
     · rintro rfl; apply unop_injective; ext y
       exact hinner_zero_left (A := A) _
-  inner_op_smul_right {b f g} := by
+  inner_smul_right {b f g} := by
     induction b using MulOpposite.rec' with | _ b => ?_
     apply unop_injective; ext y
     change ⟪f y, g y <• b y⟫_[A] = ⟪f y, g y⟫_[A] * b y
@@ -517,7 +517,7 @@ lemma continuous_mulOp : Continuous (mulOpₗ : (Y →ᵇ 𝓛[A](E)) →ₗ[ℂ
 
 /-- The bounded continuous family `y ↦ T(y) ∈ 𝓛_A(E)` of `T ∈ C₀(Y, 𝒦_A(E))`. -/
 def opsOf (T : C₀(Y, 𝒦[A](E))) : Y →ᵇ 𝓛[A](E) :=
-  ⟨⟨fun y => (T y : 𝓛[A](E)), continuous_subtype_val.comp T.continuous⟩,
+  ⟨⟨fun y => (T y : 𝓛[A](E)), continuous_subtypeVal.comp T.continuous⟩,
     ⟨‖T‖ + ‖T‖, fun x y => (dist_le_norm_add_norm _ _).trans
       (add_le_add (norm_apply_le T x) (norm_apply_le T y))⟩⟩
 

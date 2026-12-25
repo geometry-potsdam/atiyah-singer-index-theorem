@@ -7,14 +7,16 @@ autoImplicit = false
 relaxedAutoImplicit = false
 
 [[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.36.0"
-
-[[require]]
 name = "VersoBlueprint"
 git = "https://github.com/leanprover/verso-blueprint"
-rev = "v4.36.0"
+rev = "v4.37.0"
+
+# Mathlib comes last so that its versions of shared dependencies take precedence; otherwise
+# `lake exe cache get` computes wrong hashes.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.1"
 
 # The Lean library of the project: Rudolf Zeidler's IndexTheory library (imported from his
 # IndexTheory project; see IndexTheory/README.md). It keeps the options it was developed with.

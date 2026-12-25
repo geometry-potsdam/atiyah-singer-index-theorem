@@ -68,7 +68,7 @@ theorem exists_lift_homFamily (π : A →⋆ᵍ B) (hπ : Function.Surjective π
   refine ⟨⟨x₀.E, Φ 1⟩, ?_, ⟨⟨i.U, fun f e => ?_⟩⟩⟩
   · -- `(E' ⊕ Ĥ_A, Φ₁) ∼ (E' ⊕ Ĥ_A, Φ₀) = x₀ ∼ x'`
     have hfam : Cycle.Equiv ⟨x₀.E, Φ 0⟩ ⟨x₀.E, Φ 1⟩ := Cycle.Equiv.of_homFamily (H := x₀.E)
-      ⟨Φ, fun f => continuous_subtype_val.comp (hΦc f)⟩
+      ⟨Φ, fun f => continuous_subtypeVal.comp (hΦc f)⟩
     rw [hΦ0] at hfam
     exact hfam.symm.trans (Cycle.Equiv.zeroSummand x' _).symm
   · -- `π_*(E' ⊕ Ĥ_A, Φ₁)` has the operators `V⁻¹ χ₁(f) V`

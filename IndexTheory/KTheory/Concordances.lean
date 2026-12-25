@@ -134,7 +134,7 @@ lemma cone_apply_zero (η : (cone A H).toSubmodule) : (η : C(I, H)) 0 = 0 := η
 
 /-- The section `s ↦ s y` of the cone. -/
 def coneLine (y : H) : (cone A H).toSubmodule :=
-  ⟨⟨fun s => ((s : ℝ) : ℂ) • y, (Complex.continuous_ofReal.comp continuous_subtype_val).smul
+  ⟨⟨fun s => ((s : ℝ) : ℂ) • y, (Complex.continuous_ofReal.comp continuous_subtypeVal).smul
     continuous_const⟩, by change ((0 : ℝ) : ℂ) • y = 0; simp⟩
 
 @[simp] lemma coneLine_apply_one (y : H) : ((coneLine (A := A) y : C(I, H))) 1 = y := by
@@ -167,7 +167,7 @@ def coneEval₀ : (C(I, E) ⊕[C(I, A)] (cone A E').toSubmodule) →ₗ[ℂ] E :
 lemma hinner_coneEval₀ (m m' : C(I, E) ⊕[C(I, A)] (cone A E').toSubmodule) :
     ⟪coneEval₀ E E' m, coneEval₀ E E' m'⟫_[A] = ev 0 ⟪m, m'⟫_[C(I, A)] := by
   change ⟪m.1 0, m'.1 0⟫_[A] = (⟪m, m'⟫_[C(I, A)]) 0
-  rw [HilbertModules.DirectSum.hinner_def, ContinuousMap.add_apply]
+  rw [HilbertModules.DirectSum.hinner_def, add_apply]
   change _ = _ + ⟪(m.2 : C(I, E')) 0, (m'.2 : C(I, E')) 0⟫_[A]
   rw [cone_apply_zero, hinner_zero_left, add_zero]
   rfl
@@ -191,7 +191,7 @@ lemma hinner_coneEval₁ (m m' : C(I, E) ⊕[C(I, A)] (cone A E').toSubmodule) :
     ⟪coneEval₁ E E' m, coneEval₁ E E' m'⟫_[A] = ev 1 ⟪m, m'⟫_[C(I, A)] := by
   change ⟪m.1 1, m'.1 1⟫_[A] + ⟪(m.2 : C(I, E')) 1, (m'.2 : C(I, E')) 1⟫_[A] =
     (⟪m, m'⟫_[C(I, A)]) 1
-  rw [HilbertModules.DirectSum.hinner_def m m', ContinuousMap.add_apply]
+  rw [HilbertModules.DirectSum.hinner_def m m', add_apply]
   rfl
 
 lemma dense_span_coneEval₁ : Dense (Submodule.span ℂ

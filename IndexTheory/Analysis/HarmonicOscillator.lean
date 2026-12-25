@@ -403,8 +403,9 @@ theorem B_B (φ : 𝓢(V n, Λ n)) : B n (B n φ) =
 theorem compLpL_toLp (T : Λ n →L[ℂ] Λ n) (φ : 𝓢(V n, Λ n)) :
     T.compLpL 2 volume (φ.toLp 2) = (constOp T φ).toLp 2 := by
   refine Lp.ext ?_
-  filter_upwards [T.coeFn_compLpL (p := 2) (μ := volume) (φ.toLp 2), φ.coeFn_toLp 2 volume,
-    (constOp T φ).coeFn_toLp 2 volume] with y h1 h2 h3
+  filter_upwards [T.coeFn_compLpL (p := 2) (μ := volume) (φ.toLp 2),
+    φ.coeFn_toLp two_ne_zero volume,
+    (constOp T φ).coeFn_toLp two_ne_zero volume] with y h1 h2 h3
   rw [h1, h2, h3, constOp_apply]
 
 theorem compLpL_mul (S T : Λ n →L[ℂ] Λ n) :
@@ -496,7 +497,7 @@ theorem inner_hermiteVec_toLp (α : Fin n → ℕ) (v : Λ n) (ξ : ℋ n) :
     ⟪(hermiteVec α v).toLp 2, ξ⟫_ℂ = ∫ y, (starRingEnd ℂ) (hermite α y) * ⟪v, ξ y⟫_ℂ := by
   rw [MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [(hermiteVec α v).coeFn_toLp 2 volume] with y hy
+  filter_upwards [(hermiteVec α v).coeFn_toLp two_ne_zero volume] with y hy
   rw [hy, hermiteVec_apply, inner_smul_left]
 
 theorem inner_hermiteVecLp (p q : (Fin n → ℕ) × Finset (Fin n)) :
@@ -633,7 +634,7 @@ abbrev toL2 (n : ℕ) : 𝓢(V n, Λ n) →L[ℂ] ℋ n := toLpCLM ℂ (Λ n) 2 
 theorem toL2_apply (φ : 𝓢(V n, Λ n)) : toL2 n φ = φ.toLp 2 := rfl
 
 theorem toL2_injective : Function.Injective (toL2 n) :=
-  injective_toLp (E := V n) (F := Λ n) 2 volume
+  injective_toLp (E := V n) (F := Λ n) two_ne_zero volume
 
 variable (n) in
 /-- The span `W_k ⊆ 𝓢(ℝⁿ, Λ_n)` of the `h_α ⊗ e_I` with `|α| + |I| = k`. -/
@@ -968,8 +969,8 @@ theorem R_ae_eq (g : V n ≃ₗᵢ[ℝ] V n) (ξ : ℋ n) :
 theorem R_toLp (g : V n ≃ₗᵢ[ℝ] V n) (φ : 𝓢(V n, Λ n)) :
     R g (φ.toLp 2) = (RS g φ).toLp 2 := by
   refine Lp.ext ?_
-  filter_upwards [R_ae_eq g (φ.toLp 2), ae_eq_comp_symm g (φ.coeFn_toLp 2 volume),
-    (RS g φ).coeFn_toLp 2 volume] with y h1 h2 h3
+  filter_upwards [R_ae_eq g (φ.toLp 2), ae_eq_comp_symm g (φ.coeFn_toLp two_ne_zero volume),
+    (RS g φ).coeFn_toLp two_ne_zero volume] with y h1 h2 h3
   rw [h1, h3, RS_apply, h2]
 
 /-- `R(gh) = R(g) R(h)`. -/

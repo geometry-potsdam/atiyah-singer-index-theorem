@@ -61,7 +61,7 @@ def trans (χ₁ χ₂ : HomFamily C A H) (h : χ₁.toFun 1 = χ₂.toFun 0) : 
     have h2 : Continuous fun s : I =>
         ((χ₂.toFun (Set.projIcc (0 : ℝ) 1 zero_le_one (2 * s - 1)) f : 𝒦[A](H)) : 𝓛[A](H)) :=
       (χ₂.continuous_apply f).comp (continuous_projIcc.comp (by fun_prop))
-    have h3 := Continuous.if_le h1 h2 (continuous_subtype_val : Continuous fun s : I => (s : ℝ))
+    have h3 := Continuous.if_le h1 h2 (continuous_subtypeVal : Continuous fun s : I => (s : ℝ))
       (continuous_const (y := (1 / 2 : ℝ))) (fun s hs => by
         have e1 : Set.projIcc (0 : ℝ) 1 zero_le_one (2 * (s : ℝ)) = 1 := by
           rw [hs]; exact Subtype.ext (by rw [Set.coe_projIcc]; norm_num)

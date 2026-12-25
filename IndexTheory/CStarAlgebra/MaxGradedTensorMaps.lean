@@ -326,7 +326,7 @@ lemma tendsto_approxMul_gen (u : U) (e : E) (n : P) :
     Tendsto (approxMul π hE u (π e * n)) (approxFilter E) (𝓝 (π (smulE hE u e) * n)) := by
   have hc : Continuous fun e' : E => π (smulE hE u e') * n :=
     ((continuous_pi π).comp
-      ((continuous_const.mul continuous_subtype_val).subtype_mk _)).mul continuous_const
+      ((continuous_const.mul continuous_subtypeVal).subtype_mk _)).mul continuous_const
   refine ((hc.tendsto e).comp (tendsto_approxFilter_mul e)).congr fun q => ?_
   change π (smulE hE u (q * e)) * n = π (smulE hE u q) * (π e * n)
   rw [← mul_assoc, ← map_mul]
@@ -495,7 +495,7 @@ lemma star_extCLM_mul (u : U) (x y : N) :
     star ((extCLM π hE hN hdense u x : N) : P) * (y : P) =
       star (x : P) * ((extCLM π hE hN hdense (star u) y : N) : P) := by
   have hcont : ∀ (v : U), Continuous fun x : N => ((extCLM π hE hN hdense v x : N) : P) :=
-    fun v => continuous_subtype_val.comp (extCLM π hE hN hdense v).continuous
+    fun v => continuous_subtypeVal.comp (extCLM π hE hN hdense v).continuous
   have hgen : ∀ (y : N) (e' : E) (n' : N), (y : P) = π e' * n' → ∀ x : N,
       star ((extCLM π hE hN hdense u x : N) : P) * (y : P) =
         star (x : P) * ((extCLM π hE hN hdense (star u) y : N) : P) := by
@@ -504,7 +504,7 @@ lemma star_extCLM_mul (u : U) (x y : N) :
       star ((extCLM π hE hN hdense u x : N) : P) * (y : P) =
         star (x : P) * ((extCLM π hE hN hdense (star u) y : N) : P)) ?_ ?_ ?_ ?_ ?_ x
     · exact isClosed_eq ((continuous_star.comp (hcont u)).mul continuous_const)
-        ((continuous_star.comp continuous_subtype_val).mul continuous_const)
+        ((continuous_star.comp continuous_subtypeVal).mul continuous_const)
     · intro x e n hx
       rw [extCLM_apply_gen π hE hN hdense u x e n hx,
         extCLM_apply_gen π hE hN hdense (star u) y e' n' hy, hy, hx, star_gen_mul_gen,
@@ -528,7 +528,7 @@ lemma star_extCLM_mul (u : U) (x y : N) :
     star ((extCLM π hE hN hdense u x : N) : P) * (y : P) =
       star (x : P) * ((extCLM π hE hN hdense (star u) y : N) : P)) ?_
     (fun y e' n' hy => hgen y e' n' hy x) ?_ ?_ ?_ y
-  · exact isClosed_eq (continuous_const.mul continuous_subtype_val)
+  · exact isClosed_eq (continuous_const.mul continuous_subtypeVal)
       (continuous_const.mul (hcont (star u)))
   · rw [map_zero]
     change _ * (0 : P) = _ * (0 : P)
@@ -752,7 +752,7 @@ lemma left_mul_mem (a : A) (z : MaxGradedTensor A B) :
     left A B a * (z : Amb A B) ∈ subalgebra A B := by
   refine dense_span_tmul.induction
     (P := fun z : MaxGradedTensor A B => left A B a * (z : Amb A B) ∈ subalgebra A B)
-    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtype_val)) z
+    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtypeVal)) z
   induction hy using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨⟨a', b'⟩, rfl⟩ := hy
@@ -774,7 +774,7 @@ lemma right_mul_mem (b : B) (z : MaxGradedTensor A B) :
     right A B b * (z : Amb A B) ∈ subalgebra A B := by
   refine dense_span_tmul.induction
     (P := fun z : MaxGradedTensor A B => right A B b * (z : Amb A B) ∈ subalgebra A B)
-    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtype_val)) z
+    (fun y hy => ?_) (isClosed_subalgebra.preimage (continuous_const.mul continuous_subtypeVal)) z
   induction hy using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨⟨a', b'⟩, rfl⟩ := hy

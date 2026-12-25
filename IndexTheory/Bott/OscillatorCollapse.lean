@@ -282,7 +282,7 @@ theorem etaL_zero (f : 𝒮) :
 def etaFamily {s : ℝ} (hs : 0 ≤ s) : HomFamily 𝒮 C (Hk k ⊗ᴴ[C] F') where
   toFun r := eta k Θ ((r : ℝ) * s)
   continuous_apply f := (continuousOn_etaL k Θ f).comp_continuous
-    (continuous_subtype_val.mul continuous_const) fun r => mul_nonneg r.2.1 hs
+    (continuous_subtypeVal.mul continuous_const) fun r => mul_nonneg r.2.1 hs
 
 lemma etaFamily_toFun {s : ℝ} (hs : 0 ≤ s) (r : unitInterval) :
     (etaFamily k Θ hs).toFun r = eta k Θ ((r : ℝ) * s) := rfl

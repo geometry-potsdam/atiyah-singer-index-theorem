@@ -263,11 +263,11 @@ lake exe mk_all --check       # what CI checks
 lake exe cache get            # (re)download prebuilt Mathlib files
 ```
 
-- Toolchain: `leanprover/lean4:v4.36.0` (from `lean-toolchain`), installed in the image at
+- Toolchain: `leanprover/lean4:v4.37.1` (from `lean-toolchain`), installed in the image at
   `/opt/elan`. Lake options from `lakefile.toml`: `autoImplicit = false`,
   `relaxedAutoImplicit = false`, `pp.unicode.fun = true`.
-- Dependencies (from `lakefile.toml` / `lake-manifest.json`): `mathlib` at tag `v4.36.0`
-  (commit `fc4f59e5…`), `VersoBlueprint` at `v4.36.0` (commit `17844f7c…`, with Verso, SubVerso
+- Dependencies (from `lakefile.toml` / `lake-manifest.json`): `mathlib` at tag `v4.37.1`
+  (commit `58f6e1ab…`), `VersoBlueprint` at `v4.37.0` (commit `1fd912f4…`, with Verso, SubVerso
   and Verso Slides), and their own dependencies.
 - New Lean files go under `IndexTheory/` and must be imported in `IndexTheory.lean`;
   `lake exe mk_all` does this.
@@ -561,9 +561,9 @@ Environment variables read by all host scripts (must be set consistently for eve
 | Component | Version | Source of truth |
 | --- | --- | --- |
 | Base OS | Ubuntu 26.04 | `container/Containerfile` |
-| Lean | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
-| Mathlib | `v4.36.0` (rev `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) | `lakefile.toml`, `lake-manifest.json` |
-| Verso Blueprint | `v4.36.0` (rev `17844f7c0cc57c454a495a83af6988fe0c30c421`) | `lakefile.toml`, `lake-manifest.json` |
+| Lean | `leanprover/lean4:v4.37.1` | `lean-toolchain` |
+| Mathlib | `v4.37.1` (rev `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`) | `lakefile.toml`, `lake-manifest.json` |
+| Verso Blueprint | `v4.37.0` (rev `1fd912f4d000b54d7e0e44455872482b7cc8ddca`) | `lakefile.toml`, `lake-manifest.json` |
 | elan | latest at image build time (unpinned installer) | `container/Containerfile` |
 | OpenCode | 2.0.16 | `ARG OPENCODE_VERSION` |
 | Python | Ubuntu 26.04 package (3.14 at the time of writing) | APT |

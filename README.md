@@ -98,13 +98,13 @@ is ready to be formalised.
   theorem. The arguments have been checked by automated reviews only; human verification is
   outstanding. Items whose latest recorded review is not positive carry a tag in the Blueprint.
 - **Formalisation.** The Lean library [`IndexTheory/`](IndexTheory) is Rudolf Zeidler's
-  formalisation (about 73,000 lines in 157 modules, free of `sorry`, using only the standard
+  formalisation (about 74,000 lines in 158 modules, free of `sorry`, using only the standard
   axioms), incorporated from his IndexTheory project with his permission and ported to Mathlib
-  `v4.36.0`. It formalises graded Hilbert C\*-modules and Kasparov stabilisation, spectral
+  `v4.37.1`. It formalises graded Hilbert C\*-modules and Kasparov stabilisation, spectral
   K-theory, half-exactness and the long exact sequence, the K-homomorphisms induced by asymptotic
   morphisms, the harmonic oscillator, and complex, Real and eightfold Real Bott periodicity. Of the
-  320 Blueprint items, 94 are formalised completely (linked to their declarations, whose status
-  Verso Blueprint checks), 63 partially (tagged `lean-partial`, with the declarations and a note on
+  320 Blueprint items, 102 are formalised completely (linked to their declarations, whose status
+  Verso Blueprint checks), 56 partially (tagged `lean-partial`, with the declarations and a note on
   what is missing) and 8 have related declarations only (tagged `lean-related`). Further Lean
   development happens in this library.
 

@@ -95,7 +95,7 @@ lemma inner_starH (ξ η : ℋ n) : ⟪starH ξ, starH η⟫_ℂ = conj ⟪ξ, �
 lemma starH_toLp {φ : 𝓢(V n, Λ n)} (hφ : ∀ y, conjΛ (φ y) = φ y) :
     starH (φ.toLp 2 : ℋ n) = φ.toLp 2 := by
   refine Lp.ext ?_
-  filter_upwards [coeFn_starH (φ.toLp 2 : ℋ n), φ.coeFn_toLp 2 volume] with y h1 h2
+  filter_upwards [coeFn_starH (φ.toLp 2 : ℋ n), φ.coeFn_toLp two_ne_zero volume] with y h1 h2
   rw [h1, h2, hφ]
 
 /-! ### Real-valued Schwartz functions -/

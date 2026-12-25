@@ -114,7 +114,7 @@ def HomFamily.embed (j : EvenIsometry A E F) (χ : HomFamily C A E) : HomFamily 
   toFun s := j.embCompacts.comp (χ.toFun s)
   continuous_apply f := by
     have h1 : Continuous fun s => χ.toFun s f := continuous_induced_rng.2 (χ.continuous_apply f)
-    exact continuous_subtype_val.comp ((EvenIsometry.embCLM j).continuous.comp h1)
+    exact continuous_subtypeVal.comp ((EvenIsometry.embCLM j).continuous.comp h1)
 
 @[simp] lemma HomFamily.embed_apply (j : EvenIsometry A E F) (χ : HomFamily C A E)
     (s : unitInterval) : (χ.embed j).toFun s = j.embCompacts.comp (χ.toFun s) := rfl
@@ -201,10 +201,10 @@ variable (A H) in
 the cone `C₀((0,1], H)`; its adjoint is `η ↦ (s ↦ s η(s))`. -/
 def coneMul : 𝓛[C(I, A)](C(I, H), (cone A H).toSubmodule) :=
   ⟨fun ξ => ⟨⟨fun s => ((s : ℝ) : ℂ) • ξ s,
-      (Complex.continuous_ofReal.comp continuous_subtype_val).smul ξ.continuous⟩, by
+      (Complex.continuous_ofReal.comp continuous_subtypeVal).smul ξ.continuous⟩, by
       change ((0 : ℝ) : ℂ) • ξ 0 = 0; simp⟩,
     fun η => ⟨fun s => ((s : ℝ) : ℂ) • (η : C(I, H)) s,
-      (Complex.continuous_ofReal.comp continuous_subtype_val).smul (η : C(I, H)).continuous⟩,
+      (Complex.continuous_ofReal.comp continuous_subtypeVal).smul (η : C(I, H)).continuous⟩,
     fun ξ η => ContinuousMap.ext fun s => by
       change ⟪((s : ℝ) : ℂ) • ξ s, (η : C(I, H)) s⟫_[A] =
         ⟪ξ s, ((s : ℝ) : ℂ) • (η : C(I, H)) s⟫_[A]
@@ -224,7 +224,7 @@ lemma denseRange_coneMul : DenseRange (coneMul A H) := by
     rw [Subtype.dist_eq, Real.dist_eq]
     simpa [abs_of_nonneg s.2.1] using hs
   let ξ : C(I, H) := ⟨fun s => (((max (s : ℝ) δ)⁻¹ : ℝ) : ℂ) • (η : C(I, H)) s,
-    (Complex.continuous_ofReal.comp ((continuous_subtype_val.max continuous_const).inv₀
+    (Complex.continuous_ofReal.comp ((continuous_subtypeVal.max continuous_const).inv₀
       fun s => (lt_max_of_lt_right hδ).ne')).smul (η : C(I, H)).continuous⟩
   refine ⟨coneMul A H ξ, ⟨ξ, rfl⟩, ?_⟩
   rw [dist_eq_norm]
@@ -355,7 +355,7 @@ lemma surjective_pathIso_zero : Function.Surjective (pathIso U 0) := by
   obtain ⟨m, hm⟩ := U.surjective (ContinuousMap.const I y)
   refine ⟨m.2 0, ?_⟩
   have hd0 : ⟪m - constSummand A (m.2 0), m - constSummand A (m.2 0)⟫_[C(I, A)] 0 = 0 := by
-    rw [HilbertModules.DirectSum.hinner_def, ContinuousMap.add_apply]
+    rw [HilbertModules.DirectSum.hinner_def, add_apply]
     have e1 : ((m - constSummand A (m.2 0)).1 : C(I, H)) 0 = 0 :=
       cone_apply_zero (m - constSummand A (m.2 0)).1
     have e2 : (m - constSummand A (m.2 0)).2 0 = 0 := by
@@ -394,7 +394,7 @@ lemma hinner_absorbS_absorbS' (x y : H) : ⟪absorbS U x, absorbS' U y⟫_[A] = 
 /-- The homotopy `t ↦ (W⁻¹ U(0, const ·)(t))_* ∘ φ` from `φ` to `s_* ∘ φ`. -/
 def absorbFamily (φ : 𝒮 →⋆ᵍ 𝒦[A](H)) : HomFamily 𝒮 A H :=
   ⟨fun t => ((absorbW U).symm.toIsometry.comp (pathIso U t)).embCompacts.comp φ, fun f =>
-    continuous_subtype_val.comp (EvenIsometry.continuous_embCompacts
+    continuous_subtypeVal.comp (EvenIsometry.continuous_embCompacts
       (fun t => (absorbW U).symm.toIsometry.comp (pathIso U t))
       (fun e => (absorbW U).symm.toIsometry.continuous.comp (continuous_pathIso U e)) (φ f))⟩
 

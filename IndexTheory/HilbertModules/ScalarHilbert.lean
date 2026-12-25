@@ -276,7 +276,9 @@ lemma smul_op_def (x : ScalarHilb E γ) (c : ℂ) : x <• c = c • x := rfl
 /-- The right Hilbert `ℂ`-module structure: `⟨x, y⟩ = op (inner ℂ x y)`. -/
 instance instCStarModule : CStarModule ℂᵐᵒᵖ (ScalarHilb E γ) where
   inner x y := op (inner ℂ x y)
-  inner_add_right {x y z} := by simp
+  inner_add_right {x y z} := by
+    change op (inner ℂ x (y + z)) = op (inner ℂ x y) + op (inner ℂ x z)
+    rw [_root_.inner_add_right, op_add]
   inner_self_nonneg {x} := by
     change (0 : ℂ) ≤ inner ℂ x x
     rw [← inner_self_ofReal_re, RCLike.ofReal_nonneg]
@@ -284,7 +286,7 @@ instance instCStarModule : CStarModule ℂᵐᵒᵖ (ScalarHilb E γ) where
   inner_self {x} := by
     change op (inner ℂ x x) = 0 ↔ x = 0
     rw [op_eq_zero_iff, inner_self_eq_zero]
-  inner_op_smul_right {a x y} := by
+  inner_smul_right {a x y} := by
     induction a using MulOpposite.rec' with | _ a => ?_
     change op (inner ℂ x (a • y)) = op a * op (inner ℂ x y)
     rw [_root_.inner_smul_right, ← op_mul, mul_comm]

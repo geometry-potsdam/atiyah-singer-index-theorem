@@ -230,7 +230,7 @@ instance instCStarModule : CStarModule (Kernel π)ᵐᵒᵖ (IdealModule π E) w
       exact GradedSubalgebra.incl_injective
         ((hinner_zero_left (A := A) (0 : (nullSubmodule π E).toSubmodule)).trans
           (map_zero (Kernel.incl π)).symm)
-  inner_op_smul_right {c x y} := by
+  inner_smul_right {c x y} := by
     induction c using MulOpposite.rec' with | _ c => ?_
     change op (innerJ x (y <• c)) = op c * op (innerJ x y)
     rw [← op_mul]

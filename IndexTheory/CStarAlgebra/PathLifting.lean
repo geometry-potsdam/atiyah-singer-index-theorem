@@ -89,10 +89,10 @@ variable {A B : Type*} [NormedAddCommGroup A] [NormedSpace ℂ A] [NormedAddComm
 `f ∈ C(X, B)` has some `g ∈ C(X, A)` with `‖f - π ∘ g‖ ≤ ‖f‖ / 2` and `‖g‖ ≤ C ‖f‖`. -/
 theorem exists_approx_lift (π : A →L[ℂ] B) (C : ℝ) (hC0 : 0 ≤ C)
     (hπ : ∀ b, ∃ a, π a = b ∧ ‖a‖ ≤ C * ‖b‖) (f : C(X, B)) :
-    ∃ g : C(X, A), ‖f - (π : C(A, B)).comp g‖ ≤ 1 / 2 * ‖f‖ ∧ ‖g‖ ≤ C * ‖f‖ := by
+    ∃ g : C(X, A), ‖f - π.toContinuousMap.comp g‖ ≤ 1 / 2 * ‖f‖ ∧ ‖g‖ ≤ C * ‖f‖ := by
   rcases eq_or_ne f 0 with rfl | hf
   · refine ⟨0, ?_, by simp⟩
-    have : (π : C(A, B)).comp (0 : C(X, A)) = 0 := by ext t; simp
+    have : π.toContinuousMap.comp (0 : C(X, A)) = 0 := by ext t; simp
     simp [this]
   have hε : 0 < 1 / 2 * ‖f‖ := by have := norm_pos_iff.2 hf; positivity
   obtain ⟨δ, hδ, hfδ⟩ := Metric.uniformContinuous_iff.1
@@ -136,7 +136,7 @@ theorem exists_lift_continuousMap [CompleteSpace A] [CompleteSpace B] (π : A �
     (hπ : Surjective π) (f : C(X, B)) : ∃ g : C(X, A), ∀ t, π (g t) = f t := by
   obtain ⟨C, hC0, hC⟩ := π.exists_preimage_norm_le hπ
   let P : C(X, A) →+ C(X, B) :=
-    { toFun := fun g => (π : C(A, B)).comp g
+    { toFun := fun g => π.toContinuousMap.comp g
       map_zero' := by ext t; simp
       map_add' := fun g g' => by ext t; simp }
   obtain ⟨g, hg⟩ := P.surjective_of_approx (ContinuousMap.continuous_postcomp _) C hC0.le
